@@ -113,12 +113,6 @@ const rotasCompletas: Routes = [
   },
   ...ROTAS_ESTOQUE,
   {
-    path: "admin/itens",
-    canActivate: [adminGuard],
-    title: "Itens · Empty Variable",
-    loadComponent: () => import("./paginas/admin-itens.component").then((m) => m.AdminItensComponent),
-  },
-  {
     path: "admin/compras",
     canActivate: [adminGuard],
     title: "Compras · Empty Variable",

@@ -1,0 +1,117 @@
+<table uiTabela padrao data-testid="estoque-itens">
+  <thead>
+    <tr>
+      <th scope="col">Nome</th>
+      @if (visao() === "catalogo") {
+        <th scope="col" class="numero">ID no jogo</th>
+        <th scope="col">Tipo</th>
+        <th scope="col">Negociável</th>
+        <th scope="col">Vinculado à conta</th>
+        <th scope="col"><span class="sr-only">Ações</span></th>
+      } @else {
+        <th scope="col">Loja</th>
+        <th scope="col" class="numero">Preço</th>
+        <th scope="col" class="numero">Reserva</th>
+        <th scope="col">Limite por membro</th>
+        <th scope="col"><span class="sr-only">Ações</span></th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (i of itens(); track i.id) {
+      <tr>
+        <td [class.inativo]="!i.ativo">
+          <span class="com-imagem">
+            <app-imagem-item [idJogo]="i.idJogo" [nome]="i.nome" [tipo]="i.tipo" [tamanho]="24" />
+            {{ i.nome }}
+          </span>
+          @if (!i.ativo) {
+            <ui-badge tom="neutro">Inativo</ui-badge>
+          }
+        </td>
+        @if (visao() === "catalogo") {
+          <td class="numero">{{ i.idJogo ?? "—" }}</td>
+          <td>{{ tipo(i) }}</td>
+          <td>
+            <ui-campo [rotulo]="'Negociável: ' + i.nome" rotuloOculto>
+              <select
+                uiCampo
+                class="triplo"
+                [disabled]="salvando() === i.id"
+                (change)="triplo(i, 'negociavel', $event)"
+              >
+                @for (o of opcoes; track o.codigo) {
+                  <option [value]="o.codigo" [selected]="codigo(i.negociavel) === o.codigo">
+                    {{ o.rotulo }}
+                  </option>
+                }
+              </select>
+            </ui-campo>
+          </td>
+          <td>
+            <ui-campo [rotulo]="'Vinculado à conta: ' + i.nome" rotuloOculto>
+              <select
+                uiCampo
+                class="triplo"
+                [disabled]="salvando() === i.id"
+                (change)="triplo(i, 'vinculadoConta', $event)"
+              >
+                @for (o of opcoes; track o.codigo) {
+                  <option [value]="o.codigo" [selected]="codigo(i.vinculadoConta) === o.codigo">
+                    {{ o.rotulo }}
+                  </option>
+                }
+              </select>
+            </ui-campo>
+          </td>
+          <td>
+            <span class="acoes">
+              <button
+                uiBotao
+                tamanho="p"
+                type="button"
+                [attr.aria-label]="'Editar ' + i.nome"
+                (click)="editar.emit(i)"
+              >
+                Editar
+              </button>
+              <button
+                uiBotao
+                tamanho="p"
+                type="button"
+                [attr.aria-label]="(i.ativo ? 'Desativar ' : 'Reativar ') + i.nome"
+                [carregando]="salvando() === i.id"
+                (click)="alterar.emit({ item: i, dados: { ativo: !i.ativo } })"
+              >
+                {{ i.ativo ? "Desativar" : "Reativar" }}
+              </button>
+            </span>
+          </td>
+        } @else {
+          <td>
+            @if (i.motivoInelegivel; as motivo) {
+              <ui-badge tom="alerta">Bloqueado</ui-badge>
+              <div class="motivo">{{ motivo }}</div>
+            } @else {
+              <ui-badge tom="sucesso">Elegível</ui-badge>
+            }
+          </td>
+          <td class="numero">{{ i.precoVigente === null ? "Fora da loja" : (i.precoVigente | pontos) }}</td>
+          <td class="numero">{{ i.reservaMinima }}</td>
+          <td>{{ limite(i) }}</td>
+          <td>
+            <button
+              uiBotao
+              tamanho="p"
+              type="button"
+              [attr.aria-label]="'Configurar loja de ' + i.nome"
+              (click)="configurarLoja.emit(i)"
+            >
+              Configurar
+            </button>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
