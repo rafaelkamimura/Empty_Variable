@@ -16,7 +16,7 @@ import {
   refinoEGrau,
   resumoDosAtributos,
 } from "../shared/dominio/build";
-import { lerLinkColado } from "../core/link-simulador";
+import { lerLinkColado } from "../features/simulador/data/link-simulador";
 import type { AtributosBuild, ItemEquipamento, SituacaoVinculo } from "../core/modelos";
 import {
   type AlvosSimulacao,

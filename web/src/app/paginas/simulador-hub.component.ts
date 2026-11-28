@@ -13,7 +13,7 @@ import {
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { firstValueFrom } from "rxjs";
-import { lerLinkColado } from "../core/link-simulador";
+import { lerLinkColado } from "../features/simulador/data/link-simulador";
 import { mensagemDeErro, type PersonagemResumo, type SituacaoVinculo } from "../core/modelos";
 import type { AlvosSimulacao, ChefeAlvo, InstanciaAlvo } from "./simulador.component";
 
