@@ -10,6 +10,7 @@ import { ROTAS_NEBULA } from "./features/nebula/nebula.routes";
 import { ROTAS_ESTOQUE } from "./features/estoque/estoque.routes";
 import { ROTAS_GRUPOS } from "./features/grupos/grupos.routes";
 import { ROTAS_RUNS } from "./features/runs/runs.routes";
+import { ROTAS_SIMULADOR } from "./features/simulador/simulador.routes";
 import { ROTAS_VINCULO } from "./features/vinculo/vinculo.routes";
 
 /** paineis §4: o painel vem da URL — /me, /loja e /nebula (Cliente), /gestao (Gestão), /admin (Administração). */
@@ -34,12 +35,7 @@ const rotasCompletas: Routes = [
   ...ROTAS_FARM,
   ...ROTAS_NEBULA,
   ...ROTAS_DATAMINE,
-  {
-    path: "simulador",
-    canActivate: [autenticadoGuard],
-    title: "Simulador de dano · Empty Variable",
-    loadComponent: () => import("./paginas/simulador-hub.component").then((m) => m.SimuladorHubComponent),
-  },
+  ...ROTAS_SIMULADOR,
   {
     path: "simulador/estimativa",
     canActivate: [autenticadoGuard],

@@ -1,0 +1,64 @@
+<ui-pagina
+  titulo="Simulador de dano"
+  subtitulo="Simulador completo da latam-tools, com as fichas e os chefes do grupo."
+>
+  <p class="descricao">
+    Equipamentos, cartas, encantamentos, sombrios, visuais, consumíveis, buffs, habilidades e rotação. Abra a
+    build de um personagem seu, mude o que quiser e grave de volta na ficha. Para uma conta rápida com bônus
+    digitados, use a <a routerLink="/simulador/estimativa">estimativa à mão</a>.
+  </p>
+  <ui-estado
+    [valor]="estado()"
+    formatoCarregando="cartoes"
+    [estaVazio]="nuncaVazio"
+    (tentarNovamente)="carregar()"
+  >
+    <ng-template uiEstadoPronto [tipo]="estado()" let-dados>
+      <div class="barra">
+        <ui-cartao>
+          <h2 slot="cabecalho">Ficha</h2>
+          <app-ficha-simulador
+            [personagens]="dados.personagens"
+            [(personagemId)]="personagemId"
+            [acao]="acao()"
+            (abrir)="abrir()"
+            (salvar)="salvar()"
+          />
+        </ui-cartao>
+        @if (dados.instancias.length) {
+          <ui-cartao>
+            <h2 slot="cabecalho">Alvo</h2>
+            <app-alvo-simulador
+              [instancias]="dados.instancias"
+              [(instanciaId)]="instanciaId"
+              [(chefeId)]="chefeId"
+              (usarAlvo)="usarAlvo()"
+            />
+          </ui-cartao>
+        }
+        <ui-cartao class="largo">
+          <h2 slot="cabecalho">Link de compartilhamento</h2>
+          <app-link-simulador
+            [(link)]="link"
+            [erro]="erroDoLink()"
+            [importando]="acao() === 'link'"
+            (importar)="importar()"
+          />
+        </ui-cartao>
+      </div>
+    </ng-template>
+  </ui-estado>
+  @if (retorno(); as r) {
+    <ui-aviso [tom]="r.tom" data-testid="simulador-retorno">
+      <span data-testid="simulador-nota">{{ r.texto }}</span>
+      @if (r.avisos.length) {
+        <ul class="avisos" data-testid="simulador-avisos">
+          @for (aviso of r.avisos; track aviso) {
+            <li>{{ aviso }}</li>
+          }
+        </ul>
+      }
+    </ui-aviso>
+  }
+  <app-quadro-simulador [endereco]="endereco()" [semImagens]="semImagens()" />
+</ui-pagina>

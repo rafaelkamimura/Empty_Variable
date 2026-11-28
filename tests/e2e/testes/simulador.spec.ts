@@ -138,7 +138,7 @@ async function membroComBuild(
  * baixo, e o navegador não rola a página de fora para alcançar o que está dentro do quadro.
  */
 async function mostrarQuadro(page: Page): Promise<void> {
-  await page.getByTestId("quadro").evaluate((quadro) => quadro.scrollIntoView({ block: "start" }));
+  await page.getByTestId("simulador-quadro").evaluate((quadro) => quadro.scrollIntoView({ block: "start" }));
 }
 
 interface FichaE2e {
@@ -164,8 +164,10 @@ test("membro simula o dano contra um chefe da Torre e vê a estimativa", async (
   await expect(page.getByRole("heading", { name: "Simulação de dano", level: 1 })).toBeVisible();
   await expect(page.getByTestId("aviso-estimativa")).toContainText("estimativa");
 
-  await page.locator('select[name="instancia"]').selectOption({ label: "Torre da Constelação (27)" });
-  await page.locator('select[name="chefe"]').selectOption({ label: "Naght Sieger" });
+  await page
+    .getByRole("combobox", { name: "Instância", exact: true })
+    .selectOption({ label: "Torre da Constelação (27)" });
+  await page.getByRole("combobox", { name: "Chefe", exact: true }).selectOption({ label: "Naght Sieger" });
   await expect(page.getByTestId("observacao-chefe")).toContainText("Andar 25");
   await expect(campo("DEF")).toHaveValue("410");
   await expect(campo("HP")).toHaveValue("300000000");
@@ -175,7 +177,7 @@ test("membro simula o dano contra um chefe da Torre e vê a estimativa", async (
   await page.getByRole("button", { name: "Valquíria Randgris · nv. 141 · ID 1751" }).click();
   await expect(campo("Dano recebido %")).toHaveValue("10");
   await expect(page.getByTestId("nota-alvo")).toContainText("latam-tools");
-  await page.locator('select[name="chefe"]').selectOption({ label: "Naght Sieger" });
+  await page.getByRole("combobox", { name: "Chefe", exact: true }).selectOption({ label: "Naght Sieger" });
 
   await campo("Nível base").fill("250");
   await campo("FOR").fill("200");
@@ -268,8 +270,8 @@ test("membro abre a build no simulador completo, troca o alvo, muda o nível e g
 
   await page.goto(`/simulador?personagem=${fichaId}`);
   await expect(page.getByRole("heading", { name: "Simulador de dano", level: 1 })).toBeVisible();
-  await expect(page.getByTestId("hub-nota")).toHaveText(`Build de ${personagem} aberta no simulador.`);
-  const simulador = page.frameLocator('[data-testid="quadro"]');
+  await expect(page.getByTestId("simulador-nota")).toHaveText(`Build de ${personagem} aberta no simulador.`);
+  const simulador = page.frameLocator('[data-testid="simulador-quadro"]');
   await expect(simulador.locator("#ro-splash")).toHaveCount(0, { timeout: 30_000 });
   await expect(simulador.getByRole("combobox", { name: "Classe" })).toContainText("Feiticeiro");
   await expect(simulador.locator("#level")).toHaveText("105");
@@ -277,10 +279,12 @@ test("membro abre a build no simulador completo, troca o alvo, muda o nível e g
 
   // Mesmos números lidos em https://simulador.latam-tools.com.br/ (0.1.228-beta) em 2026-11-21 para
   // este link contra o Naght Sieger: 75 a 185 de dano e 1.300 por uso.
-  await page.locator('select[name="instancia"]').selectOption({ label: "Torre da Constelação" });
-  await page.locator('select[name="chefe"]').selectOption({ label: "Naght Sieger" });
-  await page.getByTestId("usar-alvo").click();
-  await expect(page.getByTestId("hub-nota")).toHaveText("Alvo do simulador: Naght Sieger.");
+  await page
+    .getByRole("combobox", { name: "Instância", exact: true })
+    .selectOption({ label: "Torre da Constelação" });
+  await page.getByRole("combobox", { name: "Chefe", exact: true }).selectOption({ label: "Naght Sieger" });
+  await page.getByTestId("simulador-usar-alvo").click();
+  await expect(page.getByTestId("simulador-nota")).toHaveText("Alvo do simulador: Naght Sieger.");
   await expect(simulador.locator("body")).toContainText("250 Naght Sieger", { timeout: 30_000 });
   await expect(simulador.locator("body")).toContainText("Lanças de Fogo");
   await expect(simulador.locator("body")).toContainText("75 – 185");
@@ -294,9 +298,9 @@ test("membro abre a build no simulador completo, troca o alvo, muda o nível e g
   await expect
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("ro-set") ?? "{}").level))
     .toBe(110);
-  await page.getByTestId("salvar-build").click();
-  await expect(page.getByTestId("hub-nota")).toContainText(`Ficha de ${personagem} atualizada`);
-  await expect(page.getByTestId("hub-nota")).toContainText("nível 110");
+  await page.getByTestId("simulador-salvar-build").click();
+  await expect(page.getByTestId("simulador-nota")).toContainText(`Ficha de ${personagem} atualizada`);
+  await expect(page.getByTestId("simulador-nota")).toContainText("nível 110");
   const salva = (await fichas(page)).find((p) => p.id === fichaId);
   expect(salva?.nivelBase).toBe(110);
   expect(salva?.equipamentos["arma"]?.id).toBe(540031);
@@ -328,41 +332,37 @@ test("membro abre no simulador completo o link do simulador público, muda o ní
       return rota.abort();
     },
   );
-  const perguntas: string[] = [];
-  let resposta = true;
-  page.on("dialog", (dialogo) => {
-    perguntas.push(dialogo.message());
-    void (resposta ? dialogo.accept() : dialogo.dismiss());
-  });
+  // As confirmações são o ui-confirmacao (diálogo da página), não o confirm() do navegador.
+  const confirmacao = page.getByRole("alertdialog");
   const personagem = `Link${N}`;
   const fichaId = await membroComBuild(page, LINK, personagem);
   expect((await fichas(page)).find((p) => p.id === fichaId)?.nivelBase).toBe(105);
 
   await page.goto("/simulador");
-  const simulador = page.frameLocator('[data-testid="quadro"]');
+  const simulador = page.frameLocator('[data-testid="simulador-quadro"]');
   await expect(simulador.locator("#ro-splash")).toHaveCount(0, { timeout: 30_000 });
   await expect(simulador.locator("#level")).toHaveText("99");
   const campo = page.getByRole("textbox", { name: "Link do simulador" });
   const importar = page.getByTestId("simulador-importar-link");
+  // O erro do link fica no ui-campo, como alerta ligado ao campo.
+  const erroDoLink = page.getByTestId("simulador-link-form").getByRole("alert");
 
   await campo.fill("https://exemplo.com/s/qualquer/");
   await importar.click();
-  await expect(page.getByTestId("simulador-link-erro")).toContainText("não é do simulador");
+  await expect(erroDoLink).toContainText("não é do simulador");
   await campo.fill("https://simulador.latam-tools.com.br/s/isto-nao-e-uma-build/");
   await campo.press("Enter");
-  await expect(page.getByTestId("simulador-link-erro")).toHaveText(
-    "Esse link não traz uma build do simulador.",
-  );
+  await expect(erroDoLink).toHaveText("Esse link não traz uma build do simulador.");
   await expect(simulador.locator("#level")).toHaveText("99");
 
   // Navegador sem trabalho no simulador: o link abre direto, sem pergunta.
   await campo.fill(`https://simulador.latam-tools.com.br/s/${TOKEN_FEITICEIRO}/`);
   await importar.click();
-  await expect(page.getByTestId("hub-nota")).toContainText("Build do link aberta no simulador.", {
+  await expect(page.getByTestId("simulador-nota")).toContainText("Build do link aberta no simulador.", {
     timeout: 30_000,
   });
-  expect(perguntas).toEqual([]);
-  await expect(page.getByTestId("simulador-link-erro")).toHaveCount(0);
+  await expect(confirmacao).toHaveCount(0);
+  await expect(erroDoLink).toHaveCount(0);
   await expect(campo).toHaveValue("");
   await expect(simulador.locator("#ro-splash")).toHaveCount(0, { timeout: 30_000 });
   await expect(simulador.getByRole("combobox", { name: "Classe" })).toContainText("Feiticeiro");
@@ -380,20 +380,19 @@ test("membro abre no simulador completo o link do simulador público, muda o ní
     .toBe(110);
 
   // Com trabalho não gravado, abrir outro link pergunta antes; recusando, nada muda.
-  resposta = false;
   await campo.fill(`https://simulador.latam-tools.com.br/?b=${TOKEN_FEITICEIRO}`);
   await importar.click();
-  await expect.poll(() => perguntas.length).toBe(1);
-  expect(perguntas[0]).toContain("o que não foi gravado numa ficha se perde");
+  await expect(confirmacao).toContainText("o que não foi gravado numa ficha se perde");
+  await confirmacao.getByRole("button", { name: "Voltar" }).click();
+  await expect(confirmacao).toHaveCount(0);
   await expect(simulador.locator("#level")).toHaveText("110");
 
   // A build do link não veio de nenhuma ficha: gravar pede a confirmação.
-  resposta = true;
-  await page.getByTestId("salvar-build").click();
-  await expect(page.getByTestId("hub-nota")).toContainText(`Ficha de ${personagem} atualizada`);
-  await expect(page.getByTestId("hub-nota")).toContainText("nível 110");
-  expect(perguntas).toHaveLength(2);
-  expect(perguntas[1]).toContain(`não foi aberta da ficha de ${personagem}`);
+  await page.getByTestId("simulador-salvar-build").click();
+  await expect(confirmacao).toContainText(`não foi aberta da ficha de ${personagem}`);
+  await confirmacao.getByRole("button", { name: "Gravar na ficha" }).click();
+  await expect(page.getByTestId("simulador-nota")).toContainText(`Ficha de ${personagem} atualizada`);
+  await expect(page.getByTestId("simulador-nota")).toContainText("nível 110");
   const salva = (await fichas(page)).find((p) => p.id === fichaId);
   expect(salva?.nivelBase).toBe(110);
   expect(salva?.equipamentos["arma"]?.id).toBe(540031);
