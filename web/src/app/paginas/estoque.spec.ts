@@ -9,7 +9,7 @@ import {
   type MovimentoEstoque,
   origemMovimento,
   type ResumoItemEstoque,
-} from "../core/estoque";
+} from "../features/estoque/data/estoque.modelos";
 import { AdminEstoqueComponent } from "./admin-estoque.component";
 
 const esperar = () => new Promise((r) => setTimeout(r));

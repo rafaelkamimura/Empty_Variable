@@ -9,7 +9,7 @@ import { MatSnackBarModule } from "@angular/material/snack-bar";
 import { firstValueFrom } from "rxjs";
 import { Acao } from "../core/acao";
 import { paraCentesimos } from "../shared/dominio/cadastros";
-import type { VersaoConfigLoja } from "../core/estoque";
+import type { VersaoConfigLoja } from "../features/loja/data/loja.modelos";
 import { ComoFuncionaComponent } from "../shared/ui/como-funciona/como-funciona.component";
 import { TabelaDirective } from "../shared/ui/tabela/tabela.directive";
 

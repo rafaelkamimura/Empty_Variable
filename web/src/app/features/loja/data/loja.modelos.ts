@@ -171,3 +171,11 @@ export const TOM_STATUS_OFERTA: Record<StatusOferta, "neutro" | "acento" | "suce
 export function podeRetirar(o: Oferta): boolean {
   return o.status === "PENDENTE" || o.status === "APROVADA";
 }
+
+/** Versão da configuração da loja (taxa de consignação), como a API devolve. */
+export interface VersaoConfigLoja {
+  id: string;
+  versao: number;
+  taxaConsignacaoBp: number;
+  vigenteDesde: string;
+}

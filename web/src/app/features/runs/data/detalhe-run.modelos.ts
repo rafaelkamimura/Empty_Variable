@@ -3,8 +3,6 @@ import type { CategoriaEmprestimo, StatusRun } from "@betel/scoring";
 import type { TipoLancamento } from "../../../shared/dominio/lancamento";
 import { novaChave, type RascunhoRun } from "./runs.modelos";
 
-export type { ResultadoDropsRun } from "../../../core/estoque";
-
 /** Run na lista, como GET /api/runs devolve (T-21). */
 export interface RunResumo {
   id: string;
@@ -100,4 +98,10 @@ export function rascunhoDeRun(d: DetalheRun): RascunhoRun {
     })),
     drops: d.drops.map((x) => ({ chave: novaChave(), itemId: x.item.id, quantidade: x.quantidade })),
   };
+}
+
+/** Resposta de POST /api/runs/:id/estoque: os drops lançados no estoque e os que ficaram de fora. */
+export interface ResultadoDropsRun {
+  lancados: { dropId: string; item: string; quantidade: number }[];
+  naoLancados: { dropId: string; item: string; quantidade: number; motivo: string }[];
 }

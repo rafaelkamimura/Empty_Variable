@@ -21,7 +21,7 @@ import {
   ROTULO_MOVIMENTO,
   type ResumoItemEstoque,
   type TipoMovimento,
-} from "../core/estoque";
+} from "../features/estoque/data/estoque.modelos";
 import { ComoFuncionaComponent } from "../shared/ui/como-funciona/como-funciona.component";
 import { PainelLateralComponent } from "../shared/ui/painel-lateral/painel-lateral.component";
 import { TabelaDirective } from "../shared/ui/tabela/tabela.directive";
