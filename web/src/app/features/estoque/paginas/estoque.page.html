@@ -1,0 +1,70 @@
+<ui-pagina titulo="Estoque" subtitulo="Itens do grupo, o que está à venda e de onde veio.">
+  <button uiBotao variante="principal" (click)="abrir('entrada')">Nova entrada</button>
+  <button uiBotao slot="acao" (click)="abrir('ajuste')">Ajuste</button>
+  <ui-como-funciona>
+    <p>Disponível na loja = grupo − reserva para a Nebula + consignado.</p>
+    <p>
+      Cada entrada cria um lote, e as vendas saem dos lotes por ordem de chegada. Os movimentos nunca são
+      editados nem apagados: um erro se corrige com um ajuste, que exige motivo.
+    </p>
+  </ui-como-funciona>
+  <ui-estado
+    [valor]="estado()"
+    formatoCarregando="tabela"
+    [estaVazio]="nuncaVazio"
+    (tentarNovamente)="carregar()"
+  >
+    <ng-template uiEstadoPronto [tipo]="estado()" let-dados>
+      <mat-tab-group animationDuration="0ms">
+        <mat-tab label="Resumo">
+          <div class="aba">
+            @if (dados.resumo.length === 0) {
+              <ui-vazio mensagem="Nenhum item no estoque ainda. Registre a primeira entrada." />
+            } @else {
+              <app-tabela-resumo [resumo]="dados.resumo" (precificar)="abrirPreco($event)" />
+            }
+          </div>
+        </mat-tab>
+        <mat-tab label="Movimentos">
+          <div class="aba">
+            <ui-estado
+              [valor]="movimentos()"
+              formatoCarregando="tabela"
+              [estaVazio]="nuncaVazio"
+              (tentarNovamente)="carregarMovimentos()"
+            >
+              <ng-template uiEstadoPronto [tipo]="movimentos()" let-lista>
+                <app-tabela-movimentos [movimentos]="lista" [itens]="dados.resumo" [(filtro)]="filtro" />
+              </ng-template>
+            </ui-estado>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+
+      <ui-painel-lateral titulo="Nova entrada" [aberto]="painel() === 'entrada'" (fechar)="painel.set(null)">
+        <!-- Recriado a cada abertura: a entrada nova começa vazia. -->
+        @if (painel() === "entrada") {
+          <app-formulario-entrada
+            [origens]="dados.origens"
+            [itens]="dados.itens"
+            [lotes]="dados.lotes"
+            [enviando]="enviando()"
+            [conferindo]="conferindo()"
+            (conferir)="conferir($event)"
+            (enviar)="entrar($event)"
+          />
+        }
+      </ui-painel-lateral>
+      <ui-painel-lateral titulo="Ajuste de lote" [aberto]="painel() === 'ajuste'" (fechar)="painel.set(null)">
+        @if (painel() === "ajuste") {
+          <app-formulario-ajuste [lotes]="dados.lotes" [enviando]="enviando()" (enviar)="ajustar($event)" />
+        }
+      </ui-painel-lateral>
+      <ui-painel-lateral titulo="Preço de venda" [aberto]="painel() === 'preco'" (fechar)="painel.set(null)">
+        @if (painel() === "preco" && itemPreco(); as item) {
+          <app-formulario-preco [item]="item" [enviando]="enviando()" (enviar)="precificar(item, $event)" />
+        }
+      </ui-painel-lateral>
+    </ng-template>
+  </ui-estado>
+</ui-pagina>
