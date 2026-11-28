@@ -1,0 +1,63 @@
+<ui-pagina titulo="Itens" subtitulo="Catálogo da Torre e o que vai para a loja.">
+  <button uiBotao variante="principal" (click)="painel.set({ tipo: 'novo' })">Novo item</button>
+  <ui-como-funciona>
+    <p>Os itens das runs vêm deste catálogo e não alteram a pontuação.</p>
+    <p>
+      Só vai para a loja o item negociável e não vinculado à conta (D20); "Desconhecido" bloqueia até alguém
+      verificar no jogo. O preço é único por item (D21) e a reserva fica sempre fora da loja (D26).
+    </p>
+  </ui-como-funciona>
+  <div class="filtros">
+    <ui-chips-filtro
+      rotulo="Visão da tabela"
+      [opcoes]="opcoesVisao"
+      [selecionado]="visao()"
+      (selecionadoChange)="mudarVisao($event)"
+    />
+    <ui-chips-filtro rotulo="Filtro" multipla [opcoes]="opcoesFiltro()" [(selecionados)]="filtros" />
+  </div>
+  <ui-estado
+    [valor]="estado()"
+    formatoCarregando="tabela"
+    mensagemVazio="Nenhum item no catálogo ainda. Cadastre o primeiro."
+    (tentarNovamente)="carregar()"
+  >
+    <ng-template uiEstadoPronto [tipo]="estado()" let-itens>
+      @let lista = visiveis(itens);
+      @if (lista.length === 0) {
+        <ui-vazio mensagem="Nenhum item a conferir." />
+      } @else {
+        <app-tabela-itens
+          [itens]="lista"
+          [visao]="visao()"
+          [salvando]="salvando()"
+          (alterar)="alterar($event)"
+          (editar)="painel.set({ tipo: 'editar', item: $event })"
+          (configurarLoja)="painel.set({ tipo: 'loja', item: $event })"
+        />
+      }
+    </ng-template>
+  </ui-estado>
+  <ui-painel-lateral [titulo]="tituloPainel()" [aberto]="painel() !== null" (fechar)="painel.set(null)">
+    <!-- Recriado a cada abertura: o formulário começa do item (ou vazio). -->
+    @switch (painel()?.tipo) {
+      @case ("novo") {
+        <app-formulario-item [enviando]="enviando()" (enviar)="cadastrar($event)" />
+      }
+      @case ("editar") {
+        @if (itemDoPainel(); as item) {
+          <app-formulario-item [item]="item" [enviando]="enviando()" (enviar)="editar(item, $event)" />
+        }
+      }
+      @case ("loja") {
+        @if (itemDoPainel(); as item) {
+          <app-formulario-loja
+            [item]="item"
+            [enviando]="enviando()"
+            (enviar)="configurarLoja(item, $event)"
+          />
+        }
+      }
+    }
+  </ui-painel-lateral>
+</ui-pagina>

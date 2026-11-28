@@ -1,0 +1,75 @@
+@let e = validacao.erros();
+@let r = rascunho();
+<form
+  class="formulario"
+  novalidate
+  (submit)="$event.preventDefault(); enviarSePuder()"
+  (focusout)="validacao.sair($event)"
+>
+  <p class="item">{{ item().nome }}</p>
+  @if (item().motivoInelegivel; as motivo) {
+    <ui-aviso tom="alerta">{{ motivo }} O item só aparece na loja depois de liberado.</ui-aviso>
+  }
+  <ui-campo
+    rotulo="Preço por unidade (pts)"
+    dica="Vazio tira o item da loja. Cada mudança cria uma versão de preço."
+    [erro]="e.get(campo.preco)"
+  >
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="1"
+      step="1"
+      [attr.data-campo]="campo.preco"
+      [value]="r.precoPontos ?? ''"
+      (input)="mudar({ precoPontos: numero($event) })"
+    />
+  </ui-campo>
+  <ui-campo
+    rotulo="Reserva para a Nebula (un.)"
+    dica="Unidades do grupo que ficam sempre fora da loja."
+    [erro]="e.get(campo.reserva)"
+  >
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="0"
+      step="1"
+      [attr.data-campo]="campo.reserva"
+      [value]="r.reservaMinima ?? ''"
+      (input)="mudar({ reservaMinima: numero($event) })"
+    />
+  </ui-campo>
+  <ui-grupo-campos legenda="Limite por membro (opcional)">
+    <ui-campo rotulo="Unidades" dica="Os dois vazios: sem limite." [erro]="e.get(campo.limite)">
+      <input
+        uiCampo
+        type="number"
+        inputmode="numeric"
+        min="1"
+        step="1"
+        [attr.data-campo]="campo.limite"
+        [value]="r.limitePorMembro ?? ''"
+        (input)="mudar({ limitePorMembro: numero($event) })"
+      />
+    </ui-campo>
+    <ui-campo rotulo="A cada (dias)" [erro]="e.get(campo.periodo)">
+      <input
+        uiCampo
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="3650"
+        step="1"
+        [attr.data-campo]="campo.periodo"
+        [value]="r.limitePeriodoDias ?? ''"
+        (input)="mudar({ limitePeriodoDias: numero($event) })"
+      />
+    </ui-campo>
+  </ui-grupo-campos>
+  <div>
+    <button uiBotao variante="principal" type="submit" [carregando]="enviando()">Salvar regras</button>
+  </div>
+</form>

@@ -54,19 +54,17 @@ test("estoque registra as entradas e a Loja mostra o saldo do catálogo", async 
     const quantidade = page.getByRole("spinbutton", { name: "Quantidade", exact: true });
     await expect(itemCampo).toBeDisabled();
     await expect(quantidade).toBeDisabled();
-    await page.getByRole("combobox", { name: "Instância", exact: true }).click();
-    await page.getByRole("option", { name: origem, exact: true }).click();
-    await itemCampo.click();
-    const outra = page.getByRole("option", { name: "Armadura Astral", exact: true });
+    await page.getByRole("combobox", { name: "Instância", exact: true }).selectOption({ label: origem });
+    const outra = itemCampo.locator("option", { hasText: "Armadura Astral" });
     if (origem === "Drop Solto") {
-      await expect(outra).toBeVisible();
-      await expect(page.getByRole("option", { name: nome, exact: true })).toHaveCount(0);
-      await outra.click();
+      await expect(outra).toHaveCount(1);
+      await expect(itemCampo.locator("option", { hasText: nome })).toHaveCount(0);
+      await itemCampo.selectOption({ label: "Armadura Astral" });
       await page.getByRole("button", { name: "Fechar", exact: true }).click();
       break;
     }
     await expect(outra).toHaveCount(0);
-    await page.getByRole("option", { name: new RegExp(nome) }).click();
+    await itemCampo.selectOption({ label: nome });
     if (origem === "Torre da Constelação") {
       await expect(quantidade).toBeDisabled();
       await page.getByRole("button", { name: "Confirmar: item negociável e sem vínculo à conta" }).click();
@@ -78,24 +76,26 @@ test("estoque registra as entradas e a Loja mostra o saldo do catálogo", async 
     await expect(page.getByRole("button", { name: "Registrar entrada" })).toBeHidden();
   }
   await page.getByRole("tab", { name: "Movimentos" }).click();
-  const historico = page.getByTestId("movimentos");
+  const historico = page.getByTestId("estoque-movimentos");
   await expect(historico).toContainText("Torre da Constelação");
 
   await page.getByRole("tab", { name: "Resumo" }).click();
-  await expect(page.getByTestId("resumo-estoque")).toContainText("50 pts");
+  await expect(page.getByTestId("estoque-resumo")).toContainText("50 pts");
   await page.getByRole("button", { name: "Ajuste", exact: true }).click();
-  await page.getByRole("combobox", { name: "Lote", exact: true }).click();
+  const loteCampo = page.getByRole("combobox", { name: "Lote", exact: true });
+  const loteFragmento = await loteCampo.locator("option", { hasText: nome }).first().getAttribute("value");
+  await loteCampo.selectOption(loteFragmento ?? "");
   await page
-    .getByRole("option", { name: /Fragmento de Meteorito/ })
-    .first()
-    .click();
-  await page.getByRole("combobox", { name: "Operação", exact: true }).click();
-  await page.getByRole("option", { name: "Retirar unidades" }).click();
+    .getByRole("combobox", { name: "Operação", exact: true })
+    .selectOption({ label: "Retirar unidades" });
   await page.getByRole("textbox", { name: "Motivo", exact: true }).fill("Conferência de saldo");
   const qtdAjuste = page.getByRole("spinbutton", { name: "Quantidade do ajuste" });
   const registrar = page.getByRole("button", { name: "Registrar ajuste" });
   await qtdAjuste.fill("5");
-  await expect(registrar).toBeDisabled();
+  // §6.4: o botão continua clicável; o erro aparece no campo, que recebe o foco.
+  await registrar.click();
+  await expect(page.getByRole("alert").filter({ hasText: "disponíveis para retirada" })).toBeVisible();
+  await expect(qtdAjuste).toBeFocused();
   await qtdAjuste.fill("2");
   await expect(page.getByText("Saldo do lote após o ajuste: 2 un.")).toBeVisible();
   await registrar.click();
@@ -156,10 +156,13 @@ test("estoque registra as entradas e a Loja mostra o saldo do catálogo", async 
   const adminId = "900000000000000001";
   await login(adminId);
   await page.goto("/admin/estoque");
-  await page.getByRole("button", { name: "50 pts · Editar", exact: true }).click();
+  const resumoEstoque = page.getByTestId("estoque-resumo");
+  await expect(resumoEstoque.getByRole("row").filter({ hasText: nome })).toContainText("50 pts");
+  await page.getByRole("button", { name: `Editar preço de ${nome}`, exact: true }).click();
   await page.getByRole("spinbutton", { name: "Preço por unidade (pts)" }).fill("75");
   await page.getByRole("button", { name: "Salvar preço" }).click();
-  await expect(page.getByRole("button", { name: "75 pts · Editar" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Salvar preço" })).toBeHidden();
+  await expect(resumoEstoque.getByRole("row").filter({ hasText: nome })).toContainText("75 pts");
 
   const jogador = (await (
     await post("/api/jogadores", { apelido: "Cliente", personagens: ["Cliente-MTK"] })

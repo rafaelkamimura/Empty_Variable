@@ -1,0 +1,88 @@
+@let e = validacao.erros();
+@let r = rascunho();
+<form
+  class="formulario"
+  novalidate
+  (submit)="$event.preventDefault(); enviarSePuder()"
+  (focusout)="validacao.sair($event)"
+>
+  <ui-campo rotulo="Instância" [erro]="e.get(campo.origem)">
+    <select uiCampo [attr.data-campo]="campo.origem" (change)="trocarOrigem(valor($event))">
+      <option value="" disabled [selected]="r.origem === ''">Escolha a instância</option>
+      <option [value]="dropSolto" [selected]="r.origem === dropSolto">Drop Solto</option>
+      @for (o of origens(); track o.id) {
+        <option [value]="o.id" [selected]="r.origem === o.id">{{ o.nome }}</option>
+      }
+    </select>
+  </ui-campo>
+  @if (r.origem && disponiveis().length === 0) {
+    <ui-aviso tom="info">
+      Nenhum item novo disponível para esta origem. Para aumentar um lote existente, use Ajuste.
+    </ui-aviso>
+  }
+  <ui-campo rotulo="Item" [erro]="e.get(campo.item)">
+    <select
+      uiCampo
+      [attr.data-campo]="campo.item"
+      [disabled]="!r.origem || disponiveis().length === 0"
+      (change)="mudar({ itemId: valor($event) })"
+    >
+      <option value="" disabled [selected]="r.itemId === ''">Escolha o item</option>
+      @for (i of disponiveis(); track i.id) {
+        <option [value]="i.id" [selected]="r.itemId === i.id">{{ i.nome }}</option>
+      }
+    </select>
+  </ui-campo>
+  @if (item(); as i) {
+    @if (i.motivoInelegivel; as motivo) {
+      <ui-aviso tom="alerta">
+        {{ motivo }}
+        @if (podeConferir(i)) {
+          <button
+            uiBotao
+            slot="acoes"
+            tamanho="p"
+            type="button"
+            [carregando]="conferindo()"
+            (click)="conferir.emit(i)"
+          >
+            Confirmar: item negociável e sem vínculo à conta
+          </button>
+        }
+      </ui-aviso>
+    }
+  }
+  <ui-campo rotulo="Quantidade" [erro]="e.get(campo.quantidade)">
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="1"
+      max="1000000"
+      step="1"
+      [attr.data-campo]="campo.quantidade"
+      [disabled]="!liberado()"
+      [value]="r.quantidade ?? ''"
+      (input)="mudar({ quantidade: numero($event) })"
+    />
+  </ui-campo>
+  <ui-campo rotulo="Preço de venda por unidade (pts)" [erro]="e.get(campo.preco)">
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="1"
+      step="1"
+      [attr.data-campo]="campo.preco"
+      [disabled]="!liberado()"
+      [value]="r.precoPontos ?? ''"
+      (input)="mudar({ precoPontos: numero($event) })"
+    />
+  </ui-campo>
+  <ui-campo rotulo="Observação (opcional)">
+    <input uiCampo maxlength="300" [value]="r.motivo" (input)="mudar({ motivo: valor($event) })" />
+  </ui-campo>
+  <div>
+    <button uiBotao variante="principal" type="submit" [carregando]="enviando()">Registrar entrada</button>
+  </div>
+</form>

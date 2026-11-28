@@ -1,6 +1,6 @@
 import { painelDaUrl } from "../layout/painel";
 import { taxaParaBp } from "../paginas/admin-taxa.component";
-import { itemAConferir } from "../paginas/admin-itens.component";
+import { itemAConferir } from "../features/estoque/data/itens.modelos";
 import type { ItemCatalogo } from "../shared/dominio/cadastros";
 import { atrasada, esperaDe } from "./painel";
 
