@@ -16,7 +16,7 @@ test.describe.serial("Painéis por papel", () => {
     await entrar(page, ADMIN);
     await page.goto("/");
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByTestId("resumo-admin")).toContainText("Compras a entregar");
+    await expect(page.getByTestId("admin-resumo")).toContainText("Compras a entregar");
     const menu = page.getByRole("navigation", { name: "Menu principal" });
     await expect(menu.getByRole("link", { name: "Estoque" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Vínculo" })).toBeVisible();
@@ -28,8 +28,7 @@ test.describe.serial("Painéis por papel", () => {
   test("o admin promove o Gil a gestor na tela de usuários", async ({ page }) => {
     await entrar(page, ADMIN);
     await page.goto("/admin/usuarios");
-    await page.getByRole("combobox", { name: "Papel de gil-e2e" }).click();
-    await page.getByRole("option", { name: "Gestor" }).click();
+    await page.getByRole("combobox", { name: "Papel de gil-e2e" }).selectOption({ label: "Gestor" });
     await expect(page.getByText("gil-e2e agora é gestor.")).toBeVisible();
   });
 
@@ -37,7 +36,7 @@ test.describe.serial("Painéis por papel", () => {
     await entrar(page, GIL);
     await page.goto("/");
     await expect(page).toHaveURL(/\/gestao$/);
-    await expect(page.getByTestId("resumo-gestao")).toContainText("Vínculos a aprovar");
+    await expect(page.getByTestId("gestao-resumo")).toContainText("Vínculos a aprovar");
     const menu = page.getByRole("navigation", { name: "Menu principal" });
     await expect(menu.getByRole("link", { name: "Runs", exact: true })).toBeVisible();
     await expect(menu.getByText("Administração", { exact: true })).toHaveCount(0);
