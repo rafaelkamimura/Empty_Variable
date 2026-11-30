@@ -1,0 +1,58 @@
+@let e = validacao.erros();
+@let f = formulario();
+<form
+  class="formulario"
+  novalidate
+  (submit)="$event.preventDefault(); enviarSePuder()"
+  (focusout)="validacao.sair($event)"
+>
+  @for (g of grupos; track g.titulo) {
+    <ui-grupo-campos [legenda]="g.titulo" larguraCampo="p">
+      @for (c of g.campos; track c.chave) {
+        <ui-campo
+          [rotulo]="c.rotulo + (c.sufixo ? ' (' + c.sufixo + ')' : '')"
+          [erro]="e.get(campo(c.chave))"
+        >
+          <input
+            uiCampo
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="0.01"
+            [attr.data-campo]="campo(c.chave)"
+            [value]="f[c.chave] ?? ''"
+            (input)="mudar(c.chave, $event)"
+          />
+        </ui-campo>
+      }
+    </ui-grupo-campos>
+  }
+  <h3>Prévia (encontro ×1, concluída, participação completa)</h3>
+  <table uiTabela padrao data-testid="gestao-previa-parametros">
+    <thead>
+      <tr>
+        <th scope="col">Rank</th>
+        <th scope="col" class="numero">Vigente</th>
+        <th scope="col" class="numero">Nova versão</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (l of previa(); track l.rank) {
+        <tr>
+          <td>{{ l.rank }}</td>
+          <td class="numero">{{ l.atual }}</td>
+          <td class="numero" [class.mudou]="l.nova !== null && l.nova !== l.atual">{{ l.nova ?? "—" }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (e.get(iguais); as mensagem) {
+    <ui-aviso tom="erro">{{ mensagem }}</ui-aviso>
+  }
+  <div class="acoes">
+    <button uiBotao variante="principal" type="submit" [carregando]="enviando()">
+      Criar versão v{{ proxima() }}
+    </button>
+    <button uiBotao variante="fantasma" type="button" (click)="desfazer()">Desfazer alterações</button>
+  </div>
+</form>

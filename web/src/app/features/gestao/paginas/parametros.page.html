@@ -1,0 +1,93 @@
+<ui-pagina
+  titulo="Parâmetros de pontuação"
+  subtitulo="B, peso dos ranks, status e empréstimos: iguais para todas as instâncias."
+>
+  @if (estado().estado === "pronto") {
+    <button uiBotao variante="principal" type="button" (click)="editando.set(true)">Nova versão</button>
+  }
+  <ui-como-funciona>
+    <p>
+      Os pontos de cada participação são B × peso do rank × encontro × status × fração. O multiplicador do
+      encontro (chefe ou modo) e os ranks das funções ficam em cada instância. Os parâmetros daqui valem para
+      todas e são versionados: uma nova versão vale só para as runs registradas depois dela.
+    </p>
+  </ui-como-funciona>
+  <ui-estado
+    [valor]="estado()"
+    formatoCarregando="cartoes"
+    mensagemVazio="Nenhuma versão dos parâmetros ainda."
+    [estaVazio]="semVersoes"
+    (tentarNovamente)="carregar()"
+  >
+    <ng-template uiEstadoPronto [tipo]="estado()" let-historico>
+      @let v = historico[0];
+      <p class="vigente">
+        Vigente: <strong data-testid="gestao-versao-vigente">v{{ v.versao }}</strong
+        >, desde
+        {{ v.vigenteDesde | date: "dd/MM/yyyy HH:mm" }}
+      </p>
+      <mat-tab-group animationDuration="0ms">
+        <mat-tab label="Vigente">
+          <div class="grade" data-testid="gestao-valores-vigentes">
+            @for (g of grupos; track g.titulo) {
+              <ui-cartao>
+                <h3 slot="cabecalho">{{ g.titulo }}</h3>
+                <dl>
+                  @for (c of g.campos; track c.chave) {
+                    <dt>{{ c.rotulo }}</dt>
+                    <dd>{{ texto(v, c.chave) }}{{ c.sufixo ?? "" }}</dd>
+                  }
+                </dl>
+              </ui-cartao>
+            }
+          </div>
+        </mat-tab>
+        <mat-tab label="Histórico">
+          <table uiTabela padrao class="historico" data-testid="gestao-historico-parametros">
+            <thead>
+              <tr>
+                <th scope="col">Versão</th>
+                <th scope="col">Desde</th>
+                <th scope="col" class="numero">B</th>
+                <th scope="col" class="numero">α</th>
+                <th scope="col">Status (C / F / A)</th>
+                <th scope="col">Empréstimos (E / I / C · teto)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (h of historico; track h.id) {
+                <tr>
+                  <td>v{{ h.versao }}</td>
+                  <td>{{ h.vigenteDesde | date: "dd/MM/yyyy HH:mm" }}</td>
+                  <td class="numero">{{ h.base }}</td>
+                  <td class="numero">{{ h.alphaCentesimos / 100 | number: "1.0-2" }}</td>
+                  <td>
+                    {{ h.sConcluidaCentesimos / 100 | number: "1.0-2" }} /
+                    {{ h.sFalhaCentesimos / 100 | number: "1.0-2" }} /
+                    {{ h.sAbortadaCentesimos / 100 | number: "1.0-2" }}
+                  </td>
+                  <td>
+                    {{ h.pctEssencialBp / 100 | number: "1.0-2" }}% /
+                    {{ h.pctImportanteBp / 100 | number: "1.0-2" }}% /
+                    {{ h.pctComplementarBp / 100 | number: "1.0-2" }}% ·
+                    {{ h.tetoCredoresBp / 100 | number: "1.0-2" }}%
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </mat-tab>
+      </mat-tab-group>
+      <ui-painel-lateral
+        [titulo]="'Nova versão v' + (v.versao + 1)"
+        [aberto]="editando()"
+        (fechar)="editando.set(false)"
+      >
+        <!-- Recriado a cada abertura: parte da versão vigente. -->
+        @if (editando()) {
+          <app-formulario-parametros [vigente]="v" [enviando]="enviando()" (enviar)="criar(v, $event)" />
+        }
+      </ui-painel-lateral>
+    </ng-template>
+  </ui-estado>
+</ui-pagina>

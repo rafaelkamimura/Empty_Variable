@@ -1,0 +1,83 @@
+<ui-pagina
+  titulo="Jogadores"
+  subtitulo="Quem joga com qual personagem, e os pedidos de vínculo com o Discord."
+>
+  <button uiBotao variante="principal" type="button" (click)="painel.set({ tipo: 'jogador' })">
+    Novo jogador
+  </button>
+  <ui-estado [valor]="estado()" formatoCarregando="tabela" (tentarNovamente)="carregar()">
+    <ng-template uiEstadoPronto [tipo]="estado()" let-dados>
+      <mat-tab-group animationDuration="0ms">
+        <mat-tab [label]="'Solicitações pendentes (' + dados.pendentes.length + ')'">
+          <div class="aba">
+            @if (dados.pendentes.length === 0) {
+              <ui-vazio mensagem="Nenhuma solicitação pendente." />
+            } @else {
+              <app-tabela-solicitacoes
+                [solicitacoes]="dados.pendentes"
+                [emAndamento]="aprovando()"
+                (aprovar)="aprovar($event)"
+                (rejeitar)="painel.set({ tipo: 'rejeitar', solicitacao: $event })"
+              />
+            }
+          </div>
+        </mat-tab>
+        <mat-tab [label]="'Jogadores (' + dados.jogadores.length + ')'">
+          <div class="aba">
+            @if (dados.jogadores.length === 0) {
+              <ui-vazio mensagem="Nenhum jogador cadastrado ainda." />
+            } @else {
+              <app-tabela-jogadores
+                [jogadores]="dados.jogadores"
+                [alternando]="alternando()"
+                (alternar)="alternar($event)"
+                (adicionar)="painel.set({ tipo: 'personagem', jogador: $event })"
+              />
+            }
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </ng-template>
+  </ui-estado>
+  <ui-painel-lateral [titulo]="tituloPainel()" [aberto]="painel() !== null" (fechar)="painel.set(null)">
+    <!-- Recriado a cada abertura: o formulário começa vazio. -->
+    @switch (painel()?.tipo) {
+      @case ("jogador") {
+        <app-formulario-jogador [enviando]="enviando()" (enviar)="criarJogador($event)" />
+      }
+      @case ("personagem") {
+        @if (jogadorDoPainel(); as j) {
+          <app-formulario-texto
+            rotulo="Nome do personagem"
+            acao="Adicionar personagem"
+            [campo]="campo.personagem"
+            [maximo]="32"
+            [pendencias]="regraPersonagem"
+            [enviando]="enviando()"
+            (enviar)="adicionarPersonagem(j, $event)"
+          />
+        }
+      }
+      @case ("rejeitar") {
+        @if (solicitacaoDoPainel(); as s) {
+          <app-formulario-texto
+            rotulo="Motivo"
+            dica="Quem pediu vê o motivo e pode pedir de novo."
+            acao="Rejeitar"
+            [campo]="campo.motivo"
+            [maximo]="500"
+            [perigo]="true"
+            [pendencias]="regraMotivo"
+            [enviando]="enviando()"
+            (enviar)="rejeitar(s, $event)"
+          >
+            <p class="meta">
+              {{ discord(s.usuario) }} pediu o vínculo com
+              {{ s.jogador ? s.jogador.apelido : s.apelidoProposto + " (novo)" }}.
+            </p>
+          </app-formulario-texto>
+        }
+      }
+    }
+  </ui-painel-lateral>
+</ui-pagina>

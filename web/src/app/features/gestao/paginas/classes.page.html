@@ -1,0 +1,91 @@
+<ui-pagina
+  titulo="Classes"
+  subtitulo="As classes do jogo. As funções e os ranks de cada uma ficam em cada instância."
+>
+  <button uiBotao variante="principal" type="button" (click)="painel.set({ tipo: 'nova' })">
+    Nova classe
+  </button>
+  <ui-como-funciona>
+    <p>
+      A mesma classe pode ter funções e ranks diferentes em cada instância (D45): um MTK pode ser rank 5 na
+      Torre e rank 3 em outra. Para mudar funções e ranks, abra a instância em
+      <a routerLink="/gestao/instancias">Instâncias</a> e crie uma versão nova.
+    </p>
+  </ui-como-funciona>
+  <ui-estado
+    [valor]="estado()"
+    formatoCarregando="tabela"
+    mensagemVazio="Nenhuma classe cadastrada ainda."
+    (tentarNovamente)="carregar()"
+  >
+    <ng-template uiEstadoPronto [tipo]="estado()" let-classes>
+      <table uiTabela padrao data-testid="gestao-classes">
+        <thead>
+          <tr>
+            <th scope="col">Classe</th>
+            <th scope="col">Apelido no grupo</th>
+            <th scope="col">Situação</th>
+            <th scope="col"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of classes; track c.id) {
+            <tr [class.inativa]="!c.ativa">
+              <td>{{ c.nomeOficial }}</td>
+              <td>{{ c.apelidoGrupo ?? "—" }}</td>
+              <td>
+                <ui-badge [tom]="c.ativa ? 'sucesso' : 'neutro'">{{
+                  c.ativa ? "Ativa" : "Inativa"
+                }}</ui-badge>
+              </td>
+              <td>
+                <span class="acoes">
+                  <button
+                    uiBotao
+                    tamanho="p"
+                    type="button"
+                    [attr.aria-label]="'Apelido de ' + c.nomeOficial"
+                    (click)="painel.set({ tipo: 'apelido', classe: c })"
+                  >
+                    Apelido
+                  </button>
+                  <button
+                    uiBotao
+                    tamanho="p"
+                    type="button"
+                    [attr.aria-label]="(c.ativa ? 'Desativar ' : 'Reativar ') + c.nomeOficial"
+                    [carregando]="alternando() === c.id"
+                    (click)="alternarAtiva(c)"
+                  >
+                    {{ c.ativa ? "Desativar" : "Reativar" }}
+                  </button>
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </ng-template>
+  </ui-estado>
+  <ui-painel-lateral [titulo]="tituloPainel()" [aberto]="painel() !== null" (fechar)="painel.set(null)">
+    @switch (painel()?.tipo) {
+      @case ("nova") {
+        <app-formulario-classe [enviando]="enviando()" (enviar)="criar($event)" />
+      }
+      @case ("apelido") {
+        @if (classeDoPainel(); as c) {
+          <app-formulario-texto
+            rotulo="Apelido no grupo"
+            dica="Vazio remove o apelido."
+            campo="classe.apelido"
+            acao="Salvar apelido"
+            [maximo]="40"
+            [inicial]="c.apelidoGrupo ?? ''"
+            [enviando]="enviando()"
+            (enviar)="renomear(c, $event)"
+          />
+        }
+      }
+    }
+  </ui-painel-lateral>
+</ui-pagina>
