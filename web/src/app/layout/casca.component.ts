@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, effect, inject } from "@angular/cor
 import { Router } from "@angular/router";
 import { AuthService } from "../core/auth.service";
 import { SaldoService } from "../core/saldo.service";
+import { Tema } from "../core/tema";
 import { telaLiberada } from "../core/telas-liberadas";
 import { CeuComponent } from "./ceu.component";
 import { focarTitulo, focarTituloAoNavegar } from "./foco-navegacao";
@@ -24,6 +25,8 @@ const ITENS_MENU: readonly ItemMenu[] = [
 @Component({
   selector: "app-casca",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Sem usuário (login), a casca toda é noturna, em qualquer tema (§2.6).
+  host: { "[attr.data-noite]": "auth.usuario() ? null : ''" },
   imports: [NgTemplateOutlet, CeuComponent, TopoComponent, MenuLateralComponent],
   template: `
     <a class="pular" href="#conteudo" (click)="$event.preventDefault(); irParaConteudo()"
@@ -37,6 +40,8 @@ const ITENS_MENU: readonly ItemMenu[] = [
         [ehGestor]="auth.ehGestor()"
         [ehAdmin]="auth.ehAdmin()"
         [runsLiberadas]="runsLiberadas"
+        [tema]="tema.escolha()"
+        (temaChange)="tema.escolher($event)"
         (sair)="sair()"
       />
       <div class="corpo">
@@ -60,6 +65,9 @@ const ITENS_MENU: readonly ItemMenu[] = [
       --casca-largura: calc(var(--largura-conteudo) + var(--casca-menu) + var(--esp-5) * 3);
       display: block;
       min-height: 100%;
+    }
+    :host([data-noite]) {
+      background: var(--fundo);
     }
     /* Primeiro foco da página (§7): fica fora da tela até receber o foco. */
     .pular {
@@ -124,6 +132,7 @@ const ITENS_MENU: readonly ItemMenu[] = [
 export class CascaComponent {
   protected readonly auth = inject(AuthService);
   protected readonly saldo = inject(SaldoService);
+  protected readonly tema = inject(Tema);
   private readonly router = inject(Router);
   protected readonly itensMenu = ITENS_MENU;
   protected readonly runsLiberadas = telaLiberada("/gestao/runs");

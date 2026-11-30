@@ -20,6 +20,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Link de texto no acento, nos dois temas (sem isto vale o azul do navegador). Especificidade zero:
+ * componente com cor própria (botão, item de menu, cartão) continua mandando. */
+:where(a) {
+  color: var(--acento);
+}
+
 code,
 kbd,
 samp,

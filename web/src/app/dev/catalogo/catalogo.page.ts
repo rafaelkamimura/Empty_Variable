@@ -4,11 +4,14 @@ import {
   Component,
   computed,
   effect,
+  inject,
   input,
   signal,
   type Type,
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { escolhaTemaDe, Tema } from "../../core/tema";
+import { ChipsFiltroComponent } from "../../shared/ui/chips-filtro/chips-filtro.component";
 import { agruparPorNivel, entradaSelecionada, ROTULO_NIVEL } from "./catalogo.modelos";
 import { ENTRADAS_CATALOGO } from "./entradas";
 
@@ -24,11 +27,18 @@ type Exemplos =
 @Component({
   selector: "app-catalogo-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgComponentOutlet, RouterLink],
+  imports: [ChipsFiltroComponent, NgComponentOutlet, RouterLink],
   template: `
     <header class="topo">
       <h1>Catálogo de componentes</h1>
       <p>Peças de shared/ui em todas as variantes e estados. Só aparece fora de produção.</p>
+      <!-- Conferir cada peça nos dois temas (§2.6, §8.2). -->
+      <ui-chips-filtro
+        rotulo="Tema"
+        [opcoes]="temas"
+        [selecionado]="tema.escolha()"
+        (selecionadoChange)="tema.escolher(escolhaTemaDe($event))"
+      />
     </header>
     <div class="corpo">
       <nav aria-label="Componentes do catálogo" class="indice">
@@ -167,6 +177,13 @@ export class CatalogoPage {
   /** Id da entrada vindo da URL (/dev/catalogo/:entrada). */
   readonly entrada = input<string>();
 
+  protected readonly tema = inject(Tema);
+  protected readonly escolhaTemaDe = escolhaTemaDe;
+  protected readonly temas = [
+    { valor: "escuro", rotulo: "Escuro" },
+    { valor: "claro", rotulo: "Claro" },
+    { valor: "automatico", rotulo: "Automático" },
+  ];
   protected readonly grupos = agruparPorNivel(ENTRADAS_CATALOGO);
   protected readonly rotuloNivel = ROTULO_NIVEL;
   protected readonly atual = computed(() => entradaSelecionada(ENTRADAS_CATALOGO, this.entrada()));

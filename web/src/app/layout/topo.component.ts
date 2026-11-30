@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 import { MatMenuModule } from "@angular/material/menu";
 import { RouterLink } from "@angular/router";
-import { IconeComponent } from "../shared/dominio/icone.component";
+import { IconeComponent, type NomeIcone } from "../shared/dominio/icone.component";
+import type { EscolhaTema } from "../core/tema";
 import type { UsuarioMe } from "../core/usuario";
 import { formatarPontos } from "../shared/pipes/pontos.pipe";
 import { MarcaComponent } from "../shared/ui/marca/marca.component";
 
 /**
  * Topo da casca (diretrizes §2.4): a marca {∅_} animada sobre o nome, na coluna do menu, o saldo com o brilho da aurora atrás e o menu
- * do perfil. A faixa fina da aurora fica na borda de baixo.
+ * do perfil, com a escolha de tema. A faixa fina da aurora fica na borda de baixo. É sempre noturno (`data-noite`, §2.6).
  */
 @Component({
   selector: "app-topo",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { "data-noite": "" },
   imports: [RouterLink, MatMenuModule, IconeComponent, MarcaComponent],
   template: `
     <header class="topo">
@@ -54,6 +56,24 @@ import { MarcaComponent } from "../shared/ui/marca/marca.component";
         @if (ehAdmin()) {
           <a mat-menu-item routerLink="/admin/estoque"><app-icone nome="armazem" /> Estoque</a>
         }
+        <div class="tema" role="group" aria-labelledby="topo-tema-rotulo">
+          <span class="tema-rotulo" id="topo-tema-rotulo">Tema</span>
+          @for (t of temas; track t.valor) {
+            <button
+              mat-menu-item
+              type="button"
+              role="menuitemradio"
+              [attr.aria-checked]="tema() === t.valor"
+              [attr.data-testid]="'topo-tema-' + t.valor"
+              (click)="temaChange.emit(t.valor)"
+            >
+              <app-icone [nome]="t.icone" /> {{ t.rotulo }}
+              @if (tema() === t.valor) {
+                <app-icone class="marcado" nome="confere" [tamanho]="16" />
+              }
+            </button>
+          }
+        </div>
         <button mat-menu-item type="button" (click)="sair.emit()"><app-icone nome="sair" /> Sair</button>
       </mat-menu>
     </header>
@@ -73,7 +93,7 @@ import { MarcaComponent } from "../shared/ui/marca/marca.component";
       box-sizing: border-box;
       height: var(--altura-topo);
       padding: 0 max(var(--esp-5), (100% - var(--casca-largura, 100%)) / 2 + var(--esp-5));
-      background: color-mix(in srgb, var(--superficie) 82%, transparent);
+      background: color-mix(in srgb, var(--superficie) 94%, transparent);
       backdrop-filter: blur(var(--esp-3));
     }
     .topo::after {
@@ -164,6 +184,21 @@ import { MarcaComponent } from "../shared/ui/marca/marca.component";
       color: var(--texto-suave);
       vertical-align: middle;
     }
+    .tema {
+      border-top: 1px solid var(--borda);
+      border-bottom: 1px solid var(--borda);
+    }
+    .tema-rotulo {
+      display: block;
+      padding: var(--esp-2) var(--esp-4) 0;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--texto-suave);
+    }
+    [mat-menu-item] app-icone.marcado {
+      margin: 0 0 0 var(--esp-2);
+      color: var(--acento);
+    }
 
     @media (max-width: 760px) {
       .topo {
@@ -186,6 +221,15 @@ export class TopoComponent {
   /** O item Runs só aparece com a tela liberada. */
   readonly runsLiberadas = input(false);
   readonly sair = output();
+  /** Escolha de tema atual (§2.6). */
+  readonly tema = input<EscolhaTema>("escuro");
+  readonly temaChange = output<EscolhaTema>();
+
+  protected readonly temas: readonly { valor: EscolhaTema; rotulo: string; icone: NomeIcone }[] = [
+    { valor: "escuro", rotulo: "Escuro", icone: "lua" },
+    { valor: "claro", rotulo: "Claro", icone: "sol" },
+    { valor: "automatico", rotulo: "Automático (do sistema)", icone: "automatico" },
+  ];
 
   protected readonly nome = computed(() => {
     const u = this.usuario();

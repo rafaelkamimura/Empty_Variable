@@ -174,14 +174,14 @@ Números (pontos, zeny, quantidades) usam `font-variant-numeric: tabular-nums` p
 
 ### 2.6 Tema claro ("Alvorada")
 
-O tema escuro é a identidade e continua o padrão. O tema claro está **decidido** e entra na etapa 7 da §10. Até lá, o código novo já nasce pronto para ele. A ideia é **o mesmo céu ao amanhecer**: lavanda clara no lugar do espaço, os mesmos violetas mais fundos para manter o contraste e a aurora como névoa de alvorada. Não é um tema neutro (cinza e branco), e não usa cores fora da paleta.
+O tema escuro é a identidade e continua o padrão. O tema claro existe desde a etapa 7 da §10. A ideia é **o mesmo céu ao amanhecer**: lavanda clara no lugar do espaço, os mesmos violetas mais fundos para manter o contraste e a aurora como névoa de alvorada. Não é um tema neutro (cinza e branco), e não usa cores fora da paleta.
 
 **Como funciona**
 
-- **Os mesmos tokens, com outros valores.** Os valores do tema claro ficam num bloco `:root[data-tema="claro"]` em `styles/_tokens.scss`, com `color-scheme: light`. Nenhum componente troca de estilo por tema.
-- **Escolha da pessoa.** No menu do perfil há três opções: Escuro (padrão), Claro e Automático (segue `prefers-color-scheme`). A escolha fica no navegador (`localStorage`) e é aplicada no `index.html` antes do Angular subir, para a tela não piscar.
-- **O topo continua noturno.** A faixa do topo é sempre uma janela para o espaço: ela fixa os tokens escuros só nela, e a marca animada (`empty-variable-header.gif`) e a navegação ficam como são. É o elo visual entre os dois temas.
-- **Céu e aurora.** No tema claro, o céu estrelado (`app-ceu`) não aparece. A aurora vira uma névoa suave no alto da página (`--aurora-brilho` com os mesmos três tons, em opacidade baixa). O login continua noturno, como o topo.
+- **Os mesmos tokens, com outros valores.** As cores de cada tema ficam nos mixins `cores-escuras` e `cores-claras` de `styles/_tokens.scss`. O claro vale em `:root[data-tema="claro"]` e, com `data-tema="automatico"`, dentro de `@media (prefers-color-scheme: light)`, com `color-scheme: light`. Nenhum componente troca de estilo por tema.
+- **Escolha da pessoa.** No menu do perfil há três opções: Escuro (padrão), Claro e Automático (segue `prefers-color-scheme`). A escolha fica no navegador (`localStorage`, chave `ev-tema`), e o serviço `Tema` (`core/tema.ts`) a troca. Antes do Angular subir, o `public/tema.js`, carregado no `<head>` do `index.html`, aplica a escolha salva, para a tela não piscar. É um arquivo à parte porque a CSP de produção não aceita script inline (`script-src 'self'`).
+- **O topo continua noturno.** A faixa do topo é sempre uma janela para o espaço: ela fixa os tokens escuros só nela, com o atributo `data-noite` (o `[data-noite]` redeclara as cores escuras, porque um token feito de outro é resolvido onde foi declarado), e a marca animada (`empty-variable-header.gif`) e a navegação ficam como são. É o elo visual entre os dois temas.
+- **Céu e aurora.** No tema claro, o céu estrelado (`app-ceu`) não aparece. A aurora vira uma névoa suave no alto da página (`--aurora-brilho` com os mesmos três tons, em opacidade baixa). O login continua noturno, como o topo: sem usuário, a casca inteira recebe `data-noite`.
 - **Marca.** No meio do conteúdo, a marca `{∅_}` usa o degradê fundo (`--acento-degrade`) e o `∅` em `--texto-forte`, porque o lavanda some no fundo claro.
 
 **Valores propostos** (o contraste é o pior caso entre o `--fundo` claro, #F5F1FC, e as superfícies):
@@ -209,7 +209,7 @@ O tema escuro é a identidade e continua o padrão. O tema claro está **decidid
 | `--erro`          | `#FF8FAB` | `#B0244A` | 5,4:1                             |
 | `--info`          | `#8FB8FF` | `#2251B0` | 6,0:1                             |
 
-Os fundos de estado (`--sucesso-fundo` e afins) e o `--acento-fundo` continuam como mistura do tom com transparente (`color-mix`), em 10% a 12%. Os tons de identidade (`--tom-*`) usam os tons fundos da mesma família (orquídea `#9A2FD0`, violeta `#6A3FE0`, lavanda `#7E5BB8`, azul, menta e névoa iguais aos estados e ao `--texto-suave` claros), todos acima de 4,2:1 contra a `--superficie` clara. As sombras passam a ser violeta e mais leves (`rgb(23 11 59 / 8%)` a `/ 14%`), não pretas.
+Os fundos de estado (`--sucesso-fundo` e afins) e o `--acento-fundo` continuam como mistura do tom com transparente (`color-mix`): 8% nos estados e 12% no acento. Com 10%, o `--sucesso` sobre o próprio fundo, na `--superficie`, dava 4,48:1. Links de texto usam `--acento` nos dois temas (`_base.scss`). Os tons de identidade (`--tom-*`) usam os tons fundos da mesma família (orquídea `#9A2FD0`, violeta `#6A3FE0`, lavanda `#7E5BB8`, azul, menta e névoa iguais aos estados e ao `--texto-suave` claros), todos acima de 4,2:1 contra a `--superficie` clara. As sombras passam a ser violeta e mais leves (`rgb(23 11 59 / 8%)` a `/ 14%`), não pretas.
 
 **O que o código precisa respeitar desde já** (vale para todo código novo, mesmo antes de o tema existir):
 
@@ -217,7 +217,7 @@ Os fundos de estado (`--sucesso-fundo` e afins) e o `--acento-fundo` continuam c
 - **Nada de "mais claro = mais alto" escrito à mão.** A ordem `--fundo` → `--superficie` → `--cartao` → `--elevado` é semântica, não de luminosidade.
 - **Misturas com `color-mix`** usam um token e `transparent`, nunca um primitivo.
 - **Imagens e ícones** de item ficam em fundo transparente, e ilustrações decorativas usam `currentColor` ou tokens.
-- **Contraste conferido nos dois temas** quando o tema claro existir (§9).
+- **Contraste conferido nos dois temas** (§9).
 
 ---
 
@@ -561,6 +561,7 @@ O catálogo é a rota **`/dev/catalogo`**, que só existe fora de produção (de
 
 - **Rodar:** `pnpm --filter @betel/web start` e abrir `/dev/catalogo`. No build de produção, `dev/dev.routes.ts` é trocado por `dev.routes.producao.ts` (lista vazia, via `fileReplacements` no `angular.json`): a rota não existe e nenhum arquivo do catálogo é publicado.
 - **Cada componente de `shared/ui`** tem ao lado um `<nome>.catalogo.ts`, que exporta um componente standalone (`<Nome>CatalogoComponent`) com o componente real em cada variante e estado: padrão, desabilitado, carregando, erro e texto longo.
+- **Tema:** o topo do catálogo tem a escolha Escuro, Claro ou Automático, para conferir cada peça nos dois temas (§2.6).
 - **Registro:** uma entrada em `web/src/app/dev/catalogo/entradas.ts`, com `id` (kebab-case, vira a URL), `nome` (o seletor), `nivel` (§3.3), `descricao` (uma frase) e `carregar` (import dinâmico do `*.catalogo.ts`). O spec do catálogo confere que todo exemplo registrado carrega.
 - **Revisão de PR:** componentes visuais novos ou alterados são conferidos no catálogo antes da tela.
 
@@ -598,7 +599,7 @@ Essas regras rodam como **erro** em todo o `web/src`, inclusive `core/` e os arq
 - [ ] Funciona só no teclado, com foco visível e não encoberto, e o contraste foi conferido (§7).
 - [ ] Funciona a 320 px de largura sem rolagem horizontal e com zoom de 200%; os prints de 360 px e 1280 px estão no PR (§6.6).
 - [ ] Nenhuma informação depende só de hover ou só de cor.
-- [ ] Só tokens semânticos: nada de `white`, `black` ou `rgb(0 0 0 / …)` em componente, para o tema claro (§2.6). Quando o tema claro existir, a tela foi conferida nos dois temas.
+- [ ] Só tokens semânticos: nada de `white`, `black` ou `rgb(0 0 0 / …)` em componente, para o tema claro (§2.6). A tela foi conferida nos dois temas.
 - [ ] Os specs foram atualizados e os `data-testid` estão nos elementos que o e2e usa.
 - [ ] Componente UI novo está registrado na tabela da §5, com o seu nível, e tem exemplo no catálogo (§8.2).
 - [ ] O componente tem um propósito só e respeita os níveis (§3.3). Ele só foi para `shared/` se a regra de três (§1.1) se aplica.
@@ -617,11 +618,12 @@ A migração é incremental, sem reescrita geral. Vale a **regra do escoteiro**:
 
 - **Etapas 1 a 3:** tokens e mapeamento do Material, lint e catálogo, peças base de `shared/ui` e a casca (`layout/`), com o login.
 - **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, simulador (hub e estimativa), gestão (início, instâncias e cadastros), receitas da Nebula e admin (início e usuários em `features/admin`; filas de compras e ofertas e taxa da loja em `features/loja`). **Todas as telas** estão em `features/`; a pasta `paginas/` deixou de existir.
+- **Etapa 7 (tema claro):** "Alvorada", com a escolha no menu do perfil (§2.6).
 - **Etapa 6 (limpeza):** saíram o `_legado.scss`, os apelidos dos tokens antigos e o tema `azure-blue.css`. O `core/modelos.ts` foi dividido: `Papel` e `UsuarioMe` em `core/usuario.ts`, `mensagemDeErro` em `core/erro.ts` e os tipos de jogador e vínculo em `shared/dominio/vinculo.ts`. O lint vale como erro em todo o `web/src`.
 - **Etapa 5 (casca):** link "Ir para o conteúdo", foco no `h1` ao trocar de página e `scroll-padding-top` com a altura do topo.
 - **Revisões do TL:** cada feature teve um PR de acertos depois da revisão. As pendências que dependem da API estão em 10.3.
 
-**Falta:** só o tema claro (etapa 7).
+**Falta:** nada da migração. As pendências que dependem da API estão em 10.3.
 
 ### 10.2 Próximas etapas
 
@@ -658,7 +660,7 @@ A ordem é pelo uso: primeiro as telas **liberadas em produção** (`core/telas-
    - *(Feito)* Remover o tema `azure-blue.css`: o `_material.scss` define as 165 variáveis `--mat-sys-*` que ele declarava.
    - *(Feito)* Apagar `paginas/` e deixar em `core/` só os singletons.
    - *(Feito)* Trocar os avisos do lint por erro em todo o `app/` (§8.3).
-7. **Tema claro** (§2.6). Depende da limpeza: sem apelidos e sem o `azure-blue.css`, há um só lugar de cores para trocar.
+7. **Tema claro** (§2.6) *(feita: tokens claros e `[data-noite]` em `_tokens.scss`, escolha no menu do perfil, `core/tema.ts` e `public/tema.js`, chips de tema no catálogo e contraste medido nos dois temas)*.
    - Criar o bloco `:root[data-tema="claro"]` com os valores da §2.6 e as variantes do céu, da aurora e da marca.
    - Criar a escolha de tema no menu do perfil (Escuro, Claro e Automático) e o script no `index.html` que aplica a escolha antes do Angular subir.
    - Conferir o contraste de todas as telas e do catálogo nos dois temas e acrescentar o tema ao catálogo (§8.2).

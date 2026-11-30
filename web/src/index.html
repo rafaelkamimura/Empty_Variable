@@ -6,6 +6,9 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=2" />
+    <!-- Tema escolhido (§2.6, core/tema.ts), aplicado antes do Angular subir para a tela não piscar.
+         Arquivo à parte, e não script inline, por causa da CSP (script-src 'self'). -->
+    <script src="tema.js"></script>
   </head>
   <body>
     <app-root></app-root>
