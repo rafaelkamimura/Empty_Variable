@@ -6,7 +6,8 @@
  * rascunho) e detalhe (para onde o assistente leva depois do registro). A correção de run fica
  * de fora. O Diário de farm (D48) é a tela pessoal de check-in das instâncias. O simulador de dano
  * (D61) abre a build de um personagem no simulador completo, e a estimativa à mão (D57) continua
- * em "simulador/estimativa".
+ * em "simulador/estimativa". As instâncias (lista e detalhe) servem ao gestor e ao admin para criar
+ * e versionar instâncias, e "admin/usuarios" é onde o admin define o papel de cada um (D38).
  */
 export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "",
@@ -16,6 +17,8 @@ export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "vinculo",
   "vinculo/aprovacoes",
   "gestao/grupos",
+  "gestao/instancias",
+  "gestao/instancias/:id",
   "gestao/runs",
   "gestao/runs/nova",
   "gestao/runs/:id",
@@ -26,6 +29,7 @@ export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "simulador",
   "simulador/estimativa",
   "admin/estoque",
+  "admin/usuarios",
   "**",
 ]);
 

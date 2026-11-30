@@ -29,6 +29,14 @@ describe("Telas liberadas", () => {
     expect(telaLiberada("/simulador/estimativa")).toBeTrue();
   });
 
+  it("libera as instâncias (lista e detalhe) e os usuários e papéis (D38)", () => {
+    expect(liberadas).toEqual(
+      jasmine.arrayContaining(["gestao/instancias", "gestao/instancias/:id", "admin/usuarios"]),
+    );
+    expect(telaLiberada("/gestao/instancias/nova")).toBeTrue();
+    expect(telaLiberada("/admin/usuarios")).toBeTrue();
+  });
+
   it("mantém de fora a correção de run e as demais telas de gestão", () => {
     for (const path of [
       "gestao",
@@ -36,7 +44,6 @@ describe("Telas liberadas", () => {
       "gestao/saldos",
       "gestao/jogadores",
       "gestao/classes",
-      "gestao/instancias",
       "gestao/parametros",
       "gestao/receitas",
       "admin/runs/:id",
@@ -104,5 +111,23 @@ describe("Menu do perfil", () => {
 
   it("o membro não vê o item Runs", () => {
     expect(montar("MEMBRO").querySelector('a[href="/gestao/runs"]')).toBeNull();
+  });
+
+  it("o admin chega às instâncias e aos usuários e papéis pelo menu", () => {
+    const corpo = montar("ADMIN");
+    expect(corpo.querySelector('a[href="/gestao/instancias"]')?.textContent).toContain("Instâncias");
+    expect(corpo.querySelector('a[href="/admin/usuarios"]')?.textContent).toContain("Usuários e papéis");
+  });
+
+  it("o gestor cria instâncias, mas não vê os usuários e papéis", () => {
+    const corpo = montar("GESTOR");
+    expect(corpo.querySelector('a[href="/gestao/instancias"]')).not.toBeNull();
+    expect(corpo.querySelector('a[href="/admin/usuarios"]')).toBeNull();
+  });
+
+  it("o membro não vê instâncias nem usuários e papéis", () => {
+    const corpo = montar("MEMBRO");
+    expect(corpo.querySelector('a[href="/gestao/instancias"]')).toBeNull();
+    expect(corpo.querySelector('a[href="/admin/usuarios"]')).toBeNull();
   });
 });

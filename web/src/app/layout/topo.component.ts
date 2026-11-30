@@ -45,6 +45,7 @@ import { MarcaComponent } from "../shared/ui/marca/marca.component";
         <a mat-menu-item routerLink="/vinculo"><app-icone nome="usuarios" /> Vínculo de jogador</a>
         @if (ehGestor()) {
           <a mat-menu-item routerLink="/gestao/grupos"><app-icone nome="usuarios" /> Grupos agendados</a>
+          <a mat-menu-item routerLink="/gestao/instancias"><app-icone nome="cristal" /> Instâncias</a>
           @if (runsLiberadas()) {
             <a mat-menu-item routerLink="/gestao/runs"><app-icone nome="espadas" /> Runs</a>
           }
@@ -55,6 +56,7 @@ import { MarcaComponent } from "../shared/ui/marca/marca.component";
         <a mat-menu-item routerLink="/carteira"><app-icone nome="moedas" /> Carteira</a>
         @if (ehAdmin()) {
           <a mat-menu-item routerLink="/admin/estoque"><app-icone nome="armazem" /> Estoque</a>
+          <a mat-menu-item routerLink="/admin/usuarios"><app-icone nome="escudo" /> Usuários e papéis</a>
         }
         <div class="tema" role="group" aria-labelledby="topo-tema-rotulo">
           <span class="tema-rotulo" id="topo-tema-rotulo">Tema</span>
