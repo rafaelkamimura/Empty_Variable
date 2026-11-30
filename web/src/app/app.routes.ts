@@ -53,24 +53,6 @@ const rotasCompletas: Routes = [
   },
   ...ROTAS_ESTOQUE,
   {
-    path: "admin/compras",
-    canActivate: [adminGuard],
-    title: "Compras · Empty Variable",
-    loadComponent: () => import("./paginas/admin-compras.component").then((m) => m.AdminComprasComponent),
-  },
-  {
-    path: "admin/ofertas",
-    canActivate: [adminGuard],
-    title: "Ofertas · Empty Variable",
-    loadComponent: () => import("./paginas/admin-ofertas.component").then((m) => m.AdminOfertasComponent),
-  },
-  {
-    path: "admin/taxa",
-    canActivate: [adminGuard],
-    title: "Taxa da loja · Empty Variable",
-    loadComponent: () => import("./paginas/admin-taxa.component").then((m) => m.AdminTaxaComponent),
-  },
-  {
     path: "admin/usuarios",
     canActivate: [adminGuard],
     title: "Usuários · Empty Variable",
