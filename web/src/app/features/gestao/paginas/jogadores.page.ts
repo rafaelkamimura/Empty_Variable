@@ -10,7 +10,7 @@ import { PainelLateralComponent } from "../../../shared/ui/painel-lateral/painel
 import { VazioComponent } from "../../../shared/ui/vazio/vazio.component";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { FormularioJogadorComponent } from "../componentes/formulario-jogador.component";
-import { FormularioTextoComponent } from "../componentes/formulario-texto.component";
+import { FormularioTextoComponent } from "../../../shared/ui/formulario-texto/formulario-texto.component";
 import { TabelaJogadoresComponent } from "../componentes/tabela-jogadores.component";
 import { TabelaSolicitacoesComponent } from "../componentes/tabela-solicitacoes.component";
 import {

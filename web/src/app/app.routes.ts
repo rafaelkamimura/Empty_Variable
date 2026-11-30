@@ -1,7 +1,8 @@
 import type { Routes } from "@angular/router";
-import { adminGuard, anonimoGuard, autenticadoGuard, gestorGuard, inicioGuard } from "./core/guardas";
+import { anonimoGuard, inicioGuard } from "./core/guardas";
 import { TELAS_LIBERADAS } from "./core/telas-liberadas";
 import { ROTAS_DEV } from "./dev/dev.routes";
+import { ROTAS_ADMIN } from "./features/admin/admin.routes";
 import { ROTAS_CARTEIRA } from "./features/carteira/carteira.routes";
 import { ROTAS_DATAMINE } from "./features/datamine/datamine.routes";
 import { ROTAS_FARM } from "./features/farm/farm.routes";
@@ -44,38 +45,8 @@ const rotasCompletas: Routes = [
   ...ROTAS_RUNS,
 
   // ---- Administração (admin) ----
-  {
-    path: "admin",
-    pathMatch: "full",
-    canActivate: [adminGuard],
-    title: "Administração · Empty Variable",
-    loadComponent: () => import("./paginas/admin-inicio.component").then((m) => m.AdminInicioComponent),
-  },
+  ...ROTAS_ADMIN,
   ...ROTAS_ESTOQUE,
-  {
-    path: "admin/compras",
-    canActivate: [adminGuard],
-    title: "Compras · Empty Variable",
-    loadComponent: () => import("./paginas/admin-compras.component").then((m) => m.AdminComprasComponent),
-  },
-  {
-    path: "admin/ofertas",
-    canActivate: [adminGuard],
-    title: "Ofertas · Empty Variable",
-    loadComponent: () => import("./paginas/admin-ofertas.component").then((m) => m.AdminOfertasComponent),
-  },
-  {
-    path: "admin/taxa",
-    canActivate: [adminGuard],
-    title: "Taxa da loja · Empty Variable",
-    loadComponent: () => import("./paginas/admin-taxa.component").then((m) => m.AdminTaxaComponent),
-  },
-  {
-    path: "admin/usuarios",
-    canActivate: [adminGuard],
-    title: "Usuários · Empty Variable",
-    loadComponent: () => import("./paginas/admin-usuarios.component").then((m) => m.AdminUsuariosComponent),
-  },
 
   // ---- URLs antigas da gestão (antes do M13): redirecionam (CT-136) ----
   { path: "admin/runs/nova", redirectTo: "gestao/runs/nova" },

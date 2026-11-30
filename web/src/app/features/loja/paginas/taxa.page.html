@@ -1,0 +1,65 @@
+<ui-pagina titulo="Taxa da loja" subtitulo="Retida das vendas consignadas (ofertas de jogadores).">
+  <ui-como-funciona>
+    <p>
+      A taxa é retida das vendas consignadas e sai de circulação. Cada mudança cria uma nova versão, que vale
+      para as compras feitas depois dela; compras antigas guardam a taxa da época.
+    </p>
+  </ui-como-funciona>
+  <ui-estado
+    [valor]="estado()"
+    formatoCarregando="tabela"
+    mensagemVazio="Nenhuma versão da taxa ainda."
+    [estaVazio]="semVersoes"
+    (tentarNovamente)="carregar()"
+  >
+    <ng-template uiEstadoPronto [tipo]="estado()" let-historico>
+      @let v = historico[0];
+      <p class="vigente" data-testid="loja-taxa-vigente">
+        Vigente: <strong>{{ texto(v.taxaConsignacaoBp) }}</strong> (v{{ v.versao }}, desde
+        {{ v.vigenteDesde | date: "dd/MM/yyyy" }})
+      </p>
+      <form
+        class="formulario"
+        novalidate
+        data-testid="loja-taxa"
+        (submit)="$event.preventDefault(); salvar()"
+        (focusout)="validacao.sair($event)"
+      >
+        <ui-campo rotulo="Nova taxa (%)" [erro]="validacao.erros().get(campo)">
+          <input
+            uiCampo
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="100"
+            step="0.01"
+            [attr.data-campo]="campo"
+            [value]="novaTaxa() ?? ''"
+            (input)="novaTaxa.set(numero($event))"
+          />
+        </ui-campo>
+        <button uiBotao variante="principal" type="submit" [carregando]="enviando()">
+          Criar nova versão
+        </button>
+      </form>
+      <table uiTabela padrao data-testid="loja-historico-taxa">
+        <thead>
+          <tr>
+            <th scope="col">Versão</th>
+            <th scope="col" class="numero">Taxa</th>
+            <th scope="col">Desde</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of historico; track h.id) {
+            <tr>
+              <td>v{{ h.versao }}</td>
+              <td class="numero">{{ texto(h.taxaConsignacaoBp) }}</td>
+              <td>{{ h.vigenteDesde | date: "dd/MM/yyyy HH:mm" }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </ng-template>
+  </ui-estado>
+</ui-pagina>

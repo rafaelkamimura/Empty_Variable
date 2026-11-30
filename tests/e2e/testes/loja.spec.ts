@@ -116,15 +116,16 @@ test.describe.serial("Loja de pontos", () => {
     await entrar(page, DANI);
     await page.goto("/loja/ofertas");
     await page.getByRole("button", { name: "Nova oferta" }).click();
-    await page.getByRole("combobox", { name: "Item" }).click();
-    await page.getByRole("option", { name: /Carta Naght Sieger/ }).click();
+    const item = page.getByRole("combobox", { name: "Item" });
+    const carta = await item.locator("option", { hasText: "Carta Naght Sieger" }).getAttribute("value");
+    await item.selectOption(carta ?? "");
     await page.getByRole("button", { name: "Oferecer" }).click();
     await expect(page.getByTestId("minhas-ofertas")).toContainText("Aguardando o guardião");
 
     await entrar(page, ADMIN);
-    page.on("dialog", (d) => void d.accept());
     await page.goto("/admin/ofertas");
     await page.getByRole("button", { name: "Recebi, aprovar" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Recebi, aprovar" }).click();
     await expect(page.getByText("Oferta aprovada")).toBeVisible();
 
     await entrar(page, CAIO);
@@ -140,12 +141,15 @@ test.describe.serial("Loja de pontos", () => {
 
     await entrar(page, ADMIN);
     await page.goto("/admin/compras");
-    const entregar = page.getByRole("button", { name: "Entregue", exact: true });
+    const fila = page.getByTestId("loja-fila-compras");
+    const entregar = fila.getByRole("button", { name: /^Entregue/ });
     await expect(entregar).toHaveCount(2);
-    await entregar.first().click();
+    for (let i = 0; i < 2; i++) {
+      await entregar.first().click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Entregue" }).click();
+      await expect(entregar).toHaveCount(1 - i);
+    }
     await expect(page.getByText("Entrega registrada.")).toBeVisible();
-    await entregar.first().click();
-    await expect(page.getByRole("button", { name: "Entregue", exact: true })).toHaveCount(0);
 
     await entrar(page, DANI);
     await page.goto("/me");
@@ -162,13 +166,13 @@ test.describe.serial("Loja de pontos", () => {
     await json(page.request, "post", "/api/estoque/entradas", { itemId: carta.id, quantidade: 1 });
 
     await entrar(page, DANI);
-    page.on("dialog", (d) => void d.accept());
     await page.goto("/loja");
     await page.getByRole("button", { name: "Comprar Carta Naght Sieger" }).click();
     await page.getByRole("button", { name: "Confirmar compra" }).click();
     await expect(page.getByTestId("saldo-topo")).toContainText("600 pts");
     await page.goto("/loja/compras");
     await page.getByRole("button", { name: "Cancelar" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Cancelar compra" }).click();
     await expect(page.getByTestId("minhas-compras")).toContainText("Cancelada");
     await page.goto("/me");
     await expect(page.getByTestId("saldo")).toHaveText("850");

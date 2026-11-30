@@ -47,7 +47,7 @@
       }
       @case ("personagem") {
         @if (jogadorDoPainel(); as j) {
-          <app-formulario-texto
+          <ui-formulario-texto
             rotulo="Nome do personagem"
             acao="Adicionar personagem"
             [campo]="campo.personagem"
@@ -60,7 +60,7 @@
       }
       @case ("rejeitar") {
         @if (solicitacaoDoPainel(); as s) {
-          <app-formulario-texto
+          <ui-formulario-texto
             rotulo="Motivo"
             dica="Quem pediu vê o motivo e pode pedir de novo."
             acao="Rejeitar"
@@ -75,7 +75,7 @@
               {{ discord(s.usuario) }} pediu o vínculo com
               {{ s.jogador ? s.jogador.apelido : s.apelidoProposto + " (novo)" }}.
             </p>
-          </app-formulario-texto>
+          </ui-formulario-texto>
         }
       }
     }
