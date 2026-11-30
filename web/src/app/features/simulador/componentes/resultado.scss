@@ -1,0 +1,52 @@
+// Estilo comum aos dois resultados da estimativa.
+:host {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--esp-3);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--fs-m);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-1) var(--esp-4);
+  margin: 0;
+}
+
+dt {
+  color: var(--texto-suave);
+}
+
+dd {
+  margin: 0 0 var(--esp-2);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 36rem) {
+  dl {
+    grid-template-columns: minmax(10rem, max-content) minmax(0, 1fr);
+  }
+
+  dd {
+    margin-bottom: 0;
+  }
+}
+
+ul {
+  display: grid;
+  gap: var(--esp-1);
+  margin: 0;
+  padding-left: var(--esp-5);
+  overflow-wrap: anywhere;
+}
+
+.dica {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--fs-s);
+}

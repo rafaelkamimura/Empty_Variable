@@ -36,12 +36,6 @@ const rotasCompletas: Routes = [
   ...ROTAS_NEBULA,
   ...ROTAS_DATAMINE,
   ...ROTAS_SIMULADOR,
-  {
-    path: "simulador/estimativa",
-    canActivate: [autenticadoGuard],
-    title: "Estimativa de dano · Empty Variable",
-    loadComponent: () => import("./paginas/simulador.component").then((m) => m.SimuladorComponent),
-  },
 
   // ---- Gestão (gestor e admin, D37) ----
   {

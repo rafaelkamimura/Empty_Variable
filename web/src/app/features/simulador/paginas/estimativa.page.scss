@@ -1,0 +1,21 @@
+.descricao {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.formulario,
+.alvo {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--fs-l);
+}
+
+.dica {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--fs-s);
+}

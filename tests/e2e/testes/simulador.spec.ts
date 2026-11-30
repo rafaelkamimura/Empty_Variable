@@ -162,13 +162,13 @@ test("membro simula o dano contra um chefe da Torre e vê a estimativa", async (
   await entrar(page);
   await page.goto("/simulador/estimativa");
   await expect(page.getByRole("heading", { name: "Simulação de dano", level: 1 })).toBeVisible();
-  await expect(page.getByTestId("aviso-estimativa")).toContainText("estimativa");
+  await expect(page.getByTestId("simulador-aviso-estimativa")).toContainText("estimativa");
 
   await page
     .getByRole("combobox", { name: "Instância", exact: true })
     .selectOption({ label: "Torre da Constelação (27)" });
   await page.getByRole("combobox", { name: "Chefe", exact: true }).selectOption({ label: "Naght Sieger" });
-  await expect(page.getByTestId("observacao-chefe")).toContainText("Andar 25");
+  await expect(page.getByTestId("simulador-observacao-chefe")).toContainText("Andar 25");
   await expect(campo("DEF")).toHaveValue("410");
   await expect(campo("HP")).toHaveValue("300000000");
 
@@ -176,7 +176,7 @@ test("membro simula o dano contra um chefe da Torre e vê a estimativa", async (
   await page.getByRole("button", { name: "Buscar pelo nome" }).click();
   await page.getByRole("button", { name: "Valquíria Randgris · nv. 141 · ID 1751" }).click();
   await expect(campo("Dano recebido %")).toHaveValue("10");
-  await expect(page.getByTestId("nota-alvo")).toContainText("latam-tools");
+  await expect(page.getByTestId("simulador-nota-alvo")).toContainText("latam-tools");
   await page.getByRole("combobox", { name: "Chefe", exact: true }).selectOption({ label: "Naght Sieger" });
 
   await campo("Nível base").fill("250");
@@ -186,7 +186,7 @@ test("membro simula o dano contra um chefe da Torre e vê a estimativa", async (
   await campo("ATQ base da arma").fill("300");
   await page.getByRole("button", { name: "Simular" }).click();
 
-  const resultado = page.getByTestId("resultado");
+  const resultado = page.getByTestId("simulador-resultado");
   await expect(resultado).toBeVisible();
   await expect(resultado).toContainText("Por uso (todos os acertos)");
   await expect(resultado).toContainText("Do HP informado (300.000.000)");
@@ -209,31 +209,35 @@ test("membro com a build importada vê o dano com os efeitos dos equipamentos e 
 
   await page.goto(`/simulador/estimativa?personagem=${fichaId}`);
   await expect(page.getByRole("checkbox", { name: /Calcular os efeitos dos equipamentos/ })).toBeChecked();
-  await expect(page.getByTestId("nota-efeitos")).toBeVisible();
+  await expect(page.getByTestId("simulador-nota-efeitos")).toBeVisible();
   await expect(page.getByRole("spinbutton", { name: "FOR", exact: true })).toBeHidden();
 
   await page.getByRole("textbox", { name: "Nome do monstro" }).fill("zumbi dilacerado");
   await page.getByRole("button", { name: "Buscar pelo nome" }).click();
   await page.getByRole("button", { name: /Zumbi Dilacerado · nv\. 123 · ID 1865/ }).click();
-  await expect(page.locator('select[name="racaAlvo"]')).toHaveValue("MORTO_VIVO");
+  await expect(page.getByRole("combobox", { name: "Raça", exact: true })).toHaveValue("MORTO_VIVO");
   await page.getByRole("button", { name: "Simular" }).click();
 
   // Mesmos números do simulador da latam-tools para este link contra o Zumbi Dilacerado (2026-11-21).
-  const resultado = page.getByTestId("resultado-build");
+  const resultado = page.getByTestId("simulador-resultado-build");
   await expect(resultado).toBeVisible();
   await expect(resultado).toContainText("Lanças de Fogo nv. 10");
   await expect(resultado).toContainText("493 a 796");
   await expect(resultado).toContainText("4.930 a 7.960");
   await expect(resultado).toContainText("média 6.440");
-  await expect(page.getByTestId("aplicados")).toContainText("Livro Feiticeiro do Éden");
-  await expect(page.getByTestId("aplicados")).toContainText("Sombrio: arma");
-  await expect(page.getByTestId("aplicados")).toContainText("Conjunto:");
-  await expect(page.getByTestId("ignorados")).toContainText("Nada: todos os itens da build foram lidos.");
-  await expect(page.getByTestId("origem-motor")).toContainText("licença MIT");
-  await expect(page.getByTestId("aviso-estimativa")).toContainText("estimativa");
+  await expect(page.getByTestId("simulador-aplicados")).toContainText("Livro Feiticeiro do Éden");
+  await expect(page.getByTestId("simulador-aplicados")).toContainText("Sombrio: arma");
+  await expect(page.getByTestId("simulador-aplicados")).toContainText("Conjunto:");
+  await expect(page.getByTestId("simulador-ignorados")).toContainText(
+    "Nada: todos os itens da build foram lidos.",
+  );
+  await expect(page.getByTestId("simulador-origem-motor")).toContainText("licença MIT");
+  await expect(page.getByTestId("simulador-aviso-estimativa")).toContainText("estimativa");
   await page.screenshot({ path: info.outputPath("simulador-build-desktop.png"), fullPage: true });
 
-  await page.locator('select[name="habilidadeBuild"]').selectOption({ label: "Lanças de Gelo nv. 10" });
+  await page
+    .getByRole("combobox", { name: "Habilidade", exact: true })
+    .selectOption({ label: "Lanças de Gelo nv. 10" });
   await page.getByRole("button", { name: "Simular" }).click();
   await expect(resultado).toContainText("Lanças de Gelo nv. 10");
 
@@ -310,7 +314,7 @@ test("membro abre a build no simulador completo, troca o alvo, muda o nível e g
   await expect(simulador.locator("#ro-splash")).toHaveCount(0, { timeout: 30_000 });
   await expect(simulador.locator("#level")).toHaveText("110");
   await page.getByRole("link", { name: "estimativa à mão" }).click();
-  await expect(page.getByTestId("aviso-estimativa")).toBeVisible();
+  await expect(page.getByTestId("simulador-aviso-estimativa")).toBeVisible();
 
   expect(pedidosParaFora).toEqual([]);
   expect(erros).toEqual([]);

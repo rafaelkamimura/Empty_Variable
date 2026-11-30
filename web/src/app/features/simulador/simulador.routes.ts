@@ -1,4 +1,4 @@
-// Rotas do simulador (diretrizes §3.1). O hub está aqui; a estimativa à mão migra no próximo PR.
+// Rotas do simulador (diretrizes §3.1): o hub (D61) e a estimativa à mão (D57).
 import type { Routes } from "@angular/router";
 import { autenticadoGuard } from "../../core/guardas";
 
@@ -8,5 +8,11 @@ export const ROTAS_SIMULADOR: Routes = [
     canActivate: [autenticadoGuard],
     title: "Simulador de dano · Empty Variable",
     loadComponent: () => import("./paginas/simulador.page").then((m) => m.SimuladorPage),
+  },
+  {
+    path: "simulador/estimativa",
+    canActivate: [autenticadoGuard],
+    title: "Estimativa de dano · Empty Variable",
+    loadComponent: () => import("./paginas/estimativa.page").then((m) => m.EstimativaPage),
   },
 ];

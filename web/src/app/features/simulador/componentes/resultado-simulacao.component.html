@@ -1,0 +1,46 @@
+@let r = resultado();
+@let fisico = r.tipo === "FISICO";
+<dl>
+  <dt>Por acerto</dt>
+  <dd>{{ r.porAcerto.minimo | number: "1.0-0" }} a {{ r.porAcerto.maximo | number: "1.0-0" }}</dd>
+  <dt>Por uso (todos os acertos)</dt>
+  <dd>
+    <strong>{{ r.total.minimo | number: "1.0-0" }} a {{ r.total.maximo | number: "1.0-0" }}</strong>
+    (média {{ r.total.medio | number: "1.0-0" }})
+  </dd>
+  @if (r.contraHp; as hp) {
+    <dt>Do HP informado ({{ hp.hp | number: "1.0-0" }})</dt>
+    <dd>
+      {{ hp.pctMinimo | number: "1.0-4" }}% a {{ hp.pctMaximo | number: "1.0-4" }}% por uso
+      @if (hp.usosMinimo !== null && hp.usosMaximo !== null) {
+        · {{ hp.usosMinimo | number: "1.0-0" }} a {{ hp.usosMaximo | number: "1.0-0" }} usos, sem contar cura
+        nem regeneração
+      }
+    </dd>
+  }
+</dl>
+<h3>Como a conta foi feita</h3>
+<dl class="detalhe">
+  <dt>{{ fisico ? "ATQ de atributos" : "ATQM de atributos" }}</dt>
+  <dd>{{ r.detalhe.ataqueDeAtributos | number: "1.0-0" }}</dd>
+  <dt>{{ fisico ? "ATQ da arma" : "ATQM da arma" }}</dt>
+  <dd>
+    {{ r.detalhe.ataqueDaArma.minimo | number: "1.0-0" }} a
+    {{ r.detalhe.ataqueDaArma.maximo | number: "1.0-0" }}
+  </dd>
+  <dt>{{ fisico ? "A.FÍS" : "A.MÁG" }}</dt>
+  <dd>{{ r.detalhe.amplificacao }}</dd>
+  <dt>Propriedade contra o alvo</dt>
+  <dd>{{ r.detalhe.modificadorElementalPct }}%</dd>
+  @if (fisico) {
+    <dt>Penalidade de tamanho</dt>
+    <dd>{{ r.detalhe.penalidadeDeTamanhoPct }}%</dd>
+  }
+  <dt>{{ fisico ? "DEF do alvo" : "DEFM do alvo" }}</dt>
+  <dd>
+    {{ r.detalhe.defesa }} (passa {{ r.detalhe.passaPelaDefesaPct }}% do dano, menos
+    {{ r.detalhe.defesaDeAtributos }} da defesa de atributos)
+  </dd>
+  <dt>{{ fisico ? "RES do alvo" : "RESM do alvo" }}</dt>
+  <dd>{{ r.detalhe.resistencia }} (passa {{ r.detalhe.passaPelaResistenciaPct }}% do dano)</dd>
+</dl>

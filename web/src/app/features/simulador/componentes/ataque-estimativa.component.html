@@ -1,0 +1,83 @@
+@let a = ataque();
+<div class="grade">
+  <ui-campo rotulo="Tipo de dano">
+    <select uiCampo (change)="mudarTipo($event)">
+      <option value="FISICO" [selected]="tipo() === 'FISICO'">Físico</option>
+      <option value="MAGICO" [selected]="tipo() === 'MAGICO'">Mágico</option>
+    </select>
+  </ui-campo>
+  <ui-campo rotulo="Propriedade do ataque">
+    <select uiCampo (change)="mudarElemento($event)">
+      @for (e of elementos; track e) {
+        <option [value]="e" [selected]="a.elemento === e">{{ rotulosElemento[e] }}</option>
+      }
+    </select>
+  </ui-campo>
+  <ui-campo rotulo="% da habilidade">
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="1"
+      [value]="a.pct ?? ''"
+      (input)="mudarNumero('pct', $event)"
+    />
+  </ui-campo>
+  <ui-campo rotulo="Acertos">
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="1"
+      max="1000"
+      [value]="a.acertos ?? ''"
+      (input)="mudarNumero('acertos', $event)"
+    />
+  </ui-campo>
+</div>
+<p class="dica">
+  A fórmula de cada habilidade não está no sistema: informe a % dela (100 é o ataque básico) e quantas vezes
+  acerta.
+</p>
+<div class="grade">
+  <ui-campo rotulo="Tipo da arma">
+    <select uiCampo (change)="mudarArma($event)">
+      @for (t of tiposArma; track t) {
+        <option [value]="t" [selected]="a.tipoArma === t">{{ rotulosArma[t].rotulo }}</option>
+      }
+    </select>
+  </ui-campo>
+  <ui-campo [rotulo]="tipo() === 'FISICO' ? 'ATQ base da arma' : 'ATQM base da arma'">
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="0"
+      [value]="a.ataqueArma ?? ''"
+      (input)="mudarNumero('ataqueArma', $event)"
+    />
+  </ui-campo>
+  <ui-campo rotulo="Nível da arma">
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="1"
+      max="5"
+      [value]="a.nivelArma ?? ''"
+      (input)="mudarNumero('nivelArma', $event)"
+    />
+  </ui-campo>
+  <ui-campo rotulo="Refino da arma">
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="0"
+      max="20"
+      [value]="a.refinoArma ?? ''"
+      (input)="mudarNumero('refinoArma', $event)"
+    />
+  </ui-campo>
+</div>
+<p class="dica">O ataque base e o nível da arma estão na descrição do item no jogo.</p>

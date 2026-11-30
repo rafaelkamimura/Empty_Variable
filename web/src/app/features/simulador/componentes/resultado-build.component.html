@@ -1,0 +1,112 @@
+@let b = resultado();
+<p class="dica">
+  {{ b.personagem.nome }} · {{ b.classe.nome }} {{ b.nivelBase }}/{{ b.nivelClasse }} contra
+  {{ b.alvo.nome }}
+</p>
+<dl>
+  <dt>Habilidade</dt>
+  <dd>
+    {{ b.habilidade.nome }}{{ b.habilidade.nivel ? " nv. " + b.habilidade.nivel : "" }} ·
+    {{ rotulosTipoDano[b.habilidade.tipo] }}
+    @if (b.habilidade.elemento; as e) {
+      · {{ rotulosElemento[e] }}
+    }
+    @if (b.habilidade.pct !== null) {
+      · {{ b.habilidade.pct | number: "1.0-0" }}%
+    }
+  </dd>
+  <dt>
+    {{ b.habilidade.acertos > 1 ? "Por acerto (" + b.habilidade.acertos + " acertos)" : "Dano" }}
+  </dt>
+  <dd>{{ b.dano.minimo | number: "1.0-0" }} a {{ b.dano.maximo | number: "1.0-0" }}</dd>
+  <dt>Por uso (todos os acertos)</dt>
+  <dd>
+    <strong>{{ b.porUso.minimo | number: "1.0-0" }} a {{ b.porUso.maximo | number: "1.0-0" }}</strong>
+    (média {{ b.porUso.medio | number: "1.0-0" }})
+  </dd>
+  @if (b.contraHp; as hp) {
+    <dt>Do HP informado ({{ hp.hp | number: "1.0-0" }})</dt>
+    <dd>
+      {{ hp.pctMinimo | number: "1.0-4" }}% a {{ hp.pctMaximo | number: "1.0-4" }}% por uso
+      @if (hp.usosMinimo !== null && hp.usosMaximo !== null) {
+        · {{ hp.usosMinimo | number: "1.0-0" }} a {{ hp.usosMaximo | number: "1.0-0" }} usos, sem contar cura
+        nem regeneração
+      }
+    </dd>
+  }
+  <dt>Ataque básico</dt>
+  <dd>
+    {{ b.basico.minimo | number: "1.0-0" }} a {{ b.basico.maximo | number: "1.0-0" }} (crítico
+    {{ b.basico.criticoMinimo | number: "1.0-0" }} a {{ b.basico.criticoMaximo | number: "1.0-0" }})
+  </dd>
+  @if (b.alvo.reducaoPct > 0 || b.alvo.multiplicadorDef !== 1) {
+    <dt>Alvo</dt>
+    <dd>
+      @if (b.alvo.reducaoPct > 0) {
+        o simulador reduz em {{ b.alvo.reducaoPct }}% o dano neste monstro
+      }
+      @if (b.alvo.multiplicadorDef !== 1) {
+        · DEF multiplicada por {{ b.alvo.multiplicadorDef }} na instância
+      }
+    </dd>
+  }
+</dl>
+<h3>O que foi aplicado</h3>
+<ul data-testid="simulador-aplicados">
+  @for (item of b.itens; track $index) {
+    <li>
+      <strong>{{ encaixe(item) }}:</strong>
+      {{ item.nome }}{{ item.refino ? " +" + item.refino : "" }}{{ item.grau ? " grau " + item.grau : "" }} —
+      {{ efeitos(item.efeitos) }}
+    </li>
+  }
+  @for (conjunto of b.conjuntos; track $index) {
+    <li><strong>Conjunto:</strong> {{ conjunto.item }} com {{ conjunto.com.join(", ") }}</li>
+  }
+  @if (b.consumiveis.length) {
+    <li><strong>Consumíveis:</strong> {{ b.consumiveis.join(", ") }}</li>
+  }
+  @if (b.habilidadesEBuffs.length) {
+    <li><strong>Habilidades e buffs:</strong> {{ b.habilidadesEBuffs.join(", ") }}</li>
+  }
+  @if (!b.itens.length) {
+    <li>Nenhum item da ficha foi lido: a conta usou só atributos, habilidade e bônus digitados.</li>
+  }
+</ul>
+<h3>O que foi ignorado</h3>
+<ul data-testid="simulador-ignorados">
+  @for (item of b.ignorados; track $index) {
+    <li>
+      <strong>{{ encaixe(item) }}:</strong>
+      {{ item.nome ?? "Item" }} (ID {{ item.id }}) — {{ item.motivo }}
+    </li>
+  }
+  @for (campo of b.bonusNaoAplicados; track campo) {
+    <li><strong>Bônus digitado:</strong> {{ campo }} não entra na conta com a build</li>
+  }
+  @for (aviso of b.avisos; track $index) {
+    <li>{{ aviso }}</li>
+  }
+  @if (!b.ignorados.length && !b.bonusNaoAplicados.length && !b.avisos.length) {
+    <li>Nada: todos os itens da build foram lidos.</li>
+  }
+</ul>
+<h3>Atributos calculados</h3>
+<dl class="detalhe">
+  <dt>ATQ de atributos</dt>
+  <dd>{{ b.atributos.ataque | number: "1.0-0" }}</dd>
+  <dt>ATQM de atributos</dt>
+  <dd>{{ b.atributos.ataqueMagico | number: "1.0-0" }}</dd>
+  <dt>Precisão</dt>
+  <dd>{{ b.atributos.precisao | number: "1.0-0" }}</dd>
+  <dt>Crítico</dt>
+  <dd>{{ b.atributos.critico | number: "1.0-0" }}</dd>
+  <dt>HP e SP máximos</dt>
+  <dd>{{ b.atributos.hpMaximo | number: "1.0-0" }} e {{ b.atributos.spMaximo | number: "1.0-0" }}</dd>
+  <dt>Soma dos bônus</dt>
+  <dd>{{ efeitos(b.bonusTotais) }}</dd>
+</dl>
+<p class="dica" data-testid="simulador-origem-motor">
+  Conta feita pelo motor do simulador da latam-tools (adsonpleal/latam-ro-calc, licença MIT, versão
+  {{ b.origem.commit.slice(0, 7) }}). Continua sendo uma estimativa.
+</p>
