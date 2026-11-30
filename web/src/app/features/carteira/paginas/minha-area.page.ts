@@ -11,9 +11,9 @@ import { PaginaComponent } from "../../../shared/ui/pagina/pagina.component";
 import { TabelaDirective } from "../../../shared/ui/tabela/tabela.directive";
 import { VinculoApi } from "../../vinculo/data/vinculo.api";
 import type { SituacaoVinculo } from "../../vinculo/data/vinculo.modelos";
-import { ExtratoComponent } from "../componentes/extrato.component";
+import { ExtratoComponent } from "../../../shared/dominio/extrato.component";
 import { CarteiraApi } from "../data/carteira.api";
-import type { Extrato } from "../data/extrato.modelos";
+import type { Extrato } from "../../../shared/dominio/extrato";
 
 interface DadosMinhaArea {
   situacao: SituacaoVinculo;

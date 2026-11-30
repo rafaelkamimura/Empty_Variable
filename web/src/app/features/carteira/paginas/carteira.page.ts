@@ -18,12 +18,12 @@ import { TabelaDirective } from "../../../shared/ui/tabela/tabela.directive";
 import { VazioComponent } from "../../../shared/ui/vazio/vazio.component";
 import { LojaApi } from "../../loja/data/loja.api";
 import { type Compra, ROTULO_STATUS_COMPRA, TOM_STATUS_COMPRA } from "../../loja/data/loja.modelos";
-import { ExtratoComponent } from "../componentes/extrato.component";
+import { ExtratoComponent } from "../../../shared/dominio/extrato.component";
 import { FormularioTransferenciaComponent } from "../componentes/formulario-transferencia.component";
 import { SaldoCarteiraComponent } from "../componentes/saldo-carteira.component";
 import { CarteiraApi } from "../data/carteira.api";
 import type { Destinatario, PedidoTransferencia } from "../data/carteira.modelos";
-import { apenasCreditos, type Extrato } from "../data/extrato.modelos";
+import { apenasCreditos, type Extrato } from "../../../shared/dominio/extrato";
 
 interface DadosCarteira {
   extrato: Extrato;

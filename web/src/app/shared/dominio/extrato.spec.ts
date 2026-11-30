@@ -4,7 +4,7 @@ import {
   type Extrato,
   type LancamentoExtrato,
   somaDosLancamentos,
-} from "./extrato.modelos";
+} from "./extrato";
 
 describe("Extrato (US-06)", () => {
   it("descreve a origem dos lançamentos do extrato (US-06)", () => {

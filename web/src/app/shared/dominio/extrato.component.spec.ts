@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import type { Extrato } from "../data/extrato.modelos";
+import type { Extrato } from "./extrato";
 import { ExtratoComponent } from "./extrato.component";
 
 const extrato: Extrato = {

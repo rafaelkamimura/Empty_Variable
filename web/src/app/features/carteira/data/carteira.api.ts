@@ -2,7 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import type { Destinatario, PedidoTransferencia } from "./carteira.modelos";
-import type { Extrato } from "./extrato.modelos";
+import type { Extrato } from "../../../shared/dominio/extrato";
 
 /** Chamadas HTTP da carteira (diretrizes §4.5). */
 @Injectable({ providedIn: "root" })
