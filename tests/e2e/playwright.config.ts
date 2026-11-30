@@ -10,13 +10,14 @@ export const ORIGEM = `http://127.0.0.1:${PORTA}`;
  */
 export default defineConfig({
   testDir: "testes",
-  // Só as telas liberadas nesta etapa: estoque, as runs (assistente e revisão dos rascunhos do nag4eyes), o Diário de farm e a simulação de dano.
+  // Só as telas liberadas nesta etapa: estoque, as runs (assistente e revisão dos rascunhos do nag4eyes), o Diário de farm, a simulação de dano e a casca.
   testMatch: [
     "estoque.spec.ts",
     "fluxo-run.spec.ts",
     "rascunho-run.spec.ts",
     "farm.spec.ts",
     "simulador.spec.ts",
+    "casca.spec.ts",
   ],
   fullyParallel: false,
   workers: 1,
