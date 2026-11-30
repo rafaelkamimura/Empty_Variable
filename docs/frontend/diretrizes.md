@@ -645,6 +645,8 @@ A ordem é pelo uso: primeiro as telas **liberadas em produção** (`core/telas-
      - **Grupos** *(feita: `features/grupos`, com `gestao/grupos` (lista, assistente de grupo novo e escala, com `?grupo=<id>`) e `instancias-programadas`. As rotas e as telas liberadas não mudaram. O assistente usa o mesmo padrão do de run, que foi para `shared`: `ui-acoes-passo`, `ui-pendencias` e `shared/ui/formulario`)*.
    - c. **Estoque e itens** *(feita: `features/estoque`, com `admin/estoque` e `admin/itens`; só o estoque é liberado. `core/estoque.ts` foi para `data/estoque.modelos.ts`; o resultado do lançamento de drops foi para as runs e a versão da taxa da loja, para a loja, que são quem os usa. Os `window.prompt` dos itens viraram os painéis "Editar item" e "Item na loja")*.
    - d. **Simulador** *(liberado)*: `simulador` (hub) e `simulador/estimativa`, com `link-simulador.ts`. Pelo tamanho, deve sair em 2 ou 3 PRs, como o farm.
+     - **Hub** *(feito: `features/simulador`, com `/simulador`. `link-simulador.ts` foi para `data/`, e os tipos dos alvos, comuns às duas telas, para `data/simulador.modelos.ts`. A troca com a interface do simulador pelo armazenamento do navegador fica em `data/armazenamento-simulador.ts`, e as confirmações passaram do `confirm()` do navegador para o `Confirmacao`)*.
+     - **Estimativa à mão**: `simulador/estimativa`.
    - e. **Gestão** *(não liberada)*: início da gestão, `gestao/instancias` (lista e detalhe), saldos, jogadores, classes, parâmetros e receitas da Nebula, com `painel.ts`.
    - f. **Admin** *(não liberado)*: início do admin, compras, ofertas, taxa e usuários.
 5. **Acessibilidade e responsividade da casca.** É um PR pequeno, que pode entrar a qualquer momento (não depende da etapa 4):
