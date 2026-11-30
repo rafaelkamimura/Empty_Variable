@@ -4,14 +4,7 @@ import tseslint from "typescript-eslint";
 import fronteiras from "./tools/eslint/fronteiras-frontend.mjs";
 
 // ---------- Frontend (docs/frontend/diretrizes.md §8.3) ----------
-// Código novo (shared/, features/, layout/, dev/) recebe as regras como ERRO; o código antigo
-// (paginas/, core/ e arquivos da raiz do app) recebe as mesmas regras como AVISO até migrar (§10).
-const WEB_ANTIGO = ["web/src/app/paginas/**", "web/src/app/core/**", "web/src/app/*.ts", "web/src/main.ts"];
-const WEB_ANTIGO_HTML = [
-  "web/src/app/paginas/**/*.html",
-  "web/src/app/core/**/*.html",
-  "web/src/app/*.ts/**/*.html",
-];
+// Todo o web/src recebe as regras como ERRO (a migração terminou na etapa 6, §10).
 const SEM_HTTP_CLIENT = [
   "web/src/app/shared/**",
   "web/src/app/layout/**",
@@ -71,19 +64,6 @@ const configWebHtml = {
   extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
   rules: {},
 };
-
-/** Copia as regras ativas das configs dadas como "warn", mantendo as opções. */
-function comoAviso(configs) {
-  const regras = new Map();
-  for (const c of configs.flat(Infinity)) {
-    for (const [nome, valor] of Object.entries(c.rules ?? {})) {
-      const nivel = Array.isArray(valor) ? valor[0] : valor;
-      if (nivel === "off" || nivel === 0) regras.delete(nome);
-      else regras.set(nome, Array.isArray(valor) ? ["warn", ...valor.slice(1)] : "warn");
-    }
-  }
-  return Object.fromEntries(regras);
-}
 
 export default tseslint.config(
   {
@@ -151,26 +131,7 @@ export default tseslint.config(
     rules: { "no-restricted-imports": regraHttpClient },
   },
   {
-    // Código antigo: mesmas regras, como aviso (§8.3).
-    files: WEB_ANTIGO.map((g) => (g.endsWith(".ts") ? g : `${g}/*.ts`)),
-    rules: comoAviso([
-      js.configs.recommended,
-      tseslint.configs.strict,
-      angular.configs.tsRecommended,
-      { rules: regrasTs },
-    ]),
-  },
-  {
-    // Páginas antigas: HttpClient direto vira aviso até a feature ganhar data/*.api.ts (§4.5).
-    files: ["web/src/app/paginas/**/*.ts"],
-    rules: comoAviso([{ rules: { "no-restricted-imports": regraHttpClient } }]),
-  },
-  {
-    files: WEB_ANTIGO_HTML,
-    rules: comoAviso([angular.configs.templateRecommended, angular.configs.templateAccessibility]),
-  },
-  {
-    // Testes podem usar "!" (vale também para o código antigo do web, por isso fica por último).
+    // Testes podem usar "!" (fica por último para valer sobre as configs acima).
     files: ["**/test/**/*.ts", "**/*.spec.ts"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
