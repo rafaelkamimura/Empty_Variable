@@ -1,0 +1,72 @@
+@let e = erros();
+@for (f of funcoes(); track f.chave; let i = $index) {
+  <ui-grupo-campos [legenda]="'Função ' + (i + 1)" larguraCampo="p" data-linha>
+    <ui-campo rotulo="Classe" [erro]="e.get(campo(f.chave, 'classe'))">
+      <select
+        uiCampo
+        [attr.data-campo]="campo(f.chave, 'classe')"
+        (change)="mudar(i, { classeId: valor($event) })"
+      >
+        <option value="" disabled [selected]="f.classeId === ''">Escolha</option>
+        @for (c of classes(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === f.classeId">{{ nomeDaClasse(c) }}</option>
+        }
+      </select>
+    </ui-campo>
+    <ui-campo rotulo="Função" [erro]="e.get(campo(f.chave, 'nome'))">
+      <input
+        uiCampo
+        maxlength="40"
+        [attr.data-campo]="campo(f.chave, 'nome')"
+        [value]="f.nome"
+        (input)="mudar(i, { nome: valor($event) })"
+      />
+    </ui-campo>
+    <ui-campo rotulo="Rank" [erro]="e.get(campo(f.chave, 'rank'))">
+      <input
+        uiCampo
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="5"
+        step="1"
+        [attr.data-campo]="campo(f.chave, 'rank')"
+        [value]="f.rank ?? ''"
+        (input)="mudar(i, { rank: numero($event) })"
+      />
+    </ui-campo>
+    <div>
+      <label class="marcar">
+        <input
+          type="checkbox"
+          [attr.data-campo]="campo(f.chave, 'padrao')"
+          [attr.aria-invalid]="e.has(campo(f.chave, 'padrao')) || null"
+          [attr.aria-describedby]="e.has(campo(f.chave, 'padrao')) ? 'erro-' + f.chave : null"
+          [checked]="f.padrao"
+          (change)="mudar(i, { padrao: marcado($event) })"
+        />
+        Padrão
+      </label>
+      @if (e.get(campo(f.chave, "padrao")); as mensagem) {
+        <p class="erro" role="alert" [id]="'erro-' + f.chave">{{ mensagem }}</p>
+      }
+    </div>
+    <button
+      uiBotao
+      slot="acoes"
+      variante="fantasma"
+      tamanho="p"
+      type="button"
+      data-acao="remover"
+      [attr.aria-label]="'Remover função ' + (f.nome || i + 1)"
+      (click)="remover(i)"
+    >
+      Remover
+    </button>
+  </ui-grupo-campos>
+} @empty {
+  <p class="vazio">Nenhuma função ainda. Sem funções, a instância não recebe runs.</p>
+}
+<div>
+  <button uiBotao type="button" data-acao="adicionar-funcao" (click)="adicionar()">Adicionar função</button>
+</div>

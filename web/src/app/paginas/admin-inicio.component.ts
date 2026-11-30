@@ -4,7 +4,7 @@ import { RouterLink } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 import { IconeComponent } from "../shared/dominio/icone.component";
 import { mensagemDeErro } from "../core/modelos";
-import { atrasada, esperaDe, type ResumoAdmin } from "../core/painel";
+import { atrasada, esperaDe, type ResumoAdmin } from "../shared/dominio/painel";
 
 /** Início da Administração (paineis §4): entregas, ofertas e itens a conferir. */
 @Component({

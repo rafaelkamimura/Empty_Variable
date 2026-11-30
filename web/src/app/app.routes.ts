@@ -8,6 +8,7 @@ import { ROTAS_FARM } from "./features/farm/farm.routes";
 import { ROTAS_LOJA } from "./features/loja/loja.routes";
 import { ROTAS_NEBULA } from "./features/nebula/nebula.routes";
 import { ROTAS_ESTOQUE } from "./features/estoque/estoque.routes";
+import { ROTAS_GESTAO } from "./features/gestao/gestao.routes";
 import { ROTAS_GRUPOS } from "./features/grupos/grupos.routes";
 import { ROTAS_RUNS } from "./features/runs/runs.routes";
 import { ROTAS_SIMULADOR } from "./features/simulador/simulador.routes";
@@ -38,13 +39,7 @@ const rotasCompletas: Routes = [
   ...ROTAS_SIMULADOR,
 
   // ---- Gestão (gestor e admin, D37) ----
-  {
-    path: "gestao",
-    pathMatch: "full",
-    canActivate: [gestorGuard],
-    title: "Gestão · Empty Variable",
-    loadComponent: () => import("./paginas/gestao-inicio.component").then((m) => m.GestaoInicioComponent),
-  },
+  ...ROTAS_GESTAO,
   ...ROTAS_GRUPOS,
   ...ROTAS_RUNS,
   {
@@ -64,20 +59,6 @@ const rotasCompletas: Routes = [
     canActivate: [gestorGuard],
     title: "Classes · Empty Variable",
     loadComponent: () => import("./paginas/admin-classes.component").then((m) => m.AdminClassesComponent),
-  },
-  {
-    path: "gestao/instancias",
-    canActivate: [gestorGuard],
-    title: "Instâncias · Empty Variable",
-    loadComponent: () =>
-      import("./paginas/gestao-instancias.component").then((m) => m.GestaoInstanciasComponent),
-  },
-  {
-    path: "gestao/instancias/:id",
-    canActivate: [gestorGuard],
-    title: "Instância · Empty Variable",
-    loadComponent: () =>
-      import("./paginas/gestao-instancia.component").then((m) => m.GestaoInstanciaComponent),
   },
   {
     path: "gestao/parametros",

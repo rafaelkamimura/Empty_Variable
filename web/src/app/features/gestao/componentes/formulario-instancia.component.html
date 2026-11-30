@@ -1,0 +1,83 @@
+@let e = validacao.erros();
+@let r = rascunho();
+<form
+  class="formulario"
+  novalidate
+  (submit)="$event.preventDefault(); enviarSePuder()"
+  (focusout)="validacao.sair($event)"
+>
+  @if (referencias().length) {
+    <ui-campo
+      rotulo="A partir da lista da browiki (opcional)"
+      dica="Preenche nível, retorno, modo e dificuldade."
+    >
+      <select uiCampo (change)="usarReferencia(valor($event))">
+        <option value="" selected>Escolha uma instância da lista</option>
+        @for (ref of referencias(); track ref.nome) {
+          <option [value]="ref.nome">
+            {{ ref.nome }}{{ ref.nivelMinimo ? " (" + ref.nivelMinimo + ")" : "" }}
+          </option>
+        }
+      </select>
+    </ui-campo>
+  }
+  <ui-campo rotulo="Nome" [erro]="e.get(campo.nome)">
+    <input
+      uiCampo
+      maxlength="60"
+      [attr.data-campo]="campo.nome"
+      [value]="r.nome"
+      (input)="mudar({ nome: valor($event) })"
+    />
+  </ui-campo>
+  <ui-grupo-campos legenda="Detalhes (opcionais)" larguraCampo="p">
+    <ui-campo rotulo="Nível mínimo" [erro]="e.get(campo.nivel)">
+      <input
+        uiCampo
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="300"
+        [attr.data-campo]="campo.nivel"
+        [value]="r.nivelMinimo ?? ''"
+        (input)="mudar({ nivelMinimo: numero($event) })"
+      />
+    </ui-campo>
+    <ui-campo rotulo="Retorno">
+      <select uiCampo (change)="mudar({ retorno: escolha(retornos, $event) })">
+        <option value="" [selected]="r.retorno === null">—</option>
+        @for (o of retornos; track o) {
+          <option [value]="o" [selected]="r.retorno === o">{{ rotuloRetorno[o] }}</option>
+        }
+      </select>
+    </ui-campo>
+    <ui-campo rotulo="Modo">
+      <select uiCampo (change)="mudar({ modo: escolha(modos, $event) })">
+        <option value="" [selected]="r.modo === null">—</option>
+        @for (o of modos; track o) {
+          <option [value]="o" [selected]="r.modo === o">{{ rotuloModo[o] }}</option>
+        }
+      </select>
+    </ui-campo>
+    <ui-campo rotulo="Dificuldade">
+      <select uiCampo (change)="mudar({ dificuldade: escolha(dificuldades, $event) })">
+        <option value="" [selected]="r.dificuldade === null">—</option>
+        @for (o of dificuldades; track o) {
+          <option [value]="o" [selected]="r.dificuldade === o">{{ rotuloDificuldade[o] }}</option>
+        }
+      </select>
+    </ui-campo>
+  </ui-grupo-campos>
+  <ui-campo rotulo="Quest de requisito (opcional)">
+    <input uiCampo maxlength="80" [value]="r.requisito" (input)="mudar({ requisito: valor($event) })" />
+  </ui-campo>
+  <ui-campo rotulo="Premiação (opcional)">
+    <input uiCampo maxlength="80" [value]="r.premiacao" (input)="mudar({ premiacao: valor($event) })" />
+  </ui-campo>
+  <h3>Encontros</h3>
+  <p class="dica">Chefe ou modo, cada um com o multiplicador dos pontos. O valor é decisão do grupo (D44).</p>
+  <app-editor-encontros [(encontros)]="encontros" [erros]="e" />
+  <div>
+    <button uiBotao variante="principal" type="submit" [carregando]="enviando()">Cadastrar</button>
+  </div>
+</form>

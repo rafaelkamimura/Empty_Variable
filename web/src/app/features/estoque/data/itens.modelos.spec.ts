@@ -1,8 +1,10 @@
+import type { ItemCatalogo } from "../../../shared/dominio/cadastros";
 import { itemCatalogo } from "./item.fixture";
 import {
   codigoTriplo,
   corpoNovoItem,
   idParaPrevia,
+  itemAConferir,
   mudancasItem,
   mudancasLoja,
   pendenciasItem,
@@ -49,5 +51,13 @@ describe("itens.modelos (D20–D26)", () => {
       preco: null,
       item: { limitePorMembro: 2, limitePeriodoDias: 7 },
     });
+  });
+  it("item a conferir: ativo com negociabilidade ou vínculo desconhecido", () => {
+    const i = (p: Partial<ItemCatalogo>) =>
+      ({ ativo: true, negociavel: true, vinculadoConta: false, ...p }) as ItemCatalogo;
+    expect(itemAConferir(i({}))).toBe(false);
+    expect(itemAConferir(i({ negociavel: null }))).toBe(true);
+    expect(itemAConferir(i({ vinculadoConta: null }))).toBe(true);
+    expect(itemAConferir(i({ negociavel: null, ativo: false }))).toBe(false);
   });
 });

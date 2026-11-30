@@ -5,6 +5,7 @@ import type { CategoriaEmprestimo, StatusRun } from "@betel/scoring";
 import type { Classe, FuncaoClasse, ItemCatalogo } from "../../../shared/dominio/cadastros";
 import type { Instancia } from "../../../shared/dominio/instancias";
 import { ROTULO_CATEGORIA } from "../../../shared/dominio/emprestimo";
+import { novaChave } from "../../../shared/utils/chave";
 
 export const ROTULO_STATUS: Record<StatusRun | "ESTORNADA", string> = {
   CONCLUIDA: "Concluída",
@@ -99,13 +100,8 @@ export function novoRascunho(
   };
 }
 
-let sequencia = 0;
-
-/** Chave única de uma linha do rascunho (participante, empréstimo ou drop). */
-export function novaChave(): string {
-  // randomUUID só existe em contexto seguro (https ou localhost); fora dele, um contador basta.
-  return globalThis.crypto?.randomUUID?.() ?? `linha-${Date.now()}-${++sequencia}`;
-}
+/** Chave única de uma linha do rascunho (vem de `shared/utils/chave`). */
+export { novaChave };
 
 export function novoParticipante(): RascunhoParticipante {
   return {
