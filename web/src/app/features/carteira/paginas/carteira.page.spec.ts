@@ -8,7 +8,7 @@ import { Acao } from "../../../core/acao";
 import { AuthService } from "../../../core/auth.service";
 import type { UsuarioMe } from "../../../core/modelos";
 import { SaldoService } from "../../../core/saldo.service";
-import type { Extrato, LancamentoExtrato } from "../data/extrato.modelos";
+import type { Extrato, LancamentoExtrato } from "../../../shared/dominio/extrato";
 import { CarteiraPage } from "./carteira.page";
 
 const esperar = () => new Promise((r) => setTimeout(r));

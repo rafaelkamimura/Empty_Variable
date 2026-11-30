@@ -43,31 +43,6 @@ const rotasCompletas: Routes = [
   ...ROTAS_GRUPOS,
   ...ROTAS_RUNS,
   {
-    path: "gestao/saldos",
-    canActivate: [gestorGuard],
-    title: "Saldos · Empty Variable",
-    loadComponent: () => import("./paginas/admin-saldos.component").then((m) => m.AdminSaldosComponent),
-  },
-  {
-    path: "gestao/jogadores",
-    canActivate: [gestorGuard],
-    title: "Jogadores · Empty Variable",
-    loadComponent: () => import("./paginas/admin-jogadores.component").then((m) => m.AdminJogadoresComponent),
-  },
-  {
-    path: "gestao/classes",
-    canActivate: [gestorGuard],
-    title: "Classes · Empty Variable",
-    loadComponent: () => import("./paginas/admin-classes.component").then((m) => m.AdminClassesComponent),
-  },
-  {
-    path: "gestao/parametros",
-    canActivate: [gestorGuard],
-    title: "Parâmetros · Empty Variable",
-    loadComponent: () =>
-      import("./paginas/admin-parametros.component").then((m) => m.AdminParametrosComponent),
-  },
-  {
     path: "gestao/receitas",
     canActivate: [gestorGuard],
     title: "Receitas · Empty Variable",

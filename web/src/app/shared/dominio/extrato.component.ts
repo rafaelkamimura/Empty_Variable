@@ -1,14 +1,9 @@
 import { DatePipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
-import { ROTULO_TIPO_LANCAMENTO } from "../../../shared/dominio/lancamento";
-import { TabelaDirective } from "../../../shared/ui/tabela/tabela.directive";
-import { VazioComponent } from "../../../shared/ui/vazio/vazio.component";
-import {
-  descreverLancamento,
-  type Extrato,
-  type LancamentoExtrato,
-  somaDosLancamentos,
-} from "../data/extrato.modelos";
+import { ROTULO_TIPO_LANCAMENTO } from "./lancamento";
+import { TabelaDirective } from "../ui/tabela/tabela.directive";
+import { VazioComponent } from "../ui/vazio/vazio.component";
+import { descreverLancamento, type Extrato, type LancamentoExtrato, somaDosLancamentos } from "./extrato";
 
 /**
  * Histórico de lançamentos com a origem detalhada (US-06), e o saldo quando `mostrarSaldo`.

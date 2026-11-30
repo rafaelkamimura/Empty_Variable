@@ -1,8 +1,8 @@
 // Extrato do jogador (US-06), como a API devolve (GET /api/extrato/...), e a descrição legível
 // de cada lançamento.
 import type { CategoriaEmprestimo, StatusRun } from "@betel/scoring";
-import { ROTULO_CATEGORIA } from "../../../shared/dominio/emprestimo";
-import type { TipoLancamento } from "../../../shared/dominio/lancamento";
+import { ROTULO_CATEGORIA } from "./emprestimo";
+import type { TipoLancamento } from "./lancamento";
 
 /** Lançamento como o extrato devolve (GET /api/extrato/...). */
 export interface LancamentoExtrato {
