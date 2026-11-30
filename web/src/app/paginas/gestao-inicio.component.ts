@@ -4,7 +4,7 @@ import { RouterLink } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 import { IconeComponent } from "../shared/dominio/icone.component";
 import { mensagemDeErro } from "../core/modelos";
-import { atrasada, esperaDe, type ResumoGestao } from "../core/painel";
+import { atrasada, esperaDe, type ResumoGestao } from "../shared/dominio/painel";
 
 /** Início da Gestão (paineis §4): o que pede atenção do gestor, com atalho para cada fila. */
 @Component({
