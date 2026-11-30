@@ -617,15 +617,15 @@ A migração é incremental, sem reescrita geral. Vale a **regra do escoteiro**:
 **Feito**
 
 - **Etapas 1 a 3:** tokens e mapeamento do Material, lint e catálogo, peças base de `shared/ui` e a casca (`layout/`), com o login.
-- **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, simulador (hub e estimativa) e gestão (início, instâncias e cadastros). Todas as telas **liberadas em produção** estão migradas.
+- **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, simulador (hub e estimativa) gestão (início, instâncias e cadastros) e receitas da Nebula. Todas as telas **liberadas em produção** estão migradas.
 - **Revisões do TL:** cada feature teve um PR de acertos depois da revisão. As pendências que dependem da API estão em 10.3.
 
 **Falta**
 
-- **6 telas em `paginas/`**, com cerca de 1.250 linhas, todas não liberadas: as receitas da Nebula (gestão) e, do admin, início, compras, ofertas, taxa e usuários.
+- **5 telas em `paginas/`**, com cerca de 800 linhas, todas do admin e não liberadas: início, compras, ofertas, taxa e usuários.
 - **Domínio em `core/`:** só `modelos.ts` (tipos da API ainda usados pelas telas antigas). Ao fim da migração, `core/` fica só com singletons (autenticação, guardas, `Acao`, `Confirmacao`, saldo e telas liberadas).
 - **Estilos legados:** `_legado.scss` (cerca de 300 linhas, 29 classes globais), os apelidos dos tokens antigos e o tema `azure-blue.css` no `angular.json`.
-- **Lint:** 15 avisos, todos no código antigo (`paginas/` e `core/`).
+- **Lint:** 14 avisos, todos no código antigo (`paginas/` e `core/`).
 - **Acessibilidade da casca:** faltam o link "Ir para o conteúdo", o foco no `h1` ao trocar de rota e o `scroll-padding-top` do topo fixo (§7).
 
 ### 10.2 Próximas etapas
@@ -647,10 +647,10 @@ A ordem é pelo uso: primeiro as telas **liberadas em produção** (`core/telas-
    - d. **Simulador** *(feita, liberado)*: `simulador` (hub) e `simulador/estimativa`, com `link-simulador.ts`. Pelo tamanho, deve sair em 2 ou 3 PRs, como o farm.
      - **Hub** *(feito: `features/simulador`, com `/simulador`. `link-simulador.ts` foi para `data/`, e os tipos dos alvos, comuns às duas telas, para `data/simulador.modelos.ts`. A troca com a interface do simulador pelo armazenamento do navegador fica em `data/armazenamento-simulador.ts`, e as confirmações passaram do `confirm()` do navegador para o `Confirmacao`)*.
      - **Estimativa à mão** *(feita: `/simulador/estimativa`, com um componente por seção do formulário e um por resultado. As regras puras (preenchimento pela ficha e pelo monstro, corpos das simulações) estão em `data/formulario-estimativa.ts`, e as respostas, rótulos e campos em `data/estimativa.modelos.ts`. Os testes da build da ficha foram para `shared/dominio/build.spec.ts`. Remover um chefe da instância agora pede confirmação)*.
-   - e. **Gestão** *(não liberada)*: em dois PRs.
+   - e. **Gestão** *(feita, não liberada)*: em três PRs.
      - **Início e instâncias** *(feita: `features/gestao`, com `/gestao` e `gestao/instancias` (lista e detalhe). `core/painel.ts` foi para `shared/dominio/painel.ts`, porque o início do admin também o usa. O editor de versão (encontros e funções) e as regras dele saíram de `shared/dominio/instancias.ts` para `data/versao-instancia.ts`, com a pendência no campo de cada linha. Criar uma versão passou do `confirm()` do navegador para o `Confirmacao`)*.
      - **Cadastros** *(feita: saldos, jogadores, classes e parâmetros em `features/gestao`. O extrato (componente e modelos) foi da carteira para `shared/dominio`, porque os saldos também o mostram; o histórico de um jogador abre no painel lateral. O formulário dos parâmetros saiu de `shared/dominio/cadastros.ts` para `data/parametros.modelos.ts`, com a pendência no campo. Os `window.prompt` (apelido da classe, novo personagem) e a rejeição inline viraram painéis com `app-formulario-texto`, e criar a versão dos parâmetros passou a usar o `Confirmacao`)*.
-     - **Receitas da Nebula**: `gestao/receitas`, que vai para `features/nebula` (o domínio das receitas já está lá).
+     - **Receitas da Nebula** *(feita: `gestao/receitas` em `features/nebula`, onde já estava o domínio das receitas. As regras de `data/receitas.modelos.ts` passaram a apontar o campo de cada linha; o editor de componentes, o preço e o limite (antes um `window.prompt` no formato "1/30") abrem em painel, e ativar a receita passou a usar o `Confirmacao`)*.
    - f. **Admin** *(não liberado)*: início do admin, compras, ofertas, taxa e usuários.
 5. **Acessibilidade e responsividade da casca.** É um PR pequeno, que pode entrar a qualquer momento (não depende da etapa 4):
    - o link "Ir para o conteúdo";
