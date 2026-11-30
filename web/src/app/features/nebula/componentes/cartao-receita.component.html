@@ -1,0 +1,107 @@
+@let r = receita();
+<ui-cartao [attr.data-receita]="r.nome">
+  <div slot="cabecalho" class="topo">
+    <h2>{{ r.nome }}</h2>
+    <ui-badge [tom]="tom()">{{ situacao().texto }}</ui-badge>
+    @if (!r.solicitavel) {
+      <ui-badge tom="neutro">Peça-base (não solicitável)</ui-badge>
+    }
+  </div>
+  <div class="corpo">
+    @if (r.fonte) {
+      <p class="meta">Fonte: {{ r.fonte }}</p>
+    }
+    <table uiTabela padrao>
+      <thead>
+        <tr>
+          <th scope="col">Componente</th>
+          <th scope="col" class="numero">Qtd.</th>
+          <th scope="col" class="numero">No estoque do grupo</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of r.componentes; track c.id) {
+          <tr>
+            <td>
+              {{ c.item.nome }}
+              @if (c.pecaBase) {
+                <span class="meta"
+                  >(peça-base{{ r.receitaPeca ? ", receita: " + r.receitaPeca.nome : "" }})</span
+                >
+              }
+            </td>
+            <td class="numero">{{ c.quantidade }}</td>
+            <td class="numero">{{ estoque(r, c.item.id) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (r.solicitavel) {
+      <p data-testid="nebula-disponibilidade">
+        Disponível agora: <strong>{{ r.disponibilidade.trazendoPeca }}</strong> trazendo a peça ·
+        <strong>{{ r.disponibilidade.comPecaDoEstoque }}</strong> com a peça do estoque
+      </p>
+      <p>
+        Preço:
+        @if (r.precoVigente; as p) {
+          <strong>{{ p.precoComPeca | pontos }}</strong> com a peça do estoque ·
+          <strong>{{ p.precoTrazendoPeca | pontos }}</strong> trazendo (v{{ p.versao }})
+        } @else {
+          <span class="alerta">sem preço</span>
+        }
+      </p>
+      <p class="meta">
+        Limite: {{ limite() }}
+        @if (r.solicitacoesPendentes > 0) {
+          · {{ r.solicitacoesPendentes }} solicitação(ões) pendente(s)
+        }
+      </p>
+    }
+    @if (r.solicitacoesPendentes > 0) {
+      <p class="meta">Os componentes só podem mudar depois que as solicitações pendentes forem entregues.</p>
+    }
+  </div>
+  <div slot="rodape" class="acoes">
+    @if (r.solicitavel) {
+      <button
+        uiBotao
+        [variante]="r.ativa ? 'secundario' : 'principal'"
+        tamanho="p"
+        type="button"
+        [carregando]="carregando()"
+        (click)="acao.emit('ativar')"
+      >
+        {{ r.ativa ? "Desativar" : "Validei, ativar" }}
+      </button>
+      <button
+        uiBotao
+        tamanho="p"
+        type="button"
+        [attr.aria-label]="'Preço de ' + r.nome"
+        (click)="acao.emit('preco')"
+      >
+        Preço
+      </button>
+      <button
+        uiBotao
+        tamanho="p"
+        type="button"
+        [attr.aria-label]="'Limite de ' + r.nome"
+        (click)="acao.emit('limite')"
+      >
+        Limite
+      </button>
+    }
+    @if (r.solicitacoesPendentes === 0) {
+      <button
+        uiBotao
+        tamanho="p"
+        type="button"
+        [attr.aria-label]="'Editar componentes de ' + r.nome"
+        (click)="acao.emit('componentes')"
+      >
+        Editar componentes
+      </button>
+    }
+  </div>
+</ui-cartao>
