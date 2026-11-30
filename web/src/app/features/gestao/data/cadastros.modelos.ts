@@ -2,8 +2,8 @@
 // formulários, com a pendência no campo (diretrizes §6.4).
 import type { Pendencia } from "../../../shared/utils/pendencias";
 
-/** Jogador, personagem e solicitação de vínculo como a API devolve (definidos em core/modelos). */
-export type { Jogador, PersonagemResumo, Solicitacao } from "../../../core/modelos";
+/** Jogador, personagem e solicitação de vínculo como a API devolve (definidos em shared/dominio/vinculo). */
+export type { Jogador, PersonagemResumo, Solicitacao } from "../../../shared/dominio/vinculo";
 
 /** Resposta de GET /api/saldos: do maior para o menor. */
 export interface SaldoJogador {

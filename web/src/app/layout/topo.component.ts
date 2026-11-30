@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from "@an
 import { MatMenuModule } from "@angular/material/menu";
 import { RouterLink } from "@angular/router";
 import { IconeComponent } from "../shared/dominio/icone.component";
-import type { UsuarioMe } from "../core/modelos";
+import type { UsuarioMe } from "../core/usuario";
 import { formatarPontos } from "../shared/pipes/pontos.pipe";
 import { MarcaComponent } from "../shared/ui/marca/marca.component";
 

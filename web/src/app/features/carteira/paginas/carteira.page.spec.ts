@@ -6,7 +6,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { AuthService } from "../../../core/auth.service";
-import type { UsuarioMe } from "../../../core/modelos";
+import type { UsuarioMe } from "../../../core/usuario";
 import { SaldoService } from "../../../core/saldo.service";
 import type { Extrato, LancamentoExtrato } from "../../../shared/dominio/extrato";
 import { CarteiraPage } from "./carteira.page";

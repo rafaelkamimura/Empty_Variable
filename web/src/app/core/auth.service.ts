@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { firstValueFrom } from "rxjs";
-import type { UsuarioMe } from "./modelos";
+import type { UsuarioMe } from "./usuario";
 
 /** Estado da sessão. A sessão em si vive num cookie httpOnly; aqui só guardamos quem está logado. */
 @Injectable({ providedIn: "root" })
@@ -47,7 +47,7 @@ export class AuthService {
   }
 
   async sair(): Promise<void> {
-    await firstValueFrom(this.http.post<void>("/api/auth/logout", {})).catch(() => undefined);
+    await firstValueFrom(this.http.post("/api/auth/logout", {})).catch(() => undefined);
     this.limpar();
   }
 }

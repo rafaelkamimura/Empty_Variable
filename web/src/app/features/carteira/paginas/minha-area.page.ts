@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { CONFIG_V1, pesoDoRank } from "@betel/scoring";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { siglaDaClasse, tomDe } from "../../../shared/dominio/visual";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";

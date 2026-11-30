@@ -1,4 +1,4 @@
-import type { PersonagemResumo } from "../../../core/modelos";
+import type { PersonagemResumo } from "../../../shared/dominio/vinculo";
 import { ALVOS, NAGHT, SITUACAO } from "./estimativa.fixture";
 import { nomeDoEncaixe, textoDosEfeitos } from "./estimativa.modelos";
 import {

@@ -10,7 +10,7 @@ import {
   type Tamanho,
   type TipoArma,
 } from "@betel/simulador";
-import type { PersonagemResumo } from "../../../core/modelos";
+import type { PersonagemResumo } from "../../../shared/dominio/vinculo";
 import { atributoDaBuild, refinoEGrau } from "../../../shared/dominio/build";
 import type { Pendencia } from "../../../shared/utils/pendencias";
 import { CAMPOS_ALVO, ROTULOS_RACA } from "./estimativa.modelos";

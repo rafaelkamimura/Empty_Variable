@@ -14,10 +14,5 @@ export default {
       files: ["web/src/styles/_tokens.scss"],
       rules: { "color-no-hex": null },
     },
-    {
-      // Código antigo: as mesmas regras como aviso até migrar (§10).
-      files: ["web/src/styles/_legado*.scss", "web/src/app/paginas/**/*.scss", "web/src/app/core/**/*.scss"],
-      defaultSeverity: "warning",
-    },
   ],
 };

@@ -1,26 +1,8 @@
-// Formatos das respostas da API (backend).
+// Jogador, personagem e vínculo com a conta, como a API devolve. Usados pelo vínculo, pela gestão e
+// pelo simulador, por isso moram em shared/dominio (§3.1).
+import type { AtributosBuild, EquipamentoFicha } from "./build";
 
-export type Papel = "ADMIN" | "GESTOR" | "MEMBRO";
 export type StatusSolicitacao = "PENDENTE" | "APROVADA" | "REJEITADA";
-
-export interface UsuarioMe {
-  id: string;
-  discordUsername: string;
-  globalName: string | null;
-  avatarUrl: string | null;
-  papel: Papel;
-  jogador: { id: string; apelido: string } | null;
-  vinculoPendente: boolean;
-}
-
-// Tipos da build (D57) ficam em shared/dominio/build.ts, onde o domínio de RO compartilhado mora.
-import type { AtributosBuild, EquipamentoFicha } from "../shared/dominio/build";
-export type {
-  AtributosBuild,
-  EncaixeEquipamento,
-  EquipamentoFicha,
-  ItemEquipamento,
-} from "../shared/dominio/build";
 
 export interface PersonagemResumo {
   id: string;
@@ -42,12 +24,6 @@ export interface Jogador {
   personagens: PersonagemResumo[];
 }
 
-export interface JogadorDisponivel {
-  id: string;
-  apelido: string;
-  personagens: { nome: string }[];
-}
-
 export interface Solicitacao {
   id: string;
   status: StatusSolicitacao;
@@ -62,7 +38,6 @@ export interface Solicitacao {
     equipamentos?: Record<string, EquipamentoFicha>;
     atributos?: AtributosBuild;
   }[];
-
   criadaEm: string;
   analisadaEm: string | null;
   usuario: { id: string; discordUsername: string; globalName: string | null };
@@ -73,13 +48,4 @@ export interface Solicitacao {
 export interface SituacaoVinculo {
   jogador: { id: string; apelido: string; personagens: PersonagemResumo[] } | null;
   solicitacao: Solicitacao | null;
-}
-
-/** Extrai a mensagem de erro da API (NestJS: { message }) para mostrar ao usuário. */
-export function mensagemDeErro(erro: unknown): string {
-  const corpo = (erro as { error?: { message?: unknown } } | null)?.error;
-  const msg = corpo?.message;
-  if (typeof msg === "string") return msg;
-  if (Array.isArray(msg)) return msg.join(" ");
-  return "Não foi possível concluir a operação. Tente novamente.";
 }

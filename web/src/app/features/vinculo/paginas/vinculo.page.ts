@@ -1,6 +1,6 @@
 import { DatePipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from "@angular/core";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { agruparClasses } from "../../../shared/dominio/grupos-classes";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";

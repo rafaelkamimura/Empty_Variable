@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AuthService } from "../../../core/auth.service";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { SaldoService } from "../../../core/saldo.service";
 import { telaLiberada } from "../../../core/telas-liberadas";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";

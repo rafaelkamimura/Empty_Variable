@@ -1,5 +1,5 @@
 // Usuários e papéis (D38): tipos e regras puras da tela de usuários do admin.
-import type { Papel } from "../../../core/modelos";
+import type { Papel } from "../../../core/usuario";
 
 export type { Papel };
 

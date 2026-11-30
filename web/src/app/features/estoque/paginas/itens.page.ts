@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { Acao } from "../../../core/acao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import type { ItemCatalogo } from "../../../shared/dominio/cadastros";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
 import { ChipsFiltroComponent, type OpcaoChip } from "../../../shared/ui/chips-filtro/chips-filtro.component";

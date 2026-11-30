@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
-import type { SituacaoVinculo } from "../../../core/modelos";
+import type { SituacaoVinculo } from "../../../shared/dominio/vinculo";
 import type { BuildAberta, BuildSalva, LinkImportado } from "./hub.modelos";
 import type { corpoDaBuild, corpoDaSimulacao } from "./formulario-estimativa";
 import type { RespostaBuild, RespostaSimulacao } from "./estimativa.modelos";

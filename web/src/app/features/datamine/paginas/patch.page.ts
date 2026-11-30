@@ -10,7 +10,7 @@ import {
   untracked,
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";

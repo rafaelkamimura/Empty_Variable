@@ -10,7 +10,7 @@ import {
 import { MatTabsModule } from "@angular/material/tabs";
 import { RouterLink } from "@angular/router";
 import { DIAS_SEMANA, dataDoDia, diaDoJogo, diaMes, horaDoServidor, inicioDoDia } from "@betel/farm";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";

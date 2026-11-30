@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { SaldoService } from "../../../core/saldo.service";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";

@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
-import type { UsuarioMe } from "../core/modelos";
+import type { UsuarioMe } from "../core/usuario";
 import { TopoComponent } from "./topo.component";
 
 const usuario = (jogador: boolean): UsuarioMe => ({

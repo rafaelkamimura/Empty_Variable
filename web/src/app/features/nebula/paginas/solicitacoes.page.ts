@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/cor
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { SaldoService } from "../../../core/saldo.service";
 import { formatarPontos } from "../../../shared/pipes/pontos.pipe";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import type { Extrato } from "../../../shared/dominio/extrato";
 import { ExtratoComponent } from "../../../shared/dominio/extrato.component";
 import { PontosPipe } from "../../../shared/pipes/pontos.pipe";

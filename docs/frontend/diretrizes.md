@@ -232,10 +232,9 @@ web/src/
 │   └── _utilitarios.scss   # poucas classes utilitárias (ex.: .sr-only, .tabular)
 ├── styles.scss             # só @use dos arquivos acima
 └── app/
-    ├── core/               # singletons da aplicação, sem UI
-    │   ├── auth/           # AuthService, guardas, interceptors
-    │   ├── http/           # interceptors, tratamento de erro (mensagemDeErro)
-    │   └── feedback/       # Acao (snackbar), confirmação
+    ├── core/               # singletons da aplicação, sem UI, em arquivos soltos: autenticação (auth.service,
+    │                       # usuario), guardas, erro da API (erro.ts, mensagemDeErro), Acao (snackbar),
+    │                       # confirmação, saldo e telas liberadas
     ├── shared/
     │   ├── ui/             # componentes de apresentação genéricos (§5) — sem domínio
     │   │   └── formulario/ # comportamento de formulário com Angular: validação (em passos ou de uma etapa), foco em listas
@@ -582,9 +581,9 @@ O que pode ser checado por máquina não depende de revisão humana. As regras a
 | Sem hex e sem `::ng-deep` em componentes       | Stylelint nos `.scss` (`color-no-hex` fora de `styles/_tokens.scss` e `selector-pseudo-element-disallowed-list`); nos estilos inline (`styles:` do `.ts`), `no-restricted-syntax` do ESLint |
 | Acessibilidade de template                     | `angular.configs.templateAccessibility` (alt, label, foco, papéis)   |
 
-Enquanto o código antigo não migrar, essas regras rodam como **erro** em `shared/`, `features/`, `layout/` e `dev/`, e como **aviso** em `paginas/`, `core/` e nos arquivos da raiz de `app/` (inclusive as regras gerais de TypeScript, que o `web/` não tinha). Por isso código novo nasce nas pastas novas, e não em `paginas/` ou `core/`.
+Essas regras rodam como **erro** em todo o `web/src`, inclusive `core/` e os arquivos da raiz de `app/`. Até a etapa 6 o código antigo as recebia como aviso.
 
-`pnpm lint` roda o ESLint e o Stylelint (`stylelint.config.mjs`). Os avisos do código antigo aparecem na saída, mas não falham o CI.
+`pnpm lint` roda o ESLint e o Stylelint (`stylelint.config.mjs`). Qualquer violação falha o CI.
 
 ---
 
@@ -604,7 +603,7 @@ Enquanto o código antigo não migrar, essas regras rodam como **erro** em `shar
 - [ ] Componente UI novo está registrado na tabela da §5, com o seu nível, e tem exemplo no catálogo (§8.2).
 - [ ] O componente tem um propósito só e respeita os níveis (§3.3). Ele só foi para `shared/` se a regra de três (§1.1) se aplica.
 - [ ] Mudança de API de componente compartilhado atualizou todos os usos.
-- [ ] `pnpm lint` passa sem novos avisos.
+- [ ] `pnpm lint` passa.
 
 ---
 
@@ -618,14 +617,11 @@ A migração é incremental, sem reescrita geral. Vale a **regra do escoteiro**:
 
 - **Etapas 1 a 3:** tokens e mapeamento do Material, lint e catálogo, peças base de `shared/ui` e a casca (`layout/`), com o login.
 - **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, simulador (hub e estimativa), gestão (início, instâncias e cadastros), receitas da Nebula e admin (início e usuários em `features/admin`; filas de compras e ofertas e taxa da loja em `features/loja`). **Todas as telas** estão em `features/`; a pasta `paginas/` deixou de existir.
-- **Etapa 6, parte 1 (estilos):** saíram o `_legado.scss`, os apelidos dos tokens antigos e o tema `azure-blue.css`.
+- **Etapa 6 (limpeza):** saíram o `_legado.scss`, os apelidos dos tokens antigos e o tema `azure-blue.css`. O `core/modelos.ts` foi dividido: `Papel` e `UsuarioMe` em `core/usuario.ts`, `mensagemDeErro` em `core/erro.ts` e os tipos de jogador e vínculo em `shared/dominio/vinculo.ts`. O lint vale como erro em todo o `web/src`.
 - **Etapa 5 (casca):** link "Ir para o conteúdo", foco no `h1` ao trocar de página e `scroll-padding-top` com a altura do topo.
 - **Revisões do TL:** cada feature teve um PR de acertos depois da revisão. As pendências que dependem da API estão em 10.3.
 
-**Falta**
-
-- **Domínio em `core/`:** só `modelos.ts` (tipos da API como `Papel`, `Jogador` e `mensagemDeErro`, ainda importados por várias features; vão para `data/` ou `shared/dominio` na limpeza). Ao fim da migração, `core/` fica só com singletons (autenticação, guardas, `Acao`, `Confirmacao`, saldo e telas liberadas).
-- **Lint:** 1 aviso, em `core/auth.service.ts`.
+**Falta:** só o tema claro (etapa 7).
 
 ### 10.2 Próximas etapas
 
@@ -660,8 +656,8 @@ A ordem é pelo uso: primeiro as telas **liberadas em produção** (`core/telas-
    - *(Feito)* Remover o `_legado.scss` e as classes globais antigas. Quatro classes locais com o mesmo nome recebiam estilo dele e passaram a tê-lo no próprio componente.
    - *(Feito)* Remover os apelidos dos tokens antigos.
    - *(Feito)* Remover o tema `azure-blue.css`: o `_material.scss` define as 165 variáveis `--mat-sys-*` que ele declarava.
-   - Apagar `paginas/` e deixar em `core/` só os singletons.
-   - Trocar os avisos do lint por erro em todo o `app/` (§8.3).
+   - *(Feito)* Apagar `paginas/` e deixar em `core/` só os singletons.
+   - *(Feito)* Trocar os avisos do lint por erro em todo o `app/` (§8.3).
 7. **Tema claro** (§2.6). Depende da limpeza: sem apelidos e sem o `azure-blue.css`, há um só lugar de cores para trocar.
    - Criar o bloco `:root[data-tema="claro"]` com os valores da §2.6 e as variantes do céu, da aurora e da marca.
    - Criar a escolha de tema no menu do perfil (Escuro, Claro e Automático) e o script no `index.html` que aplica a escolha antes do Angular subir.

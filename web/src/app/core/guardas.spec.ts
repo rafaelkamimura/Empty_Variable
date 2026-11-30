@@ -8,7 +8,7 @@ import {
   type UrlTree,
 } from "@angular/router";
 import { adminGuard, caminhoBase, gestorGuard, inicioGuard, vinculadoGuard } from "./guardas";
-import type { UsuarioMe } from "./modelos";
+import type { UsuarioMe } from "./usuario";
 
 const base: UsuarioMe = {
   id: "u1",

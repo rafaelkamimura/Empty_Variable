@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/cor
 import { MatTabsModule } from "@angular/material/tabs";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import type { ParametrosApi, VersaoParametros } from "../../../shared/dominio/cadastros";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
 import { CartaoComponent } from "../../../shared/ui/cartao/cartao.component";

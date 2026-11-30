@@ -5,7 +5,7 @@ import { provideRouter } from "@angular/router";
 import { AppComponent } from "../app.component";
 import { routes } from "../app.routes";
 import { AuthService } from "./auth.service";
-import type { UsuarioMe } from "./modelos";
+import type { UsuarioMe } from "./usuario";
 import { SaldoService } from "./saldo.service";
 import { telaLiberada } from "./telas-liberadas";
 

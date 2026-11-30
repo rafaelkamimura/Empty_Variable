@@ -1,5 +1,6 @@
 // Dados de exemplo da estimativa (D57, D59), só para os specs.
-import type { AtributosBuild, ItemEquipamento, SituacaoVinculo } from "../../../core/modelos";
+import type { AtributosBuild, ItemEquipamento } from "../../../shared/dominio/build";
+import type { SituacaoVinculo } from "../../../shared/dominio/vinculo";
 import type { RespostaBuild } from "./estimativa.modelos";
 import type { AlvosSimulacao, MonstroAlvo } from "./simulador.modelos";
 

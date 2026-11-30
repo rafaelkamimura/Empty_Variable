@@ -13,7 +13,7 @@ import { MatTabsModule } from "@angular/material/tabs";
 import { RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import type { Classe } from "../../../shared/dominio/cadastros";
 import {
   type Instancia,
