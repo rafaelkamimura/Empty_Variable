@@ -17,3 +17,8 @@ export function numeroOuNulo(texto: string): number | null {
 export function numeroDoEvento(evento: Event): number | null {
   return numeroOuNulo(valorDoEvento(evento));
 }
+
+/** Marca da caixa de seleção que disparou o evento. */
+export function marcadoDoEvento(evento: Event): boolean {
+  return (evento.target as HTMLInputElement | null)?.checked ?? false;
+}
