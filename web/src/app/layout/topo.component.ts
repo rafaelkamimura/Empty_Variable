@@ -71,7 +71,7 @@ import { MarcaComponent } from "../shared/ui/marca/marca.component";
       align-items: center;
       gap: var(--esp-4);
       box-sizing: border-box;
-      height: 64px;
+      height: var(--altura-topo);
       padding: 0 max(var(--esp-5), (100% - var(--casca-largura, 100%)) / 2 + var(--esp-5));
       background: color-mix(in srgb, var(--superficie) 82%, transparent);
       backdrop-filter: blur(var(--esp-3));

@@ -489,8 +489,8 @@ O mínimo é o **WCAG 2.2 nível AA**. A acessibilidade é conferida em cada PR,
 - `lang="pt-BR"` no `index.html` *(já existe)*; marcos `header`, `nav` e `main` na casca *(já existem)*.
 - **Um `h1` por página** (o do `ui-pagina`), hierarquia de títulos sem pular nível, e cada seção com título (`aria-labelledby`).
 - **Título da aba por rota** (`title` na rota, "Tela · Empty Variable") *(já existe)*.
-- **Link "Ir para o conteúdo"**, o primeiro foco da página, visível ao receber foco *(falta: §10, etapa 5)*.
-- **Ao trocar de rota, o foco vai para o `h1`** da página nova, e o título é anunciado *(falta: §10, etapa 5)*. Sem isso, quem usa leitor de tela não percebe a navegação.
+- **Link "Ir para o conteúdo"**, o primeiro foco da página, visível ao receber foco. Como o `href` com âncora recarregaria a rota, o clique leva o foco ao `h1` (`layout/foco-navegacao.ts`).
+- **Ao trocar de rota, o foco vai para o `h1`** da página nova, e o título é anunciado ao receber o foco (`focarTituloAoNavegar`, na casca). Trocar só a query (um filtro) não mexe no foco. Sem isso, quem usa leitor de tela não percebe a navegação.
 - **Item ativo do menu** com `aria-current="page"` *(já existe)*.
 - `button` para ações e `a` para navegação; nunca `div` ou `span` com `(click)`.
 
@@ -498,7 +498,7 @@ O mínimo é o **WCAG 2.2 nível AA**. A acessibilidade é conferida em cada PR,
 
 - **Tudo funciona sem mouse**, na ordem visual de leitura. Nada de `tabindex` maior que 0.
 - **Foco visível** em tudo que é interativo: `outline: 2px solid var(--foco)` com `offset: 2px`. Nunca use `outline: none` sem substituto.
-- **Foco não encoberto** (WCAG 2.4.11): o topo fixo não pode cobrir o elemento focado. A casca usa `scroll-padding-top` com a altura do topo.
+- **Foco não encoberto** (WCAG 2.4.11): o topo fixo não pode cobrir o elemento focado. A casca usa `scroll-padding-top` com a altura do topo (token `--altura-topo`).
 - **Painéis e diálogos:** Esc fecha, o foco fica preso dentro enquanto estão abertos (CDK `cdkTrapFocus`), vai ao primeiro campo ao abrir e volta ao botão de origem ao fechar.
 - **Conteúdo que some da tela** (aba trocada, linha removida, formulário fechado) não leva o foco junto: ele vai para o próximo item lógico ou para o título da área.
 
@@ -619,6 +619,7 @@ A migração é incremental, sem reescrita geral. Vale a **regra do escoteiro**:
 
 - **Etapas 1 a 3:** tokens e mapeamento do Material, lint e catálogo, peças base de `shared/ui` e a casca (`layout/`), com o login.
 - **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, simulador (hub e estimativa), gestão (início, instâncias e cadastros), receitas da Nebula e admin (início e usuários em `features/admin`; filas de compras e ofertas e taxa da loja em `features/loja`). **Todas as telas** estão em `features/`; a pasta `paginas/` deixou de existir.
+- **Etapa 5 (casca):** link "Ir para o conteúdo", foco no `h1` ao trocar de página e `scroll-padding-top` com a altura do topo.
 - **Revisões do TL:** cada feature teve um PR de acertos depois da revisão. As pendências que dependem da API estão em 10.3.
 
 **Falta**
@@ -626,7 +627,6 @@ A migração é incremental, sem reescrita geral. Vale a **regra do escoteiro**:
 - **Domínio em `core/`:** só `modelos.ts` (tipos da API como `Papel`, `Jogador` e `mensagemDeErro`, ainda importados por várias features; vão para `data/` ou `shared/dominio` na limpeza). Ao fim da migração, `core/` fica só com singletons (autenticação, guardas, `Acao`, `Confirmacao`, saldo e telas liberadas).
 - **Estilos legados:** `_legado.scss` (cerca de 300 linhas, 29 classes globais), os apelidos dos tokens antigos e o tema `azure-blue.css` no `angular.json`.
 - **Lint:** 1 aviso, em `core/auth.service.ts`.
-- **Acessibilidade da casca:** faltam o link "Ir para o conteúdo", o foco no `h1` ao trocar de rota e o `scroll-padding-top` do topo fixo (§7).
 
 ### 10.2 Próximas etapas
 
@@ -652,7 +652,7 @@ A ordem é pelo uso: primeiro as telas **liberadas em produção** (`core/telas-
      - **Cadastros** *(feita: saldos, jogadores, classes e parâmetros em `features/gestao`. O extrato (componente e modelos) foi da carteira para `shared/dominio`, porque os saldos também o mostram; o histórico de um jogador abre no painel lateral. O formulário dos parâmetros saiu de `shared/dominio/cadastros.ts` para `data/parametros.modelos.ts`, com a pendência no campo. Os `window.prompt` (apelido da classe, novo personagem) e a rejeição inline viraram painéis com `app-formulario-texto` (hoje `ui-formulario-texto`, em `shared/ui`), e criar a versão dos parâmetros passou a usar o `Confirmacao`)*.
      - **Receitas da Nebula** *(feita: `gestao/receitas` em `features/nebula`, onde já estava o domínio das receitas. As regras de `data/receitas.modelos.ts` passaram a apontar o campo de cada linha; o editor de componentes, o preço e o limite (antes um `window.prompt` no formato "1/30") abrem em painel, e ativar a receita passou a usar o `Confirmacao`)*.
    - f. **Admin** *(feita, não liberado: `features/admin`, com `/admin` (início, como o da gestão) e `admin/usuarios`, em que o papel é um select nativo e dar ADMIN pede o `Confirmacao`. As filas de compras e ofertas e a taxa ficaram em `features/loja`, que já tinha o domínio, com as regras em `data/admin-loja.modelos.ts`. Os `window.prompt` do motivo (cancelar compra, rejeitar oferta) viraram painéis com `ui-formulario-texto`, que foi para `shared/ui` porque a gestão já o usava, e os `confirm()` passaram para o `Confirmacao`)*.
-5. **Acessibilidade e responsividade da casca.** É um PR pequeno, que pode entrar a qualquer momento (não depende da etapa 4):
+5. **Acessibilidade e responsividade da casca** *(feita: os três itens abaixo, com o e2e em `casca.spec.ts`)*:
    - o link "Ir para o conteúdo";
    - o foco no `h1` e o anúncio do título ao trocar de rota;
    - o `scroll-padding-top` com a altura do topo;

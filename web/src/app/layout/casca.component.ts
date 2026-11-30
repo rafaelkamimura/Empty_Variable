@@ -1,10 +1,11 @@
-import { NgTemplateOutlet } from "@angular/common";
+import { DOCUMENT, NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, effect, inject } from "@angular/core";
 import { Router } from "@angular/router";
 import { AuthService } from "../core/auth.service";
 import { SaldoService } from "../core/saldo.service";
 import { telaLiberada } from "../core/telas-liberadas";
 import { CeuComponent } from "./ceu.component";
+import { focarTitulo, focarTituloAoNavegar } from "./foco-navegacao";
 import { type ItemMenu, MenuLateralComponent } from "./menu-lateral.component";
 import { TopoComponent } from "./topo.component";
 
@@ -25,6 +26,9 @@ const ITENS_MENU: readonly ItemMenu[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, CeuComponent, TopoComponent, MenuLateralComponent],
   template: `
+    <a class="pular" href="#conteudo" (click)="$event.preventDefault(); irParaConteudo()"
+      >Ir para o conteúdo</a
+    >
     <app-ceu />
     @if (auth.usuario(); as u) {
       <app-topo
@@ -37,13 +41,13 @@ const ITENS_MENU: readonly ItemMenu[] = [
       />
       <div class="corpo">
         <app-menu-lateral class="menu" [itens]="itensMenu" />
-        <main class="principal">
+        <main class="principal" id="conteudo">
           <ng-container *ngTemplateOutlet="conteudo" />
           <p class="credito">Imagens: Divine Pride · Ragnarok Online © Gravity</p>
         </main>
       </div>
     } @else {
-      <main class="principal sozinho"><ng-container *ngTemplateOutlet="conteudo" /></main>
+      <main class="principal sozinho" id="conteudo"><ng-container *ngTemplateOutlet="conteudo" /></main>
     }
     <!-- Um só ng-content: o Angular projeta o conteúdo num lugar só, então ele vive aqui. -->
     <ng-template #conteudo><ng-content /></ng-template>
@@ -57,6 +61,25 @@ const ITENS_MENU: readonly ItemMenu[] = [
       display: block;
       min-height: 100%;
     }
+    /* Primeiro foco da página (§7): fica fora da tela até receber o foco. */
+    .pular {
+      position: absolute;
+      top: var(--esp-2);
+      left: var(--esp-2);
+      z-index: var(--z-pular);
+      padding: var(--esp-2) var(--esp-4);
+      border-radius: var(--raio-m);
+      border: 1px solid var(--borda-forte);
+      background: var(--superficie);
+      color: var(--texto-forte);
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: var(--sombra-2);
+      transform: translateY(calc(-100% - var(--esp-4)));
+    }
+    .pular:focus {
+      transform: none;
+    }
     .corpo {
       display: grid;
       grid-template-columns: var(--casca-menu) minmax(0, 1fr);
@@ -69,7 +92,7 @@ const ITENS_MENU: readonly ItemMenu[] = [
     .menu {
       align-self: start;
       position: sticky;
-      top: calc(64px + var(--esp-5));
+      top: calc(var(--altura-topo) + var(--esp-5));
     }
     .principal {
       min-width: 0;
@@ -105,11 +128,19 @@ export class CascaComponent {
   protected readonly itensMenu = ITENS_MENU;
   protected readonly runsLiberadas = telaLiberada("/gestao/runs");
 
+  private readonly documento = inject(DOCUMENT);
+
   constructor() {
+    focarTituloAoNavegar();
     effect(() => {
       if (this.auth.usuario()?.jogador) void this.saldo.atualizar();
       else this.saldo.limpar();
     });
+  }
+
+  /** O link de pular leva o foco ao h1 da página (o href com âncora recarregaria a rota). */
+  protected irParaConteudo(): void {
+    focarTitulo(this.documento);
   }
 
   protected async sair(): Promise<void> {
