@@ -1,0 +1,15 @@
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+}
+
+.meta {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.tabela {
+  margin-top: var(--esp-3);
+}

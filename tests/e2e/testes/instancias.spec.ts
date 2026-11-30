@@ -8,16 +8,19 @@ const JOGADOR = "Lia M15";
 const PERSONAGEM = "Lia-M15-MTK";
 
 async function escolher(page: Page, rotulo: string, opcao: string): Promise<void> {
-  await page.getByRole("combobox", { name: rotulo, exact: true }).click();
-  await page.getByRole("option", { name: opcao, exact: true }).click();
+  await page.getByRole("combobox", { name: rotulo, exact: true }).selectOption({ label: opcao });
 }
 
 async function salvarVersao(page: Page, versao: number): Promise<void> {
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: `Criar versão v${versao}` }).click();
+  // A confirmação é o ui-confirmacao (diálogo da página), não o confirm() do navegador.
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: `Criar v${versao}` })
+    .click();
   await page.getByRole("tab", { name: "Histórico" }).click();
   await expect(
-    page.getByTestId("historico-versoes").getByRole("cell", { name: `v${versao}`, exact: true }),
+    page.getByTestId("gestao-historico-versoes").getByRole("cell", { name: `v${versao}`, exact: true }),
   ).toBeVisible();
 }
 
@@ -42,9 +45,9 @@ test("M15: cadastra, versiona e ativa uma instância; registra e corrige uma run
   expect(jogador.status()).toBe(201);
 
   const proximo = page.getByRole("button", { name: "Próximo", exact: true });
-  const resumo = page.getByTestId("resumo");
+  const resumo = page.getByTestId("runs-resumo");
   const participacao = page.getByRole("article", { name: PERSONAGEM });
-  const previa = page.getByTestId("ganho-por-jogador");
+  const previa = page.getByTestId("runs-ganho-por-jogador");
 
   await test.step("Cadastrar v1 sem funções e verificar que não pode ser ativada", async () => {
     await page.goto("/gestao/instancias");
@@ -55,12 +58,12 @@ test("M15: cadastra, versiona e ativa uma instância; registra e corrige uma run
     await page.getByRole("button", { name: "Cadastrar", exact: true }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(INSTANCIA);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Sem funções");
+    await expect(page.getByTestId("gestao-situacao")).toContainText("Sem funções");
     await page.getByRole("button", { name: "Ativar", exact: true }).click();
     await expect(
       page.getByText("Cadastre as funções e ranks antes de ativar a instância", { exact: false }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Sem funções");
+    await expect(page.getByTestId("gestao-situacao")).toContainText("Sem funções");
   });
   const detalheInstancia = page.url();
 
@@ -73,15 +76,14 @@ test("M15: cadastra, versiona e ativa uma instância; registra e corrige uma run
     await page.getByRole("checkbox", { name: "Padrão", exact: true }).check();
     await salvarVersao(page, 2);
     await expect(
-      page.getByTestId("historico-versoes").getByRole("cell", { name: "v1", exact: true }),
+      page.getByTestId("gestao-historico-versoes").getByRole("cell", { name: "v1", exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Inativa");
+    await expect(page.getByTestId("gestao-situacao")).toContainText("Inativa");
 
     await page.goto("/gestao/runs/nova");
     const instancias = page.getByRole("combobox", { name: "Instância", exact: true });
-    await instancias.click();
-    await expect(page.getByRole("option", { name: "Torre da Constelação", exact: true })).toBeVisible();
-    await expect(page.getByRole("option", { name: INSTANCIA, exact: true })).toHaveCount(0);
+    await expect(instancias.locator("option", { hasText: "Torre da Constelação" })).toHaveCount(1);
+    await expect(instancias.locator("option", { hasText: INSTANCIA })).toHaveCount(0);
 
     await page.goto(detalheInstancia);
     await page.getByRole("button", { name: "Ativar", exact: true }).click();
@@ -127,7 +129,7 @@ test("M15: cadastra, versiona e ativa uma instância; registra e corrige uma run
   await test.step("Corrigir na v3 da mesma instância e verificar o estorno da v2", async () => {
     await page.getByRole("link", { name: "Corrigir", exact: true }).click();
     const instancia = page.getByRole("combobox", { name: "Instância", exact: true });
-    await expect(instancia).toHaveText(INSTANCIA);
+    await expect(instancia.locator("option:checked")).toHaveText(INSTANCIA);
     await expect(instancia).toBeDisabled();
     await expect(page.getByRole("combobox", { name: "Encontro", exact: true })).toContainText(
       `${ENCONTRO} (×1,23)`,

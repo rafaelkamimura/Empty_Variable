@@ -1,0 +1,151 @@
+<ui-pagina [titulo]="titulo()">
+  @if (estado().estado === "pronto") {
+    <button uiBotao variante="principal" type="button" (click)="editando.set(true)">Nova versão</button>
+  }
+  <a uiBotao slot="acao" variante="fantasma" routerLink="/gestao/instancias">Voltar</a>
+  <ui-estado [valor]="estado()" formatoCarregando="tabela" (tentarNovamente)="carregar()">
+    <ng-template uiEstadoPronto [tipo]="estado()" let-dados>
+      @let i = dados.instancia;
+      <div class="situacao" data-testid="gestao-situacao">
+        <ui-badge [tom]="tom(i)">{{ situacao(i).texto }}</ui-badge>
+        <span class="meta">
+          v{{ i.vigente?.versao }}
+          @if (i.nivelMinimo) {
+            · nível {{ i.nivelMinimo }}
+          }
+          @if (i.retorno) {
+            · {{ rotuloRetorno[i.retorno] }}
+          }
+          @if (i.modo) {
+            · {{ rotuloModo[i.modo] }}
+          }
+          @if (i.dificuldade) {
+            · {{ rotuloDificuldade[i.dificuldade] }}
+          }
+        </span>
+        <button uiBotao tamanho="p" type="button" [carregando]="alternando()" (click)="alternarAtiva(i)">
+          {{ i.ativa ? "Desativar" : "Ativar" }}
+        </button>
+      </div>
+      @if ((i.vigente?.funcoes?.length ?? 0) === 0) {
+        <ui-aviso tom="alerta"
+          >Sem funções e ranks: crie uma versão nova com eles antes de ativar a instância.</ui-aviso
+        >
+      }
+      <ui-como-funciona>
+        <p>
+          O multiplicador do encontro e o rank da função entram no cálculo de cada participação. Mudar
+          qualquer um deles cria uma versão nova, que vale para as runs registradas depois; as runs antigas
+          mantêm a versão e os pontos delas (D46).
+        </p>
+        @if (i.requisito || i.premiacao) {
+          <p>
+            @if (i.requisito) {
+              Requisito: {{ i.requisito }}.
+            }
+            @if (i.premiacao) {
+              Premiação: {{ i.premiacao }}.
+            }
+          </p>
+        }
+      </ui-como-funciona>
+      <mat-tab-group animationDuration="0ms">
+        <mat-tab label="Encontros">
+          <table uiTabela padrao class="tabela" data-testid="gestao-encontros">
+            <thead>
+              <tr>
+                <th scope="col">Encontro</th>
+                <th scope="col">Multiplicador</th>
+                <th scope="col" class="numero">Rank 5 · completa</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of i.vigente?.encontros ?? []; track e.id) {
+                <tr>
+                  <td>{{ e.nome }}</td>
+                  <td>{{ multiplicador(e.multiplicadorCentesimos) }}</td>
+                  <td class="numero">{{ previa(e.multiplicadorCentesimos) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </mat-tab>
+        <mat-tab [label]="'Funções e ranks (' + (i.vigente?.funcoes?.length ?? 0) + ')'">
+          <table uiTabela padrao class="tabela" data-testid="gestao-funcoes">
+            <thead>
+              <tr>
+                <th scope="col">Classe</th>
+                <th scope="col">Função</th>
+                <th scope="col" class="numero">Rank</th>
+                <th scope="col">Padrão</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of i.vigente?.funcoes ?? []; track f.id) {
+                <tr>
+                  <td>{{ f.classe.apelidoGrupo ?? f.classe.nomeOficial }}</td>
+                  <td>{{ f.nome }}</td>
+                  <td class="numero">{{ f.rank }}</td>
+                  <td>{{ f.padrao ? "Sim" : "—" }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (semPadrao(i); as classes) {
+            @if (classes.length) {
+              <p class="meta">
+                Sem função padrão (a função é escolhida em cada run): {{ classes.join(", ") }}.
+              </p>
+            }
+          }
+        </mat-tab>
+        <mat-tab label="Histórico">
+          <table uiTabela padrao class="tabela" data-testid="gestao-historico-versoes">
+            <thead>
+              <tr>
+                <th scope="col">Versão</th>
+                <th scope="col">Desde</th>
+                <th scope="col">Por</th>
+                <th scope="col">Encontros</th>
+                <th scope="col" class="numero">Funções</th>
+                <th scope="col" class="numero">Runs</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of dados.historico; track v.id) {
+                <tr>
+                  <td>v{{ v.versao }}</td>
+                  <td>{{ v.vigenteDesde | date: "dd/MM/yyyy HH:mm" }}</td>
+                  <td>{{ v.criadaPor?.discordUsername ?? "migração" }}</td>
+                  <td>
+                    @for (e of v.encontros; track e.nome; let ultimo = $last) {
+                      {{ e.nome }} {{ multiplicador(e.multiplicadorCentesimos) }}{{ ultimo ? "" : " · " }}
+                    }
+                  </td>
+                  <td class="numero">{{ v.funcoes.length }}</td>
+                  <td class="numero">{{ v.runs }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </mat-tab>
+      </mat-tab-group>
+      <ui-painel-lateral
+        [titulo]="'Nova versão v' + ((i.vigente?.versao ?? 0) + 1)"
+        [aberto]="editando()"
+        (fechar)="editando.set(false)"
+      >
+        <!-- Recriado a cada abertura: o editor parte da versão vigente. -->
+        @if (editando()) {
+          <app-formulario-versao
+            [instancia]="i"
+            [classes]="dados.classes"
+            [enviando]="enviando()"
+            (enviar)="criarVersao(i, $event)"
+            (cancelar)="editando.set(false)"
+          />
+        }
+      </ui-painel-lateral>
+    </ng-template>
+  </ui-estado>
+</ui-pagina>
