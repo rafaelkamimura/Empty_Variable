@@ -3,6 +3,7 @@
 // as 12 vagas do corpo são montadas só no envio (obrigatórias, secundárias e o resto livre).
 import type { Pendencia, PendenciasPorPasso } from "../../../shared/utils/pendencias";
 import { partidaDe, TOTAL_VAGAS, type TipoReserva, type Vaga, vagaLivre } from "./grupos.modelos";
+import { novaChave } from "../../../shared/utils/chave";
 
 export type PassoGrupo = "instancia" | "obrigatorias" | "secundarias" | "horario";
 export const PASSOS_GRUPO: readonly PassoGrupo[] = ["instancia", "obrigatorias", "secundarias", "horario"];
@@ -26,13 +27,8 @@ export interface RascunhoGrupo {
 
 export const novoRascunhoGrupo = (): RascunhoGrupo => ({ instanciaId: "", horario: "", reservas: [] });
 
-let sequencia = 0;
-
-/** Chave única de uma reserva. */
-export function novaChave(): string {
-  // randomUUID só existe em contexto seguro (https ou localhost); fora dele, um contador basta.
-  return globalThis.crypto?.randomUUID?.() ?? `reserva-${Date.now()}-${++sequencia}`;
-}
+/** Chave única de uma linha do rascunho (vem de `shared/utils/chave`). */
+export { novaChave };
 
 /** Ids dos campos (atributo `data-campo`). As reservas usam a chave, nunca a posição. */
 export const campoGrupo = {
