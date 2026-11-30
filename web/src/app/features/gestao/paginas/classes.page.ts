@@ -12,7 +12,7 @@ import { PainelLateralComponent } from "../../../shared/ui/painel-lateral/painel
 import { TabelaDirective } from "../../../shared/ui/tabela/tabela.directive";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { FormularioClasseComponent } from "../componentes/formulario-classe.component";
-import { FormularioTextoComponent } from "../componentes/formulario-texto.component";
+import { FormularioTextoComponent } from "../../../shared/ui/formulario-texto/formulario-texto.component";
 import { corpoApelido, corpoNovaClasse, type RascunhoClasse } from "../data/cadastros.modelos";
 import { GestaoApi } from "../data/gestao.api";
 

@@ -9,18 +9,21 @@ import {
   linkedSignal,
   output,
 } from "@angular/core";
-import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
-import { CampoComponent, CampoControleDirective } from "../../../shared/ui/campo/campo.component";
-import { ValidacaoFormulario } from "../../../shared/ui/formulario/validacao-formulario";
-import { valorDoEvento } from "../../../shared/utils/evento";
-import type { Pendencia } from "../../../shared/utils/pendencias";
+import { BotaoComponent } from "../botao/botao.component";
+import { CampoComponent, CampoControleDirective } from "../campo/campo.component";
+import { ValidacaoFormulario } from "../formulario/validacao-formulario";
+import { valorDoEvento } from "../../utils/evento";
+import type { Pendencia } from "../../utils/pendencias";
 
 /**
- * Formulário de um campo de texto só, para os painéis curtos da gestão (apelido da classe, novo
- * personagem, motivo da rejeição). A regra chega pronta em `pendencias`, com o id do campo.
+ * Formulário de um campo de texto só, para painéis curtos (apelido, nome, motivo de rejeição ou de
+ * cancelamento). A regra chega pronta em `pendencias`, com o id do campo; o erro aparece no campo,
+ * que recebe o foco (diretrizes §6.4). Conteúdo projetado entra acima do campo (contexto).
+ *
+ * @nivel molecula
  */
 @Component({
-  selector: "app-formulario-texto",
+  selector: "ui-formulario-texto",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BotaoComponent, CampoComponent, CampoControleDirective],
   template: `

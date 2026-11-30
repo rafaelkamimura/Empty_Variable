@@ -155,6 +155,16 @@ export const ENTRADAS_CATALOGO: readonly EntradaCatalogo[] = [
       import("../../shared/ui/pendencias/pendencias.catalogo").then((m) => m.PendenciasCatalogoComponent),
   },
   {
+    id: "formulario-texto",
+    nome: "ui-formulario-texto",
+    nivel: "molecula",
+    descricao: "Formulário de um campo só para painéis curtos, com a regra pronta e o erro no campo.",
+    carregar: () =>
+      import("../../shared/ui/formulario-texto/formulario-texto.catalogo").then(
+        (m) => m.FormularioTextoCatalogoComponent,
+      ),
+  },
+  {
     id: "grupo-campos",
     nome: "ui-grupo-campos",
     nivel: "molecula",
