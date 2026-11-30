@@ -241,7 +241,7 @@ web/src/
     │   ├── ui/             # componentes de apresentação genéricos (§5) — sem domínio
     │   │   └── formulario/ # comportamento de formulário com Angular: validação (em passos ou de uma etapa), foco em listas
     │   ├── pipes/          # pontos, zeny, datas relativas
-    │   └── utils/          # funções puras sem Angular (ex.: Carregavel, pendencias, evento)
+    │   └── utils/          # funções puras sem Angular (ex.: Carregavel, pendencias, evento, chave)
     ├── layout/             # casca: app-shell, menu lateral, topo, troca de painel
     └── features/           # um diretório por domínio
         ├── loja/
@@ -356,7 +356,7 @@ O projeto usa o vocabulário do Atomic Design para decidir **o que um componente
 
 O catálogo abaixo é o ponto de partida. Cada linha indica o que substitui no código atual.
 
-**Já existem** (etapa 3, com exemplo em `/dev/catalogo`): `ui-pagina`, `button[uiBotao]`, `ui-cartao`, `ui-resumo`, `ui-chips-filtro`, `ui-estado`, `ui-vazio`, `ui-skeleton`, `ui-aviso`, `ui-painel-lateral`, `ui-como-funciona` e `table[uiTabela]`, além do tipo `Carregavel<T>` em `shared/utils/carregavel.ts`. Na etapa 4 entraram `ui-marca` e o pipe `pontos` (`shared/pipes/pontos.pipe.ts`). Com a loja: `ui-badge`, `ui-campo` (com a diretiva `uiCampo` no controle; `rotuloOculto` entrou com o farm, só para célula de tabela) e `ui-confirmacao` (aberto pelo serviço `Confirmacao`, em `core/confirmacao.ts`; a guarda de saída com alteração não salva, `core/sair-sem-salvar.guard.ts`, usa o mesmo serviço). Com as runs: `ui-grupo-campos`. Com o datamine: `ui-texto-colorido`. Com os grupos: `ui-acoes-passo` e `ui-pendencias` (vieram do assistente de run), e a validação em passos, o foco em listas e a largura do stepper em `shared/ui/formulario/` (`validacao-passos.ts`, `foco.ts` e `estreito.ts`: usam signals e `afterNextRender`, por isso não ficam em `shared/utils`). Com o estoque: `validacao-formulario.ts`, o mesmo comportamento para o formulário de uma etapa só (painel lateral). Os tipos puros das pendências (`Pendencia`, `textoPendencia`) ficam em `shared/utils/pendencias.ts`, para as regras em `features/x/data` os usarem. `app-icone`, `app-imagem-item` e `visual.ts` já estão em `shared/dominio/`. Os demais da tabela nascem quando a primeira tela precisar deles (§1.1).
+**Já existem** (etapa 3, com exemplo em `/dev/catalogo`): `ui-pagina`, `button[uiBotao]`, `ui-cartao`, `ui-resumo`, `ui-chips-filtro`, `ui-estado`, `ui-vazio`, `ui-skeleton`, `ui-aviso`, `ui-painel-lateral`, `ui-como-funciona` e `table[uiTabela]`, além do tipo `Carregavel<T>` em `shared/utils/carregavel.ts`. Na etapa 4 entraram `ui-marca` e o pipe `pontos` (`shared/pipes/pontos.pipe.ts`). Com a loja: `ui-badge`, `ui-campo` (com a diretiva `uiCampo` no controle; `rotuloOculto` entrou com o farm, só para célula de tabela) e `ui-confirmacao` (aberto pelo serviço `Confirmacao`, em `core/confirmacao.ts`; a guarda de saída com alteração não salva, `core/sair-sem-salvar.guard.ts`, usa o mesmo serviço). Com as runs: `ui-grupo-campos`. Com o datamine: `ui-texto-colorido`. Com os grupos: `ui-acoes-passo` e `ui-pendencias` (vieram do assistente de run), e a validação em passos, o foco em listas e a largura do stepper em `shared/ui/formulario/` (`validacao-passos.ts`, `foco.ts` e `estreito.ts`: usam signals e `afterNextRender`, por isso não ficam em `shared/utils`). Com o estoque: `validacao-formulario.ts`, o mesmo comportamento para o formulário de uma etapa só (painel lateral). Os tipos puros das pendências (`Pendencia`, `textoPendencia`) ficam em `shared/utils/pendencias.ts`, para as regras em `features/x/data` os usarem. Com a gestão: `shared/utils/chave.ts` (`novaChave`, a chave das linhas de listas editáveis, que as runs e os grupos repetiam) e `shared/dominio/painel.ts` (as pendências dos inícios da gestão e do admin). `app-icone`, `app-imagem-item` e `visual.ts` já estão em `shared/dominio/`. Os demais da tabela nascem quando a primeira tela precisar deles (§1.1).
 
 | Componente                | Nível | Responsabilidade                                                                  | Substitui hoje                                       |
 | ------------------------- | --------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -617,15 +617,15 @@ A migração é incremental, sem reescrita geral. Vale a **regra do escoteiro**:
 **Feito**
 
 - **Etapas 1 a 3:** tokens e mapeamento do Material, lint e catálogo, peças base de `shared/ui` e a casca (`layout/`), com o login.
-- **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, e simulador (hub e estimativa). Todas as telas **liberadas em produção** estão migradas.
+- **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, simulador (hub e estimativa) e gestão (início e instâncias). Todas as telas **liberadas em produção** estão migradas.
 - **Revisões do TL:** cada feature teve um PR de acertos depois da revisão. As pendências que dependem da API estão em 10.3.
 
 **Falta**
 
-- **13 telas em `paginas/`**, com cerca de 3.100 linhas, todas não liberadas: a gestão (início e instâncias) e o admin (início, classes, compras, jogadores, ofertas, parâmetros, receitas, saldos, taxa e usuários).
-- **Domínio ainda em `core/`:** `painel.ts`. Ao fim da migração, `core/` fica só com singletons (autenticação, guardas, `Acao`, `Confirmacao`, saldo e telas liberadas).
+- **10 telas em `paginas/`**, com cerca de 2.200 linhas, todas não liberadas: da gestão, saldos, jogadores, classes, parâmetros e receitas; do admin, início, compras, ofertas, taxa e usuários.
+- **Domínio em `core/`:** só `modelos.ts` (tipos da API ainda usados pelas telas antigas). Ao fim da migração, `core/` fica só com singletons (autenticação, guardas, `Acao`, `Confirmacao`, saldo e telas liberadas).
 - **Estilos legados:** `_legado.scss` (cerca de 300 linhas, 29 classes globais), os apelidos dos tokens antigos e o tema `azure-blue.css` no `angular.json`.
-- **Lint:** 31 avisos, todos no código antigo (`paginas/` e `core/`).
+- **Lint:** 24 avisos, todos no código antigo (`paginas/` e `core/`).
 - **Acessibilidade da casca:** faltam o link "Ir para o conteúdo", o foco no `h1` ao trocar de rota e o `scroll-padding-top` do topo fixo (§7).
 
 ### 10.2 Próximas etapas
@@ -647,7 +647,9 @@ A ordem é pelo uso: primeiro as telas **liberadas em produção** (`core/telas-
    - d. **Simulador** *(feita, liberado)*: `simulador` (hub) e `simulador/estimativa`, com `link-simulador.ts`. Pelo tamanho, deve sair em 2 ou 3 PRs, como o farm.
      - **Hub** *(feito: `features/simulador`, com `/simulador`. `link-simulador.ts` foi para `data/`, e os tipos dos alvos, comuns às duas telas, para `data/simulador.modelos.ts`. A troca com a interface do simulador pelo armazenamento do navegador fica em `data/armazenamento-simulador.ts`, e as confirmações passaram do `confirm()` do navegador para o `Confirmacao`)*.
      - **Estimativa à mão** *(feita: `/simulador/estimativa`, com um componente por seção do formulário e um por resultado. As regras puras (preenchimento pela ficha e pelo monstro, corpos das simulações) estão em `data/formulario-estimativa.ts`, e as respostas, rótulos e campos em `data/estimativa.modelos.ts`. Os testes da build da ficha foram para `shared/dominio/build.spec.ts`. Remover um chefe da instância agora pede confirmação)*.
-   - e. **Gestão** *(não liberada)*: início da gestão, `gestao/instancias` (lista e detalhe), saldos, jogadores, classes, parâmetros e receitas da Nebula, com `painel.ts`.
+   - e. **Gestão** *(não liberada)*: em dois PRs.
+     - **Início e instâncias** *(feita: `features/gestao`, com `/gestao` e `gestao/instancias` (lista e detalhe). `core/painel.ts` foi para `shared/dominio/painel.ts`, porque o início do admin também o usa. O editor de versão (encontros e funções) e as regras dele saíram de `shared/dominio/instancias.ts` para `data/versao-instancia.ts`, com a pendência no campo de cada linha. Criar uma versão passou do `confirm()` do navegador para o `Confirmacao`)*.
+     - **Cadastros e Nebula**: saldos, jogadores, classes, parâmetros e receitas da Nebula.
    - f. **Admin** *(não liberado)*: início do admin, compras, ofertas, taxa e usuários.
 5. **Acessibilidade e responsividade da casca.** É um PR pequeno, que pode entrar a qualquer momento (não depende da etapa 4):
    - o link "Ir para o conteúdo";
