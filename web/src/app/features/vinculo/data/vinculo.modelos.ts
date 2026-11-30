@@ -1,7 +1,7 @@
 // Vínculo do membro com o jogador e as fichas dos personagens (T-19b, D12, D55, D57).
 import type { AtributosBuild, EquipamentoFicha, ItemEquipamento } from "../../../shared/dominio/build";
 import { refinoEGrau } from "../../../shared/dominio/build";
-import type { PersonagemResumo, SituacaoVinculo, Solicitacao } from "../../../core/modelos";
+import type { PersonagemResumo, SituacaoVinculo, Solicitacao } from "../../../shared/dominio/vinculo";
 
 export type {
   AtributosBuild,

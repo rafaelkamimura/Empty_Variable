@@ -12,7 +12,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import type { Instancia } from "../../../shared/dominio/instancias";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";

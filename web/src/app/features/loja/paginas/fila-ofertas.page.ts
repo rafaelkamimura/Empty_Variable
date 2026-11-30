@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from "@angular/core";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { ChipsFiltroComponent } from "../../../shared/ui/chips-filtro/chips-filtro.component";
 import { ComoFuncionaComponent } from "../../../shared/ui/como-funciona/como-funciona.component";
 import { EstadoComponent, EstadoProntoDirective } from "../../../shared/ui/estado/estado.component";

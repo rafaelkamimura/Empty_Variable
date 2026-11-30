@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@a
 import { Acao } from "../../../core/acao";
 import { AuthService } from "../../../core/auth.service";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
 import { ComoFuncionaComponent } from "../../../shared/ui/como-funciona/como-funciona.component";
 import { EstadoComponent, EstadoProntoDirective } from "../../../shared/ui/estado/estado.component";

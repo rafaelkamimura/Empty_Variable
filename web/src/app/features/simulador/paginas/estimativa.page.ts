@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { RouterLink } from "@angular/router";
 import { AuthService } from "../../../core/auth.service";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro, type PersonagemResumo } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
+import { type PersonagemResumo } from "../../../shared/dominio/vinculo";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
 import { CartaoComponent } from "../../../shared/ui/cartao/cartao.component";

@@ -1,6 +1,6 @@
 import { inject, Injectable } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { mensagemDeErro } from "./modelos";
+import { mensagemDeErro } from "./erro";
 
 /** Executa uma operação de escrita e avisa sucesso ou o erro da API num snackbar. */
 @Injectable({ providedIn: "root" })

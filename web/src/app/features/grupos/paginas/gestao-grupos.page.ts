@@ -10,7 +10,7 @@ import {
 import { Router, RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import type { ComAlteracaoNaoSalva } from "../../../core/sair-sem-salvar.guard";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";

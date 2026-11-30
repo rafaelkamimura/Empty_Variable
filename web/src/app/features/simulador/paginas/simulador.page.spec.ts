@@ -4,7 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
 import { Confirmacao } from "../../../core/confirmacao";
-import type { SituacaoVinculo } from "../../../core/modelos";
+import type { SituacaoVinculo } from "../../../shared/dominio/vinculo";
 import {
   CHAVE_BUILD,
   CHAVE_MONSTRO,

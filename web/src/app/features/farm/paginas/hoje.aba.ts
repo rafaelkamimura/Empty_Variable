@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, output, signal } 
 import { formatarZeny, formatarZenyCompleto, RECARGAS, ROTULO_RECARGA, type Recarga } from "@betel/farm";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
 import { CartaoComponent } from "../../../shared/ui/cartao/cartao.component";
 import { ChipsFiltroComponent, type OpcaoChip } from "../../../shared/ui/chips-filtro/chips-filtro.component";

@@ -5,7 +5,7 @@ import { TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
 import { AuthService } from "../../../core/auth.service";
-import type { UsuarioMe } from "../../../core/modelos";
+import type { UsuarioMe } from "../../../core/usuario";
 import { SaldoService } from "../../../core/saldo.service";
 import type { ItemCatalogoLoja, ItemVitrine } from "../data/loja.modelos";
 import { CatalogoPage } from "./catalogo.page";

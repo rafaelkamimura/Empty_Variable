@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { IconeComponent } from "../../../shared/dominio/icone.component";
 import { atrasada, esperaDe, type ResumoGestao } from "../../../shared/dominio/painel";
 import { PontosPipe } from "../../../shared/pipes/pontos.pipe";

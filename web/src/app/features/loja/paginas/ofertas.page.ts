@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/cor
 import { RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";

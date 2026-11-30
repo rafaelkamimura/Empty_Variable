@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from "@angular/core";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { DatamineApi } from "./datamine.api";
 import { mapearRelatorio } from "./relatorio.mapear";

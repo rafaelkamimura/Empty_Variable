@@ -4,7 +4,7 @@ import { MatTabsModule } from "@angular/material/tabs";
 import { RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { AuthService } from "../../../core/auth.service";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { SaldoService } from "../../../core/saldo.service";
 import { PontosPipe } from "../../../shared/pipes/pontos.pipe";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";

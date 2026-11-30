@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
-import type { Papel } from "../../../core/modelos";
+import type { Papel } from "../../../core/usuario";
 import type { ResumoAdmin } from "../../../shared/dominio/painel";
 import type { UsuarioSistema } from "./usuarios.modelos";
 

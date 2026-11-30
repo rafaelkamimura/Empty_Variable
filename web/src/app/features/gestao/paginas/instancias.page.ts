@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import { Acao } from "../../../core/acao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import type { Instancia, ReferenciaInstancia } from "../../../shared/dominio/instancias";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
 import { ComoFuncionaComponent } from "../../../shared/ui/como-funciona/como-funciona.component";

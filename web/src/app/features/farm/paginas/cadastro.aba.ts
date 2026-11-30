@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@a
 import { RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { Confirmacao } from "../../../core/confirmacao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
 import { VazioComponent } from "../../../shared/ui/vazio/vazio.component";
 import type { ItemEscolhido } from "../componentes/busca-item.component";

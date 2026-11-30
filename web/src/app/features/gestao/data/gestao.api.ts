@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
-import type { Jogador, Solicitacao } from "../../../core/modelos";
+import type { Jogador, Solicitacao } from "../../../shared/dominio/vinculo";
 import type { Classe, ParametrosApi, VersaoParametros } from "../../../shared/dominio/cadastros";
 import type { Extrato } from "../../../shared/dominio/extrato";
 import type { Instancia, ReferenciaInstancia, VersaoHistorico } from "../../../shared/dominio/instancias";

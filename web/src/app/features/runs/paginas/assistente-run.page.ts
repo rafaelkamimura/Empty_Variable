@@ -14,7 +14,7 @@ import {
 import { MatStepper, MatStepperModule } from "@angular/material/stepper";
 import { Router } from "@angular/router";
 import { Acao } from "../../../core/acao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import type { ComAlteracaoNaoSalva } from "../../../core/sair-sem-salvar.guard";
 import { paraConfigMotor } from "../../../shared/dominio/cadastros";
 import { recebeRun } from "../../../shared/dominio/instancias";

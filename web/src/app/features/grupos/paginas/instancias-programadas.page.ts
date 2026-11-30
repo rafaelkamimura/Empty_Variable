@@ -10,7 +10,7 @@ import {
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";
 import { EstadoComponent, EstadoProntoDirective } from "../../../shared/ui/estado/estado.component";
 import { PaginaComponent } from "../../../shared/ui/pagina/pagina.component";

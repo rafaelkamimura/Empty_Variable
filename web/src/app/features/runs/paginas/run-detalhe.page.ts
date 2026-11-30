@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { Router, RouterLink } from "@angular/router";
 import { Acao } from "../../../core/acao";
 import { AuthService } from "../../../core/auth.service";
-import { mensagemDeErro } from "../../../core/modelos";
+import { mensagemDeErro } from "../../../core/erro";
 import { telaLiberada } from "../../../core/telas-liberadas";
 import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { PontosPipe } from "../../../shared/pipes/pontos.pipe";
