@@ -1,21 +1,15 @@
 // Tokens da identidade visual (docs/frontend/diretrizes.md §2).
 // ÚNICO arquivo do frontend com valores de cor em hex. Componentes usam só os tokens semânticos;
 // os primitivos (--ev-*) aparecem apenas aqui dentro.
+//
+// Temas (§2.6): o escuro é o padrão. O claro ("Alvorada") troca só os valores das cores, em
+// :root[data-tema="claro"] ou, com data-tema="automatico", quando o sistema pede o claro. O
+// atributo vai no <html>, posto pelo script do index.html e pelo serviço Tema (core/tema.ts).
+// [data-noite] fixa as cores escuras num trecho: o topo e o login continuam noturnos.
 
-html {
-  color-scheme: dark;
-
-  /* ---------- 2.1 Primitivos da marca ---------- */
-  --ev-espaco: #040017;
-  --ev-aurora-azul: #2720b9;
-  --ev-aurora-violeta: #991fdb;
-  --ev-aurora-magenta: #ca24ed;
-  --ev-chave-inicio: #9155f6;
-  --ev-chave-fim: #c65bfb;
-  --ev-cursor: #9d52fb;
-  --ev-lavanda: #e0c9f8;
-  --ev-estrela: #eed7ff;
-
+/* Cores do tema escuro. Ficam num mixin porque o [data-noite] as repete: um token feito de outro
+ * (ex.: --tom-azul: var(--info)) é resolvido onde foi declarado, então todos são redeclarados. */
+@mixin cores-escuras {
   /* ---------- 2.2 Superfícies ---------- */
   --fundo: var(--ev-espaco);
   --superficie: #0c0628;
@@ -83,7 +77,7 @@ html {
   --info: #8fb8ff;
   --info-fundo: rgb(143 184 255 / 12%);
 
-  /* ---------- Tons de identidade (ícone de item e emblema de classe; core/visual.ts) ----------
+  /* ---------- Tons de identidade (ícone de item e emblema de classe; shared/dominio/visual.ts) ----------
    * Contraste sobre --superficie (fundo da arte do cartão): todos ≥ 4,5:1. */
   --tom-orquidea: var(--ev-chave-fim); /* 5,9:1 */
   --tom-violeta: var(--ev-chave-inicio); /* 4,5:1 */
@@ -91,6 +85,97 @@ html {
   --tom-azul: var(--info); /* 9,8:1 */
   --tom-menta: var(--sucesso); /* 12,4:1 */
   --tom-nevoa: var(--texto-suave); /* 7,6:1 */
+
+  /* ---------- Sombras ---------- */
+  --sombra-cor: #000000;
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 40%);
+  --sombra-2: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+/* Cores do tema claro, "Alvorada" (§2.6): o mesmo céu ao amanhecer. Contraste é o pior caso entre
+ * o --fundo claro e as superfícies. */
+@mixin cores-claras {
+  /* Superfícies: no claro, mais alto é mais claro (o elevado é branco, com --sombra-1) */
+  --fundo: #f5f1fc;
+  --superficie: #ede6fa;
+  --cartao: #fcfaff;
+  --elevado: #ffffff;
+  --borda: #dcd1f1;
+  --borda-forte: #bfaee3;
+  --borda-campo: #7a68b4; /* 3,9:1: contorno de controle */
+
+  /* Texto */
+  --texto-forte: #170b3b; /* 15,1:1 */
+  --texto: #2b1e5a; /* 12,1:1 */
+  --texto-suave: #544878; /* 6,7:1 */
+  --texto-apagado: #675c8a; /* 5,0:1 */
+
+  /* Acento e interação: os mesmos violetas, mais fundos */
+  --acento: #7a2dd4; /* 5,5:1 */
+  --acento-suave: #9155f6; /* 3,6:1: só indicador, nunca texto */
+  --acento-degrade: linear-gradient(135deg, #6a2bd9, #8f2fd8);
+  --sobre-acento: #ffffff; /* 5,9:1 no pior ponto do degradê */
+  --acento-fundo: color-mix(in srgb, #9155f6 12%, transparent);
+  --foco: #7a2dd4;
+  --destaque: #a11fc0; /* 5,0:1 */
+
+  /* Aurora: a mesma faixa; o brilho vira névoa de alvorada */
+  --aurora: linear-gradient(
+    120deg,
+    var(--ev-aurora-azul) 0%,
+    var(--ev-aurora-violeta) 55%,
+    var(--ev-aurora-magenta) 100%
+  );
+  --aurora-brilho:
+    radial-gradient(60% 40% at 20% 0%, rgb(39 32 185 / 9%), transparent),
+    radial-gradient(50% 35% at 85% 10%, rgb(202 36 237 / 7%), transparent);
+  --brilho-acento: 0 0 0 1px rgb(122 45 212 / 35%), 0 8px 24px rgb(122 45 212 / 16%);
+
+  /* Céu: não aparece de dia */
+  --estrela: transparent;
+  --ceu-distante: none;
+  --ceu-proximo: none;
+
+  /* Estados. Os fundos ficam em 8%: com 10%, o tom sobre o próprio fundo, na --superficie, caía
+   * abaixo de 4,5:1 (o sucesso dava 4,48:1). */
+  --sucesso: #0a6e52; /* 5,1:1 */
+  --sucesso-fundo: color-mix(in srgb, #0a6e52 8%, transparent);
+  --alerta: #7c5200; /* 5,7:1 */
+  --alerta-fundo: color-mix(in srgb, #7c5200 8%, transparent);
+  --erro: #b0244a; /* 5,4:1 */
+  --erro-fundo: color-mix(in srgb, #b0244a 8%, transparent);
+  --info: #2251b0; /* 6,0:1 */
+  --info-fundo: color-mix(in srgb, #2251b0 8%, transparent);
+
+  /* Tons de identidade: os fundos da mesma família, todos ≥ 4,2:1 sobre a --superficie clara */
+  --tom-orquidea: #9a2fd0;
+  --tom-violeta: #6a3fe0;
+  --tom-lavanda: #7e5bb8;
+  --tom-azul: #2251b0;
+  --tom-menta: #0a6e52;
+  --tom-nevoa: #544878;
+
+  /* Sombras violeta e leves, não pretas */
+  --sombra-cor: #170b3b;
+  --sombra-1: 0 1px 2px rgb(23 11 59 / 8%);
+  --sombra-2: 0 8px 24px rgb(23 11 59 / 14%);
+}
+
+html {
+  color-scheme: dark;
+
+  /* ---------- 2.1 Primitivos da marca ---------- */
+  --ev-espaco: #040017;
+  --ev-aurora-azul: #2720b9;
+  --ev-aurora-violeta: #991fdb;
+  --ev-aurora-magenta: #ca24ed;
+  --ev-chave-inicio: #9155f6;
+  --ev-chave-fim: #c65bfb;
+  --ev-cursor: #9d52fb;
+  --ev-lavanda: #e0c9f8;
+  --ev-estrela: #eed7ff;
+
+  @include cores-escuras;
 
   /* ---------- 2.3 Escalas ---------- */
   --esp-1: 4px;
@@ -120,10 +205,6 @@ html {
   --fs-xl: 20px;
   --fs-2xl: 28px;
 
-  --sombra-cor: #000000;
-  --sombra-1: 0 1px 2px rgb(0 0 0 / 40%);
-  --sombra-2: 0 8px 24px rgb(0 0 0 / 45%);
-
   --duracao: 160ms;
   --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -132,4 +213,24 @@ html {
   --z-painel: 100;
   --z-dialogo: 200;
   --z-aviso: 300;
+}
+
+/* ---------- 2.6 Tema claro ---------- */
+:root[data-tema="claro"] {
+  color-scheme: light;
+  @include cores-claras;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-tema="automatico"] {
+    color-scheme: light;
+    @include cores-claras;
+  }
+}
+
+/* Trecho sempre noturno (o topo, o login): as cores escuras valem ali dentro em qualquer tema. */
+[data-noite] {
+  color-scheme: dark;
+  color: var(--texto);
+  @include cores-escuras;
 }
