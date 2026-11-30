@@ -42,12 +42,6 @@ const rotasCompletas: Routes = [
   ...ROTAS_GESTAO,
   ...ROTAS_GRUPOS,
   ...ROTAS_RUNS,
-  {
-    path: "gestao/receitas",
-    canActivate: [gestorGuard],
-    title: "Receitas · Empty Variable",
-    loadComponent: () => import("./paginas/admin-receitas.component").then((m) => m.AdminReceitasComponent),
-  },
 
   // ---- Administração (admin) ----
   {

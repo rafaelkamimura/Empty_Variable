@@ -1,0 +1,86 @@
+@let e = validacao.erros();
+<form
+  class="formulario"
+  novalidate
+  (submit)="$event.preventDefault(); enviarSePuder()"
+  (focusout)="validacao.sair($event)"
+>
+  @for (c of componentes(); track c.chave; let i = $index) {
+    <ui-grupo-campos [legenda]="'Componente ' + (i + 1)" larguraCampo="p" data-linha>
+      <ui-campo rotulo="Item" [erro]="e.get(campo(c.chave, 'item'))">
+        <select
+          uiCampo
+          [attr.data-campo]="campo(c.chave, 'item')"
+          (change)="mudar(i, { itemId: valor($event) })"
+        >
+          <option value="" disabled [selected]="c.itemId === ''">Escolha o item</option>
+          @for (it of itens(); track it.id) {
+            <option [value]="it.id" [selected]="it.id === c.itemId">{{ it.nome }}</option>
+          }
+        </select>
+      </ui-campo>
+      <ui-campo rotulo="Quantidade" [erro]="e.get(campo(c.chave, 'quantidade'))">
+        <input
+          uiCampo
+          type="number"
+          inputmode="numeric"
+          min="1"
+          step="1"
+          [attr.data-campo]="campo(c.chave, 'quantidade')"
+          [value]="c.quantidade ?? ''"
+          (input)="mudar(i, { quantidade: numero($event) })"
+        />
+      </ui-campo>
+      <div>
+        <label class="marcar">
+          <input
+            type="checkbox"
+            [attr.data-campo]="campo(c.chave, 'pecaBase')"
+            [attr.aria-invalid]="e.has(campo(c.chave, 'pecaBase')) || null"
+            [attr.aria-describedby]="e.has(campo(c.chave, 'pecaBase')) ? 'erro-' + c.chave : null"
+            [checked]="c.pecaBase"
+            (change)="mudar(i, { pecaBase: marcado($event) })"
+          />
+          Peça-base
+        </label>
+        @if (e.get(campo(c.chave, "pecaBase")); as mensagem) {
+          <p class="erro" role="alert" [id]="'erro-' + c.chave">{{ mensagem }}</p>
+        }
+      </div>
+      <button
+        uiBotao
+        slot="acoes"
+        variante="fantasma"
+        tamanho="p"
+        type="button"
+        data-acao="remover"
+        [attr.aria-label]="'Remover componente ' + (i + 1)"
+        (click)="remover(i)"
+      >
+        Remover
+      </button>
+    </ui-grupo-campos>
+  }
+  @if (e.get(campoLista); as mensagem) {
+    <ui-aviso tom="erro">{{ mensagem }}</ui-aviso>
+  }
+  <div>
+    <button uiBotao type="button" data-acao="adicionar" (click)="adicionar()">Adicionar componente</button>
+  </div>
+  @if (temPeca()) {
+    <ui-campo
+      rotulo="Receita da peça-base (opcional)"
+      dica="Para usar os materiais quando não houver a peça pronta no estoque."
+    >
+      <select uiCampo (change)="receitaPecaId.set(valor($event) || null)">
+        <option value="" [selected]="receitaPecaId() === null">Nenhuma</option>
+        @for (rp of daPeca(); track rp.id) {
+          <option [value]="rp.id" [selected]="rp.id === receitaPecaId()">{{ rp.nome }}</option>
+        }
+      </select>
+    </ui-campo>
+  }
+  <div>
+    <button uiBotao variante="principal" type="submit" [carregando]="enviando()">Salvar componentes</button>
+  </div>
+</form>

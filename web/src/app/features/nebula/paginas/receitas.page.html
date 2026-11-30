@@ -1,0 +1,65 @@
+<ui-pagina
+  titulo="Receitas da Nebula"
+  subtitulo="O que cada Nebulosa precisa, quanto custa em pontos e se está aberta aos membros."
+>
+  <ui-como-funciona>
+    <p>
+      As receitas vieram da browiki e entram "a validar". Confira cada uma no jogo, ajuste se preciso, defina
+      os dois preços (com a peça Astral do estoque e trazendo a própria) e ative.
+    </p>
+    <p>
+      Só as Nebulosas ativas e com preço aparecem para os membros. A disponibilidade considera só o estoque do
+      grupo, incluindo a reserva.
+    </p>
+  </ui-como-funciona>
+  <div class="filtros">
+    <ui-chips-filtro
+      rotulo="Tipo de receita"
+      [opcoes]="opcoesVisao()"
+      [selecionado]="visao()"
+      (selecionadoChange)="mudarVisao($event)"
+    />
+    <ui-chips-filtro rotulo="Filtro" multipla [opcoes]="opcoesFiltro" [(selecionados)]="filtros" />
+  </div>
+  <ui-estado [valor]="estado()" formatoCarregando="cartoes" (tentarNovamente)="carregar()">
+    <ng-template uiEstadoPronto [tipo]="estado()" let-dados>
+      @if (visiveis().length === 0) {
+        <ui-vazio mensagem="Nenhuma receita com esse filtro." />
+      } @else {
+        <ul class="lista" data-testid="nebula-receitas">
+          @for (r of visiveis(); track r.id) {
+            <li>
+              <app-cartao-receita
+                [receita]="r"
+                [carregando]="alternando() === r.id"
+                (acao)="agir(r, $event)"
+              />
+            </li>
+          }
+        </ul>
+      }
+      <ui-painel-lateral [titulo]="tituloPainel()" [aberto]="painel() !== null" (fechar)="painel.set(null)">
+        <!-- Recriado a cada abertura: parte dos valores atuais da receita. -->
+        @if (painel(); as p) {
+          @if (p.tipo === "componentes") {
+            <app-formulario-componentes
+              [receita]="p.receita"
+              [receitas]="dados.receitas"
+              [itens]="dados.itens"
+              [enviando]="enviando()"
+              (enviar)="salvarComponentes(p.receita, $event)"
+            />
+          } @else {
+            <app-formulario-preco-receita
+              [receita]="p.receita"
+              [modo]="p.tipo"
+              [enviando]="enviando()"
+              (enviarPreco)="definirPreco(p.receita, $event)"
+              (enviarLimite)="definirLimite(p.receita, $event)"
+            />
+          }
+        }
+      </ui-painel-lateral>
+    </ng-template>
+  </ui-estado>
+</ui-pagina>
