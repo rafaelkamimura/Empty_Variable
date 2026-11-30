@@ -91,11 +91,16 @@ const VAZIO = JSON.stringify(novoRascunhoGrupo());
       color: var(--texto-suave);
       overflow-wrap: anywhere;
     }
+    /* Revisão em bloco com borda (o visual vinha da classe global .resumo, que saiu). */
     .resumo {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--esp-1) var(--esp-3);
       margin: 0;
+      padding: var(--esp-4);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio-g);
+      background: var(--cartao);
     }
     dt {
       color: var(--texto-suave);

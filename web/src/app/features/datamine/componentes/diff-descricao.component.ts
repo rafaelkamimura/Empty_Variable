@@ -45,8 +45,13 @@ const ROTULO: Record<TipoLinhaDiff, string> = { igual: "", adicionada: "Adiciona
       display: block;
       max-width: 80ch;
     }
+    /* Bloco com borda: o visual vinha da classe global .resumo, que saiu (mantido igual). */
     .resumo {
       margin: 0 0 var(--esp-2);
+      padding: var(--esp-4);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio-g);
+      background: var(--cartao);
       font-size: var(--fs-s);
       color: var(--texto-suave);
     }
