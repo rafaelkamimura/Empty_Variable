@@ -127,14 +127,9 @@ html {
   --duracao: 160ms;
   --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --z-topo: 20; /* acima das dicas (z 10) das páginas antigas */
+  --z-topo: 20; /* acima das dicas (z 10) do conteúdo */
   --z-pular: 30; /* link "Ir para o conteúdo", acima do topo */
   --z-painel: 100;
   --z-dialogo: 200;
   --z-aviso: 300;
-
-  /* ---------- Apelidos dos tokens antigos (§10 etapa 1) ----------
-   * Existem só para as telas atuais não quebrarem. Código novo não usa; saem na etapa 5. */
-  --arte: var(--superficie);
-  --acento-forte: var(--ev-lavanda);
 }

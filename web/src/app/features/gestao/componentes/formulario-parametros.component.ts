@@ -51,7 +51,7 @@ import {
       font-size: var(--fs-m);
     }
     .mudou {
-      color: var(--acento-forte);
+      color: var(--texto);
       font-weight: 700;
     }
     .acoes {

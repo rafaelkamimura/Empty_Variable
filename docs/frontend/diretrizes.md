@@ -167,8 +167,8 @@ Números (pontos, zeny, quantidades) usam `font-variant-numeric: tabular-nums` p
 ### 2.5 Integração com o Angular Material
 
 - O Material entra pelo **comportamento** e pela acessibilidade (CDK, overlay, abas, snackbar, diálogo). O **visual** vem dos tokens.
-- As variáveis `--mat-sys-*` são mapeadas para os tokens semânticos **num único lugar**, `styles/_material.scss`, da mesma forma que hoje ficam em `styles.scss`.
-- O tema `azure-blue.css` pré-compilado deve sair do `angular.json` quando o mapeamento estiver completo.
+- As variáveis `--mat-sys-*` são mapeadas para os tokens semânticos **num único lugar**, `styles/_material.scss`: cores, tipografia, forma (os raios), elevação (as sombras) e camadas de estado.
+- Não há tema pré-compilado do Material no `angular.json`. O `azure-blue.css` saiu na etapa 6.
 - `::ng-deep` é proibido em código novo. Se um componente do Material precisa de outro visual, o ajuste é feito por token `--mat-*` no componente `shared/ui` que o envolve.
 - Quando um componente de `shared/ui` precisa estilizar conteúdo projetado (ex.: os parágrafos do `ui-como-funciona`), ele usa `ViewEncapsulation.None` com **todas** as regras escopadas na classe do próprio host (`.ui-como-funciona …`), em vez de `::ng-deep`.
 
@@ -229,8 +229,7 @@ web/src/
 │   ├── _tokens.scss        # primitivos + tokens semânticos (§2) — ÚNICO lugar com hex
 │   ├── _material.scss      # mapeamento --mat-sys-* → tokens
 │   ├── _base.scss          # reset, html/body, tipografia, foco global, reduced-motion
-│   ├── _utilitarios.scss   # poucas classes utilitárias (ex.: .sr-only, .tabular)
-│   └── _legado*.scss       # classes globais antigas, só até a migração (§10); nada novo aqui
+│   └── _utilitarios.scss   # poucas classes utilitárias (ex.: .sr-only, .tabular)
 ├── styles.scss             # só @use dos arquivos acima
 └── app/
     ├── core/               # singletons da aplicação, sem UI
@@ -619,13 +618,13 @@ A migração é incremental, sem reescrita geral. Vale a **regra do escoteiro**:
 
 - **Etapas 1 a 3:** tokens e mapeamento do Material, lint e catálogo, peças base de `shared/ui` e a casca (`layout/`), com o login.
 - **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, simulador (hub e estimativa), gestão (início, instâncias e cadastros), receitas da Nebula e admin (início e usuários em `features/admin`; filas de compras e ofertas e taxa da loja em `features/loja`). **Todas as telas** estão em `features/`; a pasta `paginas/` deixou de existir.
+- **Etapa 6, parte 1 (estilos):** saíram o `_legado.scss`, os apelidos dos tokens antigos e o tema `azure-blue.css`.
 - **Etapa 5 (casca):** link "Ir para o conteúdo", foco no `h1` ao trocar de página e `scroll-padding-top` com a altura do topo.
 - **Revisões do TL:** cada feature teve um PR de acertos depois da revisão. As pendências que dependem da API estão em 10.3.
 
 **Falta**
 
 - **Domínio em `core/`:** só `modelos.ts` (tipos da API como `Papel`, `Jogador` e `mensagemDeErro`, ainda importados por várias features; vão para `data/` ou `shared/dominio` na limpeza). Ao fim da migração, `core/` fica só com singletons (autenticação, guardas, `Acao`, `Confirmacao`, saldo e telas liberadas).
-- **Estilos legados:** `_legado.scss` (cerca de 300 linhas, 29 classes globais), os apelidos dos tokens antigos e o tema `azure-blue.css` no `angular.json`.
 - **Lint:** 1 aviso, em `core/auth.service.ts`.
 
 ### 10.2 Próximas etapas
@@ -658,9 +657,9 @@ A ordem é pelo uso: primeiro as telas **liberadas em produção** (`core/telas-
    - o `scroll-padding-top` com a altura do topo;
    - o menu no celular continua no alto da página por enquanto. Se ele vira uma barra fixa embaixo, ao alcance do polegar, será decidido depois.
 6. **Limpeza.**
-   - Remover o `_legado.scss` e as classes globais (`.botao-acao`, `.chip`, `.resumo-*`, `.cartao-*`, `.pagina`…) quando nenhuma tela usar mais.
-   - Remover os apelidos dos tokens antigos.
-   - Remover o tema `azure-blue.css`, conferindo que o `_material.scss` cobre todos os `--mat-sys-*`.
+   - *(Feito)* Remover o `_legado.scss` e as classes globais antigas. Quatro classes locais com o mesmo nome recebiam estilo dele e passaram a tê-lo no próprio componente.
+   - *(Feito)* Remover os apelidos dos tokens antigos.
+   - *(Feito)* Remover o tema `azure-blue.css`: o `_material.scss` define as 165 variáveis `--mat-sys-*` que ele declarava.
    - Apagar `paginas/` e deixar em `core/` só os singletons.
    - Trocar os avisos do lint por erro em todo o `app/` (§8.3).
 7. **Tema claro** (§2.6). Depende da limpeza: sem apelidos e sem o `azure-blue.css`, há um só lugar de cores para trocar.

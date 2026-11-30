@@ -48,7 +48,14 @@ export type Participacao = DetalheRun["participacoes"][number];
       justify-content: space-between;
       gap: var(--esp-2);
     }
+    /* Emblema circular com as iniciais do personagem, no tom dele (antes uma classe global). */
     .emblema {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      border: 2px solid currentColor;
+      border-radius: var(--raio-total);
       font-size: var(--fs-xl);
       font-weight: 700;
     }
