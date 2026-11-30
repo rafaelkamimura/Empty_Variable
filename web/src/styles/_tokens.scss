@@ -103,6 +103,8 @@ html {
 
   /* Largura máxima do conteúdo (§6.6): a página ocupa a tela até aqui e só então centraliza. */
   --largura-conteudo: 1600px;
+  /* Altura do topo fixo: a casca e o scroll-padding-top (§7, foco não encoberto) usam a mesma. */
+  --altura-topo: 64px;
 
   --raio-p: 6px;
   --raio-m: 10px;
@@ -126,6 +128,7 @@ html {
   --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --z-topo: 20; /* acima das dicas (z 10) das páginas antigas */
+  --z-pular: 30; /* link "Ir para o conteúdo", acima do topo */
   --z-painel: 100;
   --z-dialogo: 200;
   --z-aviso: 300;

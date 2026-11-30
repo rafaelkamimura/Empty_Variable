@@ -7,6 +7,11 @@ body {
   height: 100%;
 }
 
+/* Foco não encoberto (WCAG 2.4.11, §7): rolar até um elemento deixa espaço para o topo fixo. */
+html {
+  scroll-padding-top: calc(var(--altura-topo) + var(--esp-3));
+}
+
 body {
   margin: 0;
   font-family: var(--fonte);
