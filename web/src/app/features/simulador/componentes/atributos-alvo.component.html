@@ -1,0 +1,58 @@
+@let a = alvo();
+<div class="grade">
+  <ui-campo rotulo="Nome" class="largo">
+    <input uiCampo maxlength="80" [value]="a.nome" (input)="mudar({ nome: valor($event) })" />
+  </ui-campo>
+  @for (campo of campos; track campo[0]) {
+    <ui-campo [rotulo]="campo[1]">
+      <input
+        uiCampo
+        type="number"
+        inputmode="numeric"
+        min="0"
+        [value]="a[campo[0]] ?? ''"
+        (input)="mudarNumero(campo[0], $event)"
+      />
+    </ui-campo>
+  }
+  <ui-campo rotulo="Tamanho">
+    <select uiCampo (change)="mudarTamanho($event)">
+      @for (t of tamanhos; track t) {
+        <option [value]="t" [selected]="a.tamanho === t">{{ rotulosTamanho[t] }}</option>
+      }
+    </select>
+  </ui-campo>
+  <ui-campo rotulo="Propriedade">
+    <select uiCampo (change)="mudarElemento($event)">
+      @for (e of elementos; track e) {
+        <option [value]="e" [selected]="a.elemento === e">{{ rotulosElemento[e] }}</option>
+      }
+    </select>
+  </ui-campo>
+  <ui-campo rotulo="Nível da propriedade">
+    <input
+      uiCampo
+      type="number"
+      inputmode="numeric"
+      min="1"
+      max="4"
+      [value]="a.nivelElemento ?? ''"
+      (input)="mudarNumero('nivelElemento', $event)"
+    />
+  </ui-campo>
+  <ui-campo rotulo="Raça">
+    <select uiCampo (change)="mudar({ raca: valor($event) })">
+      <option value="" [selected]="a.raca === ''">Não informada</option>
+      @for (r of racas; track r[0]) {
+        <option [value]="r[0]" [selected]="a.raca === r[0]">{{ r[1] }}</option>
+      }
+    </select>
+  </ui-campo>
+  <label class="marcar">
+    <input type="checkbox" [checked]="a.chefe" (change)="mudar({ chefe: marcado($event) })" />
+    É chefe
+  </label>
+</div>
+<p class="dica">
+  A raça e a marca de chefe só entram na conta com a build da ficha, pelos efeitos dos itens.
+</p>

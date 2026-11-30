@@ -1,0 +1,75 @@
+@let a = atacante();
+@if (personagens().length) {
+  <ui-campo rotulo="Build da ficha">
+    <select uiCampo (change)="escolher.emit(valor($event))">
+      <option value="" [selected]="personagemId() === ''">Preencher à mão</option>
+      @for (p of personagens(); track p.id) {
+        <option [value]="p.id" [selected]="p.id === personagemId()">{{ p.nome }}</option>
+      }
+    </select>
+  </ui-campo>
+} @else {
+  <p class="dica">Você ainda não tem personagens no vínculo: preencha os atributos à mão.</p>
+}
+@if (personagemId()) {
+  <label class="marcar">
+    <input type="checkbox" [checked]="comEfeitos()" (change)="comEfeitos.set(marcado($event))" />
+    Calcular os efeitos dos equipamentos, cartas, encantamentos e conjuntos da build
+  </label>
+}
+@if (nota(); as n) {
+  <p class="dica" data-testid="simulador-nota-build">{{ n }}</p>
+}
+@if (modoBuild()) {
+  <p class="dica" data-testid="simulador-nota-efeitos">
+    Nível, atributos, equipamentos e habilidade vêm da ficha; sombrios, visuais, mascote, buffs e consumíveis
+    vêm do link importado nela.
+  </p>
+  <div class="grade">
+    <ui-campo rotulo="Habilidade" class="largo">
+      <select uiCampo (change)="habilidade.set(valor($event))">
+        <option value="" [selected]="habilidade() === ''">A da ficha</option>
+        @for (h of habilidades(); track h.valor) {
+          <option [value]="h.valor" [selected]="h.valor === habilidade()">{{ h.nome }}</option>
+        }
+      </select>
+    </ui-campo>
+    <ui-campo rotulo="Tipo dos bônus digitados">
+      <select uiCampo (change)="tipo.set(tipoDe($event))">
+        <option value="FISICO" [selected]="tipo() === 'FISICO'">Físico</option>
+        <option value="MAGICO" [selected]="tipo() === 'MAGICO'">Mágico</option>
+      </select>
+    </ui-campo>
+  </div>
+  @if (!habilidades().length) {
+    <p class="dica">As outras habilidades da classe aparecem aqui depois da primeira simulação.</p>
+  }
+} @else {
+  <div class="grade">
+    <ui-campo rotulo="Nível base">
+      <input
+        uiCampo
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="250"
+        [value]="a.nivelBase ?? ''"
+        (input)="mudarAtributo('nivelBase', $event)"
+      />
+    </ui-campo>
+    @for (campo of atributos; track campo[0]) {
+      <ui-campo [rotulo]="campo[1]">
+        <input
+          uiCampo
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="9999"
+          [value]="a[campo[0]] ?? ''"
+          (input)="mudarAtributo(campo[0], $event)"
+        />
+      </ui-campo>
+    }
+  </div>
+  <p class="dica">Atributos totais: some aos da build os bônus de equipamentos e buffs.</p>
+}

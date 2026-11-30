@@ -1,0 +1,104 @@
+<ui-pagina
+  titulo="Simulação de dano"
+  subtitulo="Estimativa rápida contra um chefe de instância ou outro monstro."
+>
+  <p class="descricao" data-testid="simulador-aviso-estimativa">
+    É uma <strong>estimativa</strong>. Com a build da ficha, os efeitos dos equipamentos, cartas,
+    encantamentos e conjuntos são calculados pelo motor do simulador da latam-tools, e o resultado lista o que
+    foi aplicado e o que foi ignorado. À mão, só entram os bônus que você digitar. Veja no fim da página o que
+    entra na conta. Para montar e mudar a build inteira, use o
+    <a routerLink="/simulador">simulador completo</a>.
+  </p>
+  <ui-estado [valor]="estado()" formatoCarregando="cartoes" (tentarNovamente)="carregar()">
+    <ng-template uiEstadoPronto [tipo]="estado()" let-dados>
+      <form class="formulario" novalidate (submit)="$event.preventDefault(); simular()">
+        <ui-cartao>
+          <h2 slot="cabecalho">Personagem</h2>
+          <app-personagem-estimativa
+            [personagens]="dados.personagens"
+            [personagemId]="personagemId()"
+            (escolher)="escolherPersonagem($event)"
+            [(comEfeitos)]="comEfeitos"
+            [modoBuild]="modoBuild()"
+            [nota]="notaDaBuild()"
+            [habilidades]="habilidades()"
+            [(habilidade)]="habilidade"
+            [(tipo)]="tipo"
+            [(atacante)]="atacante"
+          />
+        </ui-cartao>
+        @if (!modoBuild()) {
+          <ui-cartao>
+            <h2 slot="cabecalho">Ataque</h2>
+            <app-ataque-estimativa [(tipo)]="tipo" [(ataque)]="ataque" />
+          </ui-cartao>
+        }
+        <ui-cartao>
+          <h2 slot="cabecalho">Bônus de equipamentos, cartas e buffs</h2>
+          <app-bonus-estimativa
+            [tipo]="tipo()"
+            [modoBuild]="modoBuild()"
+            [(bonusFisico)]="bonusFisico"
+            [(bonusMagico)]="bonusMagico"
+          />
+        </ui-cartao>
+        <ui-cartao>
+          <h2 slot="cabecalho">Alvo</h2>
+          <div class="alvo">
+            <app-chefe-estimativa
+              [instancias]="instancias()"
+              [(instanciaId)]="instanciaId"
+              [chefeId]="chefeId()"
+              [idMonstro]="idMonstro()"
+              [gestor]="gestor()"
+              [acao]="acao()"
+              [(nomeNovoChefe)]="nomeNovoChefe"
+              (escolherChefe)="escolherChefe($event)"
+              (cadastrar)="cadastrarChefe($event)"
+              (remover)="removerChefe($event)"
+            />
+            <app-busca-monstro
+              [(idMonstro)]="idMonstro"
+              [encontrados]="encontrados()"
+              [buscando]="acao()"
+              [divinePride]="dados.divinePride"
+              [erro]="erroBusca()"
+              (buscarPorNome)="buscarPorNome($event)"
+              (buscarPorId)="buscarPorId($event)"
+              (escolher)="escolherEncontrado($event)"
+            />
+            @if (notaDoAlvo(); as nota) {
+              <p class="dica" data-testid="simulador-nota-alvo">{{ nota }}</p>
+            }
+            <app-atributos-alvo [(alvo)]="alvo" />
+          </div>
+        </ui-cartao>
+        @if (erro(); as mensagem) {
+          <ui-aviso tom="erro">{{ mensagem }}</ui-aviso>
+        }
+        <div>
+          <button uiBotao variante="principal" type="submit" [carregando]="acao() === 'simular'">
+            Simular
+          </button>
+        </div>
+      </form>
+
+      @if (resultado(); as r) {
+        <ui-cartao data-testid="simulador-resultado">
+          <h2 slot="cabecalho">Resultado estimado</h2>
+          <app-resultado-simulacao [resultado]="r" />
+        </ui-cartao>
+      }
+      @if (resultadoBuild(); as b) {
+        <ui-cartao data-testid="simulador-resultado-build">
+          <h2 slot="cabecalho">Resultado estimado com a build</h2>
+          <app-resultado-build [resultado]="b" />
+        </ui-cartao>
+      }
+      <ui-cartao>
+        <h2 slot="cabecalho">O que entra na conta</h2>
+        <app-limites-estimativa />
+      </ui-cartao>
+    </ng-template>
+  </ui-estado>
+</ui-pagina>
