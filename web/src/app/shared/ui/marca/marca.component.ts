@@ -73,8 +73,9 @@ const DIMENSOES: Record<TamanhoMarca, readonly [number, number]> = {
       background-clip: text;
       color: transparent;
     }
+    /* --texto-forte: no tema claro o lavanda some no fundo (§2.6). */
     .nulo {
-      color: var(--texto);
+      color: var(--texto-forte);
     }
     .cursor {
       color: var(--acento-suave);

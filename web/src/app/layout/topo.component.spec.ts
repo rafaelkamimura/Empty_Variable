@@ -34,4 +34,22 @@ describe("TopoComponent", () => {
     f.detectChanges();
     expect(el.querySelector("[data-testid=saldo-topo]")?.textContent).toContain("Sem vínculo");
   });
+
+  it("é noturno e oferece os três temas no menu, com o atual marcado", async () => {
+    const { f, el } = montar();
+    f.componentRef.setInput("usuario", usuario(true));
+    f.componentRef.setInput("tema", "claro");
+    f.detectChanges();
+    expect(el.hasAttribute("data-noite")).toBeTrue();
+    const escolhas: string[] = [];
+    f.componentInstance.temaChange.subscribe((t) => escolhas.push(t));
+    el.querySelector<HTMLButtonElement>("[aria-label='Menu do perfil']")!.click();
+    f.detectChanges();
+    await f.whenStable();
+    const radios = Array.from(document.querySelectorAll<HTMLButtonElement>("[role=menuitemradio]"));
+    expect(radios.map((r) => r.textContent?.trim())).toEqual(["Escuro", "Claro", "Automático (do sistema)"]);
+    expect(radios.map((r) => r.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
+    radios[2]!.click();
+    expect(escolhas).toEqual(["automatico"]);
+  });
 });

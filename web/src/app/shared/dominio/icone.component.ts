@@ -78,6 +78,16 @@ export const ICONES = {
     { d: "M7 3c0 5 5 6 5 9s-5 4-5 9" },
     { d: "M17 3c0 5-5 6-5 9s5 4 5 9" },
   ],
+  // Escolha de tema (menu do perfil, §2.6)
+  sol: [
+    { c: [12, 12, 4] },
+    {
+      d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+    },
+  ],
+  lua: [{ d: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" }],
+  automatico: [{ c: [12, 12, 9] }, { d: "M12 3v18a9 9 0 0 0 0-18z" }],
+  confere: [{ d: "M5 12.5 10 17.5 19 7" }],
 } as const satisfies Record<string, readonly Forma[]>;
 
 export type NomeIcone = keyof typeof ICONES;
