@@ -59,6 +59,7 @@ async function travarGrupo(tx: Tx, id: string) {
   await tx.$queryRaw`SELECT id FROM grupo_instancia WHERE id = ${id}::uuid FOR UPDATE`;
   const grupo = await tx.grupoInstancia.findUnique({ where: { id } });
   if (!grupo) throw new NotFoundException("Grupo não encontrado.");
+  if (grupo.canceladoEm) throw new ConflictException("Este grupo foi cancelado.");
   if (grupo.fechadoEm) throw new ConflictException("Este grupo já foi fechado.");
   return grupo;
 }
@@ -71,7 +72,7 @@ class InstanciasProgramadasController {
   async listar(@UsuarioAtual() usuario: Usuario) {
     const [grupos, classes, personagens] = await Promise.all([
       this.prisma.grupoInstancia.findMany({
-        where: { agendadoEm: { gte: new Date() }, instancia: { ativa: true } },
+        where: { agendadoEm: { gte: new Date() }, canceladoEm: null, instancia: { ativa: true } },
         select: { id: true, instancia, agendadoEm: true, fechadoEm: true, vagas: true },
         orderBy: { agendadoEm: "asc" },
         take: 100,
@@ -243,6 +244,22 @@ class GruposInstanciaController {
         where: { id },
         data: { vagas, ...(fechar ? { fechadoEm: new Date() } : {}) },
       });
+    });
+  }
+
+  /**
+   * Cancela o grupo, aberto ou já fechado. Ele continua na lista da gestão, como cancelado, sai da
+   * agenda dos membros e não aceita mais inscrição nem escala. As vagas ficam como estavam.
+   */
+  @Post(":id/cancelar")
+  cancelar(@Param("id") valor: string) {
+    const id = uuid(valor, "Grupo");
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM grupo_instancia WHERE id = ${id}::uuid FOR UPDATE`;
+      const grupo = await tx.grupoInstancia.findUnique({ where: { id } });
+      if (!grupo) throw new NotFoundException("Grupo não encontrado.");
+      if (grupo.canceladoEm) throw new ConflictException("Este grupo já foi cancelado.");
+      return tx.grupoInstancia.update({ where: { id }, data: { canceladoEm: new Date() } });
     });
   }
 

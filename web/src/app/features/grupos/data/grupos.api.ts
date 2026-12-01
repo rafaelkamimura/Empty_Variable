@@ -34,6 +34,10 @@ export class GruposApi {
   ): Promise<GrupoSalvo> {
     return firstValueFrom(this.http.patch<GrupoSalvo>(`/api/gestao/grupos/${id}`, corpo));
   }
+  /** Cancela o grupo (aberto ou fechado). Não tem volta pela tela. */
+  cancelar(id: string): Promise<GrupoSalvo> {
+    return firstValueFrom(this.http.post<GrupoSalvo>(`/api/gestao/grupos/${id}/cancelar`, {}));
+  }
 
   // Membro
   agenda(): Promise<AgendaProgramada> {

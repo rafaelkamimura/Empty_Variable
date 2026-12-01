@@ -2,11 +2,13 @@
 <p class="quando">
   {{ g.agendadoEm | date: "dd/MM/yyyy HH:mm" : "-0300" }} · horário de São Paulo ·
   <span aria-live="polite">{{ total() }}/{{ totalVagas }} vagas preenchidas</span>
-  @if (fechado()) {
+  @if (cancelado()) {
+    <ui-badge tom="alerta">Cancelado</ui-badge>
+  } @else if (fechado()) {
     <ui-badge>Fechado</ui-badge>
   }
 </p>
-@if (!fechado()) {
+@if (!encerrado()) {
   <button
     class="editar"
     uiBotao
@@ -48,7 +50,7 @@
         <select
           uiCampo
           [attr.data-vaga]="i"
-          [disabled]="fechado() || salvando()"
+          [disabled]="encerrado() || salvando()"
           (change)="ocupar(i, valor($event))"
         >
           <option value="" [selected]="v.personagemId === null">Vaga em aberto</option>
@@ -65,7 +67,7 @@
     </ui-grupo-campos>
   }
 </div>
-@if (!fechado()) {
+@if (!encerrado()) {
   @if (tentouSalvar() && pendencias().length > 0) {
     <ui-pendencias [pendencias]="pendencias()" titulo="O que falta nas classes do grupo" />
   }
@@ -77,5 +79,18 @@
       Salvar escala
     </button>
     <button uiBotao [disabled]="salvando()" (click)="enviar(true)">Fechar grupo</button>
+  </div>
+}
+@if (!cancelado()) {
+  <div class="acoes">
+    <button
+      uiBotao
+      variante="perigo"
+      data-testid="grupos-cancelar"
+      [disabled]="salvando()"
+      (click)="cancelar.emit()"
+    >
+      Cancelar grupo
+    </button>
   </div>
 }

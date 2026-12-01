@@ -1,4 +1,5 @@
-// PATCH /api/gestao/grupos/:id: a escala e, depois da criação, a composição (tipo, classe e importância).
+// Gestão dos grupos: PATCH /api/gestao/grupos/:id (a escala e, depois da criação, a composição: tipo,
+// classe e importância) e POST /api/gestao/grupos/:id/cancelar.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ADMIN_DISCORD_ID, type Contexto, criarApp, ORIGEM } from "./suporte/app-de-teste.js";
 
@@ -21,7 +22,7 @@ const composicao = (vagas: VagaTeste[]) =>
   vagas.map(({ tipo, classeId, importancia }) => ({ tipo, classeId, importancia }));
 const ocupacao = (vagas: VagaTeste[]) => vagas.map((vaga) => vaga.personagemId);
 
-describe("Gestão: composição de um grupo agendado", () => {
+describe("Gestão: composição e cancelamento de um grupo agendado", () => {
   let ctx: Contexto;
   let admin: string;
   let ninjaId: string;
@@ -133,6 +134,52 @@ describe("Gestão: composição de um grupo agendado", () => {
     }).expect(200);
 
     expect(await vagasNoBanco()).toEqual(novas);
+  });
+
+  it("cancelar: o grupo fica na lista da gestão como cancelado e sai da agenda dos membros", async () => {
+    const cancelar = () =>
+      ctx.http().post(`/api/gestao/grupos/${grupoId}/cancelar`).set("Cookie", admin).set("Origin", ORIGEM);
+    const agenda = async () =>
+      (await ctx.http().get("/api/instancias-programadas").set("Cookie", admin).expect(200)).body as {
+        grupos: { id: string }[];
+      };
+    expect((await agenda()).grupos.map((g) => g.id)).toEqual([grupoId]);
+
+    const res = await cancelar().expect(201);
+
+    expect((res.body as { canceladoEm: string | null }).canceladoEm).not.toBeNull();
+    expect((await agenda()).grupos).toEqual([]);
+    const lista = (await ctx.http().get("/api/gestao/grupos").set("Cookie", admin).expect(200)).body as {
+      id: string;
+      canceladoEm: string | null;
+    }[];
+    expect(lista.map((g) => [g.id, g.canceladoEm !== null])).toEqual([[grupoId, true]]);
+    expect(await vagasNoBanco()).toEqual(salvas);
+    // Cancelar de novo, escalar ou se inscrever: nada disso passa.
+    await cancelar().expect(409);
+    await salvar({ vagas: salvas, fechar: false, ocupacaoAnterior: ocupacao(salvas) }).expect(409);
+    await ctx
+      .http()
+      .post(`/api/instancias-programadas/${grupoId}/participar`)
+      .set("Cookie", admin)
+      .set("Origin", ORIGEM)
+      .send({ vaga: 2, personagemId: personagemNinjaId })
+      .expect(409);
+  });
+
+  it("cancelar: vale para grupo já fechado, só para a gestão, e 404 para grupo que não existe", async () => {
+    await ctx.prisma.grupoInstancia.update({ where: { id: grupoId }, data: { fechadoEm: new Date() } });
+    const membro = await ctx.login("700000000000000202", "membro");
+    const rota = `/api/gestao/grupos/${grupoId}/cancelar`;
+
+    await ctx.http().post(rota).set("Cookie", membro).set("Origin", ORIGEM).expect(403);
+    await ctx
+      .http()
+      .post("/api/gestao/grupos/0b8e6a1c-0000-4000-8000-000000000000/cancelar")
+      .set("Cookie", admin)
+      .set("Origin", ORIGEM)
+      .expect(404);
+    await ctx.http().post(rota).set("Cookie", admin).set("Origin", ORIGEM).expect(201);
   });
 
   it("grupo fechado não aceita mais mudança na composição", async () => {

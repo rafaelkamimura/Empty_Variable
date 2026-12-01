@@ -92,6 +92,7 @@ export class GestaoGruposPage implements OnInit, ComAlteracaoNaoSalva {
   protected readonly salvando = signal(false);
   protected readonly erroCriacao = signal<string | null>(null);
   protected readonly erroEscala = signal<string | null>(null);
+  protected readonly erroCancelamento = signal<string | null>(null);
   protected readonly selecionado = computed(() => {
     const c = this.carga();
     const id = this.grupo();
@@ -125,6 +126,7 @@ export class GestaoGruposPage implements OnInit, ComAlteracaoNaoSalva {
   async carregar(): Promise<void> {
     this.carga.set(carregando());
     this.erroEscala.set(null);
+    this.erroCancelamento.set(null);
     try {
       const [grupos, opcoes] = await Promise.all([this.api.grupos(), this.api.opcoes()]);
       this.carga.set(pronto({ grupos, opcoes }));
@@ -145,6 +147,7 @@ export class GestaoGruposPage implements OnInit, ComAlteracaoNaoSalva {
 
   private async navegarPara(grupo: string | null): Promise<void> {
     this.erroEscala.set(null);
+    this.erroCancelamento.set(null);
     // O componente que sai não avisa mais; o que entra avisa o próprio estado ao aparecer.
     this.escalaAlterada.set(false);
     this.novoAlterado.set(false);
@@ -179,6 +182,32 @@ export class GestaoGruposPage implements OnInit, ComAlteracaoNaoSalva {
     } catch (e) {
       // Ex.: a escala mudou desde que abriu (409). As escolhas ficam na tela até recarregar.
       this.erroEscala.set(mensagemDeErro(e));
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+
+  /** Cancela o grupo depois da confirmação. O que não foi salvo na escala se perde junto. */
+  protected async cancelar(g: Grupo): Promise<void> {
+    if (this.salvando()) return;
+    const confirmou = await this.confirmacao.perguntar({
+      titulo: "Cancelar o grupo?",
+      descricao:
+        `${g.instancia.nome} sai da agenda dos membros e não recebe mais inscrições nem mudanças na escala.` +
+        (this.escalaAlterada() ? " As mudanças não salvas na escala serão perdidas." : "") +
+        " Não dá para desfazer.",
+      confirmar: "Cancelar grupo",
+      perigo: true,
+    });
+    if (!confirmou || this.salvando()) return;
+    this.salvando.set(true);
+    this.erroCancelamento.set(null);
+    this.erroEscala.set(null);
+    try {
+      this.atualizarNaLista(await this.api.cancelar(g.id), g.instancia.id);
+      this.acao.avisar("Grupo cancelado.");
+    } catch (e) {
+      this.erroCancelamento.set(mensagemDeErro(e));
     } finally {
       this.salvando.set(false);
     }

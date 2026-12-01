@@ -11,8 +11,9 @@ export const JANELA_PASSADO_MS = 24 * 60 * 60 * 1000;
 const LIMITE_GRUPOS = 100;
 
 /**
- * ABERTO recebe inscrições até `agendadoEm`; FECHADO foi fechado pelo gestor; INDISPONIVEL tem a
- * instância desativada e por isso sumiu da página de inscrição.
+ * ABERTO recebe inscrições até `agendadoEm`; FECHADO foi fechado pelo gestor; INDISPONIVEL sumiu da
+ * página de inscrição, porque a instância foi desativada ou o grupo foi cancelado (`canceladoEm`).
+ * O cancelamento não ganhou uma situação própria para não quebrar quem só conhece estas três.
  */
 export type SituacaoGrupo = "ABERTO" | "FECHADO" | "INDISPONIVEL";
 
@@ -40,6 +41,8 @@ export interface GrupoIntegracao {
   instancia: { id: string; nome: string };
   agendadoEm: string;
   fechadoEm: string | null;
+  /** Preenchido quando a gestão cancelou o grupo; a situação passa a INDISPONIVEL. */
+  canceladoEm: string | null;
   situacao: SituacaoGrupo;
   inscricoesAbertas: boolean;
   /** Muda sempre que algo visível do grupo muda; igual, nada a redesenhar. */
@@ -84,6 +87,7 @@ export class GruposProgramadosIntegracaoController {
         id: true,
         agendadoEm: true,
         fechadoEm: true,
+        canceladoEm: true,
         vagas: true,
         instancia: { select: { id: true, nome: true, ativa: true } },
       },
@@ -133,13 +137,20 @@ export class GruposProgramadosIntegracaoController {
     return {
       geradoEm: agora.toISOString(),
       urlInscricao: `${this.config.appOrigin}${this.config.caminhoBase}/instancias-programadas`,
-      grupos: grupos.map(({ id, agendadoEm, fechadoEm, instancia }) => {
-        const situacao: SituacaoGrupo = fechadoEm ? "FECHADO" : instancia.ativa ? "ABERTO" : "INDISPONIVEL";
+      grupos: grupos.map(({ id, agendadoEm, fechadoEm, canceladoEm, instancia }) => {
+        const situacao: SituacaoGrupo = canceladoEm
+          ? "INDISPONIVEL"
+          : fechadoEm
+            ? "FECHADO"
+            : instancia.ativa
+              ? "ABERTO"
+              : "INDISPONIVEL";
         const grupo: Omit<GrupoIntegracao, "versao"> = {
           id,
           instancia: { id: instancia.id, nome: instancia.nome },
           agendadoEm: agendadoEm.toISOString(),
           fechadoEm: fechadoEm?.toISOString() ?? null,
+          canceladoEm: canceladoEm?.toISOString() ?? null,
           situacao,
           inscricoesAbertas: situacao === "ABERTO" && agendadoEm > agora,
           vagas: (vagasPorGrupo.get(id) ?? []).map((vaga, indice) => ({

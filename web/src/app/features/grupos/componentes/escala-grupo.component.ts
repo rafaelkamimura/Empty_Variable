@@ -40,6 +40,7 @@ import { ComposicaoVagaComponent } from "./composicao-vaga.component";
  * composição (tipo, classe e importância) de cada vaga, que é salva junto com a escala; uma reserva
  * sem classe ou sem importância não salva, e o foco vai ao primeiro campo que falta. "Fechar grupo"
  * exige as obrigatórias preenchidas: sem elas, mostra quantas faltam e leva o foco à primeira (§6.4).
+ * "Cancelar grupo" só avisa quem usa (`cancelar`), e vale também para o grupo já fechado.
  */
 @Component({
   selector: "app-escala-grupo",
@@ -98,6 +99,8 @@ export class EscalaGrupoComponent {
   readonly opcoes = input.required<OpcoesGrupos>();
   readonly salvando = input(false);
   readonly salvar = output<{ vagas: readonly Vaga[]; fechar: boolean }>();
+  /** Pedido de cancelar o grupo; quem usa confirma e faz a chamada. */
+  readonly cancelar = output();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
@@ -122,6 +125,9 @@ export class EscalaGrupoComponent {
   /** Avisa quem usa quando passa a ter (ou deixa de ter) alteração não salva. */
   readonly alteracao = output<boolean>();
   protected readonly fechado = computed(() => this.grupo().fechadoEm !== null);
+  protected readonly cancelado = computed(() => this.grupo().canceladoEm !== null);
+  /** Fechado ou cancelado: a escala e as classes não mudam mais. */
+  protected readonly encerrado = computed(() => this.fechado() || this.cancelado());
   protected readonly total = computed(() => preenchidas(this.vagas()));
   protected readonly faltam = computed(() => faltamObrigatorias(this.vagas()));
   private readonly nomes = computed(() => new Map(this.opcoes().classes.map((c) => [c.id, c.nomeOficial])));

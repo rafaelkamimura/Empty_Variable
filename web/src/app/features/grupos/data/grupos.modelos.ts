@@ -60,11 +60,27 @@ export interface Grupo {
   /** ISO com fuso. */
   readonly agendadoEm: string;
   readonly fechadoEm: string | null;
+  /** Cancelado pela gestão: fora da agenda dos membros e sem mais inscrição nem escala. */
+  readonly canceladoEm: string | null;
   readonly vagas: readonly Vaga[];
 }
 
 /** Resposta de POST e PATCH: o grupo sem a instância. */
 export type GrupoSalvo = Omit<Grupo, "instancia">;
+
+export type SituacaoGrupo = "ABERTO" | "FECHADO" | "CANCELADO";
+
+export const ROTULO_SITUACAO_GRUPO: Readonly<Record<SituacaoGrupo, string>> = {
+  ABERTO: "Aberto",
+  FECHADO: "Fechado",
+  CANCELADO: "Cancelado",
+};
+
+/** O cancelamento vale mais que o fechamento: um grupo fechado e depois cancelado está cancelado. */
+export function situacaoGrupo(g: Pick<Grupo, "fechadoEm" | "canceladoEm">): SituacaoGrupo {
+  if (g.canceladoEm !== null) return "CANCELADO";
+  return g.fechadoEm !== null ? "FECHADO" : "ABERTO";
+}
 
 export const vagaLivre = (): Vaga => ({
   tipo: "LIVRE",

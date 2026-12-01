@@ -277,6 +277,49 @@ describe("GestaoGruposPage", () => {
     req.flush({ ...grupoAberto, vagas: req.request.body.vagas });
   });
 
+  it("cancelar grupo: pede confirmação, cancela e a escala fica só para leitura", async () => {
+    const { http, el, avisar, perguntar } = iniciar("g-1");
+    await esperar();
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-cancelar']")!.click();
+    await esperar();
+    expect(perguntar).toHaveBeenCalledWith(
+      jasmine.objectContaining({ titulo: "Cancelar o grupo?", confirmar: "Cancelar grupo", perigo: true }),
+    );
+    const req = http.expectOne("/api/gestao/grupos/g-1/cancelar");
+    expect(req.request.method).toBe("POST");
+    req.flush({ ...grupoAberto, canceladoEm: "2026-11-23T15:00:00.000Z" });
+    await esperar();
+    expect(avisar).toHaveBeenCalledWith("Grupo cancelado.");
+    expect(linkDoGrupo(el, "Torre da Constelação").textContent).toContain("Cancelado");
+    const editor = el.querySelector("[data-testid='grupos-editor']")!;
+    expect(editor.textContent).toContain("Cancelado");
+    expect(el.querySelector("[data-vaga='0']")?.hasAttribute("disabled")).toBeTrue();
+    expect(el.querySelector("[data-testid='grupos-cancelar']")).toBeNull();
+    expect(el.querySelector("[data-testid='grupos-editar-classes']")).toBeNull();
+    expect(botao(el, "Salvar escala")).toBeUndefined();
+  });
+
+  it("cancelar grupo: sem confirmar não chama a API; erro da API aparece na tela", async () => {
+    const semConfirmar = iniciar("g-1", false);
+    await esperar();
+    semConfirmar.el.querySelector<HTMLButtonElement>("[data-testid='grupos-cancelar']")!.click();
+    await esperar();
+    semConfirmar.http.expectNone("/api/gestao/grupos/g-1/cancelar");
+    semConfirmar.el.remove();
+    TestBed.resetTestingModule();
+
+    const { http, el } = iniciar("g-1");
+    await esperar();
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-cancelar']")!.click();
+    await esperar();
+    http
+      .expectOne("/api/gestao/grupos/g-1/cancelar")
+      .flush({ mensagem: "Este grupo já foi cancelado." }, { status: 409, statusText: "Conflict" });
+    await esperar();
+    expect(el.textContent).toContain("O grupo não foi cancelado");
+    expect(el.querySelector("[data-testid='grupos-cancelar']")).not.toBeNull();
+  });
+
   it("escala que mudou no servidor: mostra o erro e mantém as escolhas até recarregar", async () => {
     const { http, el } = iniciar("g-1");
     await esperar();

@@ -12,6 +12,7 @@ import {
   type PersonagemGrupo,
   preenchidas,
   resumoReservas,
+  situacaoGrupo,
   type Vaga,
   vagasIniciais,
 } from "./grupos.modelos";
@@ -67,6 +68,7 @@ describe("Regras dos grupos de instância", () => {
       instancia: { id: "i", nome: "Torre" },
       agendadoEm: "",
       fechadoEm: null,
+      canceladoEm: null,
       vagas: comVaga(vagasIniciais(), 0, { personagemId: "p-ana" }),
     };
     const novas = comVaga(g.vagas, 1, { personagemId: "p-beto" });
@@ -88,12 +90,21 @@ describe("Regras dos grupos de instância", () => {
       instancia: { id: "i", nome: "Torre" },
       agendadoEm: "",
       fechadoEm: null,
+      canceladoEm: null,
       vagas: vistas,
     };
     const corpo = corpoEscala(g, comComposicao(vistas, 0, { classeId: "c-ani" }, personagensGrupo), false);
     expect(corpo.composicaoAnterior[0]).toEqual({ tipo: "OBRIGATORIA", classeId: "c-mtk", importancia: 5 });
     expect(corpo.composicaoAnterior[1]).toEqual({ tipo: "LIVRE", classeId: null, importancia: null });
     expect(corpo.vagas[0]?.classeId).toBe("c-ani");
+  });
+
+  it("situação do grupo: o cancelamento vale mais que o fechamento", () => {
+    expect(situacaoGrupo({ fechadoEm: null, canceladoEm: null })).toBe("ABERTO");
+    expect(situacaoGrupo({ fechadoEm: "2026-12-01T00:00:00.000Z", canceladoEm: null })).toBe("FECHADO");
+    expect(
+      situacaoGrupo({ fechadoEm: "2026-12-01T00:00:00.000Z", canceladoEm: "2026-12-01T01:00:00.000Z" }),
+    ).toBe("CANCELADO");
   });
 
   it("comComposicao: outra classe tira quem não é dela; a mesma classe e a vaga livre mantêm", () => {
