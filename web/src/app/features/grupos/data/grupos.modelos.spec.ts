@@ -1,11 +1,14 @@
 import {
+  campoVaga,
   candidatos,
   type ClasseGrupo,
+  comComposicao,
   comVaga,
   corpoEscala,
   faltamObrigatorias,
   type Grupo,
   partidaDe,
+  pendenciasComposicao,
   type PersonagemGrupo,
   preenchidas,
   resumoReservas,
@@ -71,5 +74,73 @@ describe("Regras dos grupos de instância", () => {
     expect(corpo.fechar).toBeTrue();
     expect(corpo.ocupacaoAnterior.slice(0, 2)).toEqual(["p-ana", null]);
     expect(corpo.vagas).toBe(novas);
+  });
+
+  it("corpo da escala leva a composição que a tela viu, sem o ocupante", () => {
+    const vistas = comVaga(vagasIniciais(), 0, {
+      tipo: "OBRIGATORIA",
+      classeId: "c-mtk",
+      importancia: 5,
+      personagemId: "p-ana",
+    });
+    const g: Grupo = {
+      id: "g1",
+      instancia: { id: "i", nome: "Torre" },
+      agendadoEm: "",
+      fechadoEm: null,
+      vagas: vistas,
+    };
+    const corpo = corpoEscala(g, comComposicao(vistas, 0, { classeId: "c-ani" }, personagensGrupo), false);
+    expect(corpo.composicaoAnterior[0]).toEqual({ tipo: "OBRIGATORIA", classeId: "c-mtk", importancia: 5 });
+    expect(corpo.composicaoAnterior[1]).toEqual({ tipo: "LIVRE", classeId: null, importancia: null });
+    expect(corpo.vagas[0]?.classeId).toBe("c-ani");
+  });
+
+  it("comComposicao: outra classe tira quem não é dela; a mesma classe e a vaga livre mantêm", () => {
+    const vagas = comVaga(vagasIniciais(), 0, {
+      tipo: "OBRIGATORIA",
+      classeId: "c-mtk",
+      importancia: 5,
+      personagemId: "p-ana",
+    });
+    expect(comComposicao(vagas, 0, { classeId: "c-ani" }, personagensGrupo)[0]).toEqual({
+      tipo: "OBRIGATORIA",
+      classeId: "c-ani",
+      importancia: 5,
+      personagemId: null,
+    });
+    expect(comComposicao(vagas, 0, { importancia: 2 }, personagensGrupo)[0]).toEqual({
+      tipo: "OBRIGATORIA",
+      classeId: "c-mtk",
+      importancia: 2,
+      personagemId: "p-ana",
+    });
+    expect(comComposicao(vagas, 0, { tipo: "LIVRE" }, personagensGrupo)[0]).toEqual({
+      tipo: "LIVRE",
+      classeId: null,
+      importancia: null,
+      personagemId: "p-ana",
+    });
+    // As outras vagas não mudam.
+    expect(comComposicao(vagas, 0, { tipo: "LIVRE" }, personagensGrupo)[1]).toBe(vagas[1]);
+  });
+
+  it("comComposicao: a livre que vira reserva fica sem classe até a escolha, e o ocupante espera", () => {
+    const vagas = comVaga(vagasIniciais(), 3, { personagemId: "p-beto" });
+    const reserva = comComposicao(vagas, 3, { tipo: "SECUNDARIA" }, personagensGrupo);
+    expect(reserva[3]).toEqual({
+      tipo: "SECUNDARIA",
+      classeId: null,
+      importancia: null,
+      personagemId: "p-beto",
+    });
+    expect(pendenciasComposicao(reserva)).toEqual([
+      { campo: campoVaga.classe(3), mensagem: "Escolha a classe.", contexto: "Vaga 4" },
+      { campo: campoVaga.importancia(3), mensagem: "Escolha a importância.", contexto: "Vaga 4" },
+    ]);
+    const pronta = comComposicao(reserva, 3, { classeId: "c-mtk", importancia: 1 }, personagensGrupo);
+    expect(pronta[3]?.personagemId).toBe("p-beto");
+    expect(pendenciasComposicao(pronta)).toEqual([]);
+    expect(comComposicao(reserva, 3, { classeId: "c-ani" }, personagensGrupo)[3]?.personagemId).toBeNull();
   });
 });

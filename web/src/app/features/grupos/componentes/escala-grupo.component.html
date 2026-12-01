@@ -1,0 +1,81 @@
+@let g = grupo();
+<p class="quando">
+  {{ g.agendadoEm | date: "dd/MM/yyyy HH:mm" : "-0300" }} · horário de São Paulo ·
+  <span aria-live="polite">{{ total() }}/{{ totalVagas }} vagas preenchidas</span>
+  @if (fechado()) {
+    <ui-badge>Fechado</ui-badge>
+  }
+</p>
+@if (!fechado()) {
+  <button
+    class="editar"
+    uiBotao
+    tamanho="p"
+    data-testid="grupos-editar-classes"
+    [attr.aria-pressed]="editando()"
+    [disabled]="salvando()"
+    (click)="alternarEdicao()"
+  >
+    {{ editando() ? "Concluir a edição das classes" : "Editar classes" }}
+  </button>
+}
+@if (saidas().length > 0) {
+  <ui-aviso tom="alerta" data-testid="grupos-saidas">
+    A classe da vaga mudou e quem estava nela saiu: {{ saidas().join(", ") }}.
+  </ui-aviso>
+}
+<div class="vagas">
+  @for (v of vagas(); track $index; let i = $index) {
+    <ui-grupo-campos [legenda]="'Vaga ' + (i + 1)" [class.obrigatoria]="v.tipo === 'OBRIGATORIA'">
+      @if (editando()) {
+        <app-composicao-vaga
+          [vaga]="v"
+          [posicao]="i"
+          [classes]="opcoes().classes"
+          [erros]="erros()"
+          [desabilitado]="salvando()"
+          (mudar)="recompor(i, $event)"
+        />
+      } @else {
+        <p class="requisito">
+          {{ rotuloTipo[v.tipo] }}
+          @if (v.classeId) {
+            · {{ nomeClasse(v.classeId) }} · importância {{ v.importancia }} de 5
+          }
+        </p>
+      }
+      <ui-campo rotulo="Personagem" [erro]="erroVaga(i)">
+        <select
+          uiCampo
+          [attr.data-vaga]="i"
+          [disabled]="fechado() || salvando()"
+          (change)="ocupar(i, valor($event))"
+        >
+          <option value="" [selected]="v.personagemId === null">Vaga em aberto</option>
+          @for (p of candidatosDe(i); track p.id) {
+            <option [value]="p.id" [selected]="v.personagemId === p.id">
+              {{ p.nome }} · {{ p.jogador.apelido }}
+            </option>
+          }
+          @if (v.personagemId && !disponivel(v.personagemId)) {
+            <option [value]="v.personagemId" selected>Personagem indisponível</option>
+          }
+        </select>
+      </ui-campo>
+    </ui-grupo-campos>
+  }
+</div>
+@if (!fechado()) {
+  @if (tentouSalvar() && pendencias().length > 0) {
+    <ui-pendencias [pendencias]="pendencias()" titulo="O que falta nas classes do grupo" />
+  }
+  @if (tentouFechar() && faltam() > 0) {
+    <ui-aviso tom="erro">Preencha {{ faltam() }} vaga(s) obrigatória(s) para fechar o grupo.</ui-aviso>
+  }
+  <div class="acoes">
+    <button uiBotao variante="principal" [carregando]="salvando()" (click)="enviar(false)">
+      Salvar escala
+    </button>
+    <button uiBotao [disabled]="salvando()" (click)="enviar(true)">Fechar grupo</button>
+  </div>
+}

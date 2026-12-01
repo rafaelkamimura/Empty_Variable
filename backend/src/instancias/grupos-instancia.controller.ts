@@ -41,6 +41,17 @@ export function lerVagas(valor: unknown): Vaga[] {
   });
 }
 
+/** true se `outra` reserva o mesmo tipo, classe e importância que a vaga (o ocupante não conta). */
+function mesmaComposicao(vaga: Vaga, outra: unknown): boolean {
+  if (typeof outra !== "object" || outra === null) return false;
+  const o = outra as Record<string, unknown>;
+  return (
+    vaga.tipo === o["tipo"] &&
+    vaga.classeId === (o["classeId"] ?? null) &&
+    vaga.importancia === (o["importancia"] ?? null)
+  );
+}
+
 const personagemElegivel = { ativo: true, jogador: { usuario: { ativo: true } } };
 const instancia = { select: { id: true, nome: true } } as const;
 
@@ -212,17 +223,18 @@ class GruposInstanciaController {
       ) {
         throw new ConflictException("A escala mudou. Atualize a página antes de salvar.");
       }
+      // A composição pode mudar depois da criação, desde que a tela tenha partido da que está salva.
+      // Sem `composicaoAnterior` (tela antiga), só passa quem não mexeu na composição.
+      const composicaoVista = b["composicaoAnterior"];
       if (
-        vagas.some((vaga, i) => {
-          const anterior = anteriores[i];
-          return (
-            vaga.classeId !== anterior?.classeId ||
-            vaga.tipo !== anterior.tipo ||
-            vaga.importancia !== anterior.importancia
-          );
-        })
-      )
-        throw new BadRequestException("A composicao deve ser definida na criacao do grupo.");
+        composicaoVista === undefined
+          ? vagas.some((vaga, i) => !mesmaComposicao(vaga, anteriores[i]))
+          : !Array.isArray(composicaoVista) ||
+            composicaoVista.length !== anteriores.length ||
+            anteriores.some((vaga, i) => !mesmaComposicao(vaga, composicaoVista[i]))
+      ) {
+        throw new ConflictException("A composição do grupo mudou. Atualize a página antes de salvar.");
+      }
       if (fechar && vagas.some((vaga) => vaga.tipo === "OBRIGATORIA" && vaga.personagemId === null)) {
         throw new ConflictException("Preencha todas as vagas obrigatorias antes de fechar o grupo.");
       }
