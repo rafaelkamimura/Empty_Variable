@@ -28,6 +28,7 @@ export const grupoAberto: Grupo = {
   instancia: { id: "i-torre", nome: "Torre da Constelação" },
   agendadoEm: "2026-11-24T23:30:00.000Z",
   fechadoEm: null,
+  canceladoEm: null,
   vagas: comVaga(vagasIniciais(), 0, { tipo: "OBRIGATORIA", classeId: "c-mtk", importancia: 5 }),
 };
 

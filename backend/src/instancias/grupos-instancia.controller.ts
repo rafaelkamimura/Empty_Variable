@@ -41,6 +41,17 @@ export function lerVagas(valor: unknown): Vaga[] {
   });
 }
 
+/** true se `outra` reserva o mesmo tipo, classe e importância que a vaga (o ocupante não conta). */
+function mesmaComposicao(vaga: Vaga, outra: unknown): boolean {
+  if (typeof outra !== "object" || outra === null) return false;
+  const o = outra as Record<string, unknown>;
+  return (
+    vaga.tipo === o["tipo"] &&
+    vaga.classeId === (o["classeId"] ?? null) &&
+    vaga.importancia === (o["importancia"] ?? null)
+  );
+}
+
 const personagemElegivel = { ativo: true, jogador: { usuario: { ativo: true } } };
 const instancia = { select: { id: true, nome: true } } as const;
 
@@ -48,6 +59,7 @@ async function travarGrupo(tx: Tx, id: string) {
   await tx.$queryRaw`SELECT id FROM grupo_instancia WHERE id = ${id}::uuid FOR UPDATE`;
   const grupo = await tx.grupoInstancia.findUnique({ where: { id } });
   if (!grupo) throw new NotFoundException("Grupo não encontrado.");
+  if (grupo.canceladoEm) throw new ConflictException("Este grupo foi cancelado.");
   if (grupo.fechadoEm) throw new ConflictException("Este grupo já foi fechado.");
   return grupo;
 }
@@ -60,7 +72,7 @@ class InstanciasProgramadasController {
   async listar(@UsuarioAtual() usuario: Usuario) {
     const [grupos, classes, personagens] = await Promise.all([
       this.prisma.grupoInstancia.findMany({
-        where: { agendadoEm: { gte: new Date() }, instancia: { ativa: true } },
+        where: { agendadoEm: { gte: new Date() }, canceladoEm: null, instancia: { ativa: true } },
         select: { id: true, instancia, agendadoEm: true, fechadoEm: true, vagas: true },
         orderBy: { agendadoEm: "asc" },
         take: 100,
@@ -212,17 +224,18 @@ class GruposInstanciaController {
       ) {
         throw new ConflictException("A escala mudou. Atualize a página antes de salvar.");
       }
+      // A composição pode mudar depois da criação, desde que a tela tenha partido da que está salva.
+      // Sem `composicaoAnterior` (tela antiga), só passa quem não mexeu na composição.
+      const composicaoVista = b["composicaoAnterior"];
       if (
-        vagas.some((vaga, i) => {
-          const anterior = anteriores[i];
-          return (
-            vaga.classeId !== anterior?.classeId ||
-            vaga.tipo !== anterior.tipo ||
-            vaga.importancia !== anterior.importancia
-          );
-        })
-      )
-        throw new BadRequestException("A composicao deve ser definida na criacao do grupo.");
+        composicaoVista === undefined
+          ? vagas.some((vaga, i) => !mesmaComposicao(vaga, anteriores[i]))
+          : !Array.isArray(composicaoVista) ||
+            composicaoVista.length !== anteriores.length ||
+            anteriores.some((vaga, i) => !mesmaComposicao(vaga, composicaoVista[i]))
+      ) {
+        throw new ConflictException("A composição do grupo mudou. Atualize a página antes de salvar.");
+      }
       if (fechar && vagas.some((vaga) => vaga.tipo === "OBRIGATORIA" && vaga.personagemId === null)) {
         throw new ConflictException("Preencha todas as vagas obrigatorias antes de fechar o grupo.");
       }
@@ -231,6 +244,22 @@ class GruposInstanciaController {
         where: { id },
         data: { vagas, ...(fechar ? { fechadoEm: new Date() } : {}) },
       });
+    });
+  }
+
+  /**
+   * Cancela o grupo, aberto ou já fechado. Ele continua na lista da gestão, como cancelado, sai da
+   * agenda dos membros e não aceita mais inscrição nem escala. As vagas ficam como estavam.
+   */
+  @Post(":id/cancelar")
+  cancelar(@Param("id") valor: string) {
+    const id = uuid(valor, "Grupo");
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM grupo_instancia WHERE id = ${id}::uuid FOR UPDATE`;
+      const grupo = await tx.grupoInstancia.findUnique({ where: { id } });
+      if (!grupo) throw new NotFoundException("Grupo não encontrado.");
+      if (grupo.canceladoEm) throw new ConflictException("Este grupo já foi cancelado.");
+      return tx.grupoInstancia.update({ where: { id }, data: { canceladoEm: new Date() } });
     });
   }
 

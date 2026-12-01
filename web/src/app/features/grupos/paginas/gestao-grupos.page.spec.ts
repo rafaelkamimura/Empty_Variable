@@ -184,6 +184,142 @@ describe("GestaoGruposPage", () => {
     expect(el.querySelector("[data-vaga='0']")?.hasAttribute("disabled")).toBeTrue();
   });
 
+  it("editar classes: troca a classe da vaga, tira quem não é dela e salva a composição com a escala", async () => {
+    const { http, el, avisar } = iniciar("g-1");
+    await esperar();
+    const campo = (id: string) => el.querySelector<HTMLSelectElement>(`[data-campo='${id}']`)!;
+    const vaga1 = () => el.querySelector<HTMLSelectElement>("[data-vaga='0']")!;
+    vaga1().value = "p-ana";
+    vaga1().dispatchEvent(new Event("change"));
+    await esperar();
+    expect(campo("vagas.0.classeId")).toBeNull();
+
+    const editar = el.querySelector<HTMLButtonElement>("[data-testid='grupos-editar-classes']")!;
+    expect(editar.getAttribute("aria-pressed")).toBe("false");
+    editar.click();
+    await esperar();
+    expect(editar.getAttribute("aria-pressed")).toBe("true");
+    expect(campo("vagas.0.tipo").value).toBe("OBRIGATORIA");
+    expect(campo("vagas.0.classeId").value).toBe("c-mtk");
+    // Vaga livre: só o tipo, sem classe nem importância.
+    expect(campo("vagas.1.tipo").value).toBe("LIVRE");
+    expect(campo("vagas.1.classeId")).toBeNull();
+
+    campo("vagas.0.classeId").value = "c-ani";
+    campo("vagas.0.classeId").dispatchEvent(new Event("change"));
+    await esperar();
+    expect(vaga1().value).toBe("");
+    expect(el.querySelector("[data-testid='grupos-saidas']")?.textContent).toContain("Ana-MTK (vaga 1)");
+    expect(Array.from(vaga1().options).map((o) => o.textContent?.trim())).toEqual([
+      "Vaga em aberto",
+      "Ana-Ani · Ana",
+    ]);
+
+    botao(el, "Salvar escala").click();
+    const req = http.expectOne((r) => r.method === "PATCH" && r.url === "/api/gestao/grupos/g-1");
+    expect(req.request.body.vagas[0]).toEqual({
+      tipo: "OBRIGATORIA",
+      classeId: "c-ani",
+      importancia: 5,
+      personagemId: null,
+    });
+    expect(req.request.body.composicaoAnterior[0]).toEqual({
+      tipo: "OBRIGATORIA",
+      classeId: "c-mtk",
+      importancia: 5,
+    });
+    req.flush({ ...grupoAberto, vagas: req.request.body.vagas });
+    await esperar();
+    expect(avisar).toHaveBeenCalledWith("Escala salva.");
+    // Salvo: a edição fecha e a vaga mostra a classe nova.
+    expect(campo("vagas.0.classeId")).toBeNull();
+    expect(el.querySelector("[data-testid='grupos-saidas']")).toBeNull();
+    expect(el.querySelector("[data-testid='grupos-editor']")?.textContent).toContain("Animista");
+  });
+
+  it("editar classes: reserva sem classe não salva, mostra o que falta e foca o campo", async () => {
+    const { http, el } = iniciar("g-1");
+    await esperar();
+    const campo = (id: string) => el.querySelector<HTMLSelectElement>(`[data-campo='${id}']`)!;
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-editar-classes']")!.click();
+    await esperar();
+    campo("vagas.1.tipo").value = "SECUNDARIA";
+    campo("vagas.1.tipo").dispatchEvent(new Event("change"));
+    await esperar();
+    expect(campo("vagas.1.classeId").getAttribute("aria-invalid")).not.toBe("true");
+
+    botao(el, "Salvar escala").click();
+    await esperar();
+    http.expectNone((r) => r.method === "PATCH");
+    expect(document.activeElement).toBe(campo("vagas.1.classeId"));
+    expect(campo("vagas.1.classeId").getAttribute("aria-invalid")).toBe("true");
+    expect(el.querySelector("ui-pendencias")?.textContent).toContain("Vaga 2: escolha a classe.");
+
+    // Com pendência, a edição não fecha.
+    botao(el, "Concluir a edição das classes").click();
+    await esperar();
+    expect(campo("vagas.1.classeId")).not.toBeNull();
+
+    campo("vagas.1.classeId").value = "c-ani";
+    campo("vagas.1.classeId").dispatchEvent(new Event("change"));
+    const estrela = el.querySelector<HTMLInputElement>("[data-campo='vagas.1.importancia'][value='3']")!;
+    estrela.click();
+    await esperar();
+    expect(el.querySelector("ui-pendencias")).toBeNull();
+    botao(el, "Salvar escala").click();
+    const req = http.expectOne((r) => r.method === "PATCH");
+    expect(req.request.body.vagas[1]).toEqual({
+      tipo: "SECUNDARIA",
+      classeId: "c-ani",
+      importancia: 3,
+      personagemId: null,
+    });
+    req.flush({ ...grupoAberto, vagas: req.request.body.vagas });
+  });
+
+  it("cancelar grupo: pede confirmação, cancela e a escala fica só para leitura", async () => {
+    const { http, el, avisar, perguntar } = iniciar("g-1");
+    await esperar();
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-cancelar']")!.click();
+    await esperar();
+    expect(perguntar).toHaveBeenCalledWith(
+      jasmine.objectContaining({ titulo: "Cancelar o grupo?", confirmar: "Cancelar grupo", perigo: true }),
+    );
+    const req = http.expectOne("/api/gestao/grupos/g-1/cancelar");
+    expect(req.request.method).toBe("POST");
+    req.flush({ ...grupoAberto, canceladoEm: "2026-11-23T15:00:00.000Z" });
+    await esperar();
+    expect(avisar).toHaveBeenCalledWith("Grupo cancelado.");
+    expect(linkDoGrupo(el, "Torre da Constelação").textContent).toContain("Cancelado");
+    const editor = el.querySelector("[data-testid='grupos-editor']")!;
+    expect(editor.textContent).toContain("Cancelado");
+    expect(el.querySelector("[data-vaga='0']")?.hasAttribute("disabled")).toBeTrue();
+    expect(el.querySelector("[data-testid='grupos-cancelar']")).toBeNull();
+    expect(el.querySelector("[data-testid='grupos-editar-classes']")).toBeNull();
+    expect(botao(el, "Salvar escala")).toBeUndefined();
+  });
+
+  it("cancelar grupo: sem confirmar não chama a API; erro da API aparece na tela", async () => {
+    const semConfirmar = iniciar("g-1", false);
+    await esperar();
+    semConfirmar.el.querySelector<HTMLButtonElement>("[data-testid='grupos-cancelar']")!.click();
+    await esperar();
+    semConfirmar.http.expectNone("/api/gestao/grupos/g-1/cancelar");
+    semConfirmar.el.remove();
+    TestBed.resetTestingModule();
+
+    const { http, el } = iniciar("g-1");
+    await esperar();
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-cancelar']")!.click();
+    await esperar();
+    http
+      .expectOne("/api/gestao/grupos/g-1/cancelar")
+      .flush({ mensagem: "Este grupo já foi cancelado." }, { status: 409, statusText: "Conflict" });
+    await esperar();
+    expect(el.textContent).toContain("O grupo não foi cancelado");
+    expect(el.querySelector("[data-testid='grupos-cancelar']")).not.toBeNull();
+  });
+
   it("escala que mudou no servidor: mostra o erro e mantém as escolhas até recarregar", async () => {
     const { http, el } = iniciar("g-1");
     await esperar();

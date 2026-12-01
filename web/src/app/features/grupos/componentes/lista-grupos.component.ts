@@ -1,9 +1,22 @@
 import { DatePipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
+import { BadgeComponent, type TomBadge } from "../../../shared/ui/badge/badge.component";
 import { CartaoComponent } from "../../../shared/ui/cartao/cartao.component";
-import { type Grupo, preenchidas, TOTAL_VAGAS } from "../data/grupos.modelos";
+import {
+  type Grupo,
+  preenchidas,
+  ROTULO_SITUACAO_GRUPO,
+  type SituacaoGrupo,
+  situacaoGrupo,
+  TOTAL_VAGAS,
+} from "../data/grupos.modelos";
+
+const TOM_SITUACAO: Readonly<Record<SituacaoGrupo, TomBadge>> = {
+  ABERTO: "sucesso",
+  FECHADO: "neutro",
+  CANCELADO: "alerta",
+};
 import { LinkConfirmavelDirective } from "./link-confirmavel.directive";
 
 /**
@@ -30,9 +43,7 @@ import { LinkConfirmavelDirective } from "./link-confirmavel.directive";
         <strong>{{ g.instancia.nome }}</strong>
         <span class="meta">
           {{ g.agendadoEm | date: "dd/MM HH:mm" : "-0300" }} · {{ ocupacao(g) }}/{{ totalVagas }} ·
-          <ui-badge [tom]="g.fechadoEm ? 'neutro' : 'sucesso'">{{
-            g.fechadoEm ? "Fechado" : "Aberto"
-          }}</ui-badge>
+          <ui-badge [tom]="tom[situacao(g)]">{{ rotulo[situacao(g)] }}</ui-badge>
         </span>
       </a>
     }
@@ -67,6 +78,9 @@ export class ListaGruposComponent {
   readonly abrir = output<string>();
 
   protected readonly totalVagas = TOTAL_VAGAS;
+  protected readonly situacao = situacaoGrupo;
+  protected readonly rotulo = ROTULO_SITUACAO_GRUPO;
+  protected readonly tom = TOM_SITUACAO;
   protected ocupacao(g: Grupo): number {
     return preenchidas(g.vagas);
   }

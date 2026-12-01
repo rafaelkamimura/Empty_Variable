@@ -1,6 +1,8 @@
 // Grupos de instância (escala com 12 vagas): tipos do contrato e regras puras da gestão.
 // Uma vaga OBRIGATORIA precisa estar preenchida para fechar o grupo; uma SECUNDARIA reserva a
 // classe e pode ficar aberta; uma LIVRE aceita qualquer classe. Um personagem por jogador.
+// A composição (tipo, classe e importância de cada vaga) pode mudar enquanto o grupo está aberto.
+import type { Pendencia } from "../../../shared/utils/pendencias";
 
 export type TipoVaga = "OBRIGATORIA" | "SECUNDARIA" | "LIVRE";
 export type TipoReserva = Exclude<TipoVaga, "LIVRE">;
@@ -20,6 +22,9 @@ export interface Vaga {
   readonly importancia: number | null;
   readonly personagemId: string | null;
 }
+
+/** O que a vaga pede, sem quem a ocupa. */
+export type Composicao = Pick<Vaga, "tipo" | "classeId" | "importancia">;
 
 export interface InstanciaGrupo {
   readonly id: string;
@@ -55,11 +60,27 @@ export interface Grupo {
   /** ISO com fuso. */
   readonly agendadoEm: string;
   readonly fechadoEm: string | null;
+  /** Cancelado pela gestão: fora da agenda dos membros e sem mais inscrição nem escala. */
+  readonly canceladoEm: string | null;
   readonly vagas: readonly Vaga[];
 }
 
 /** Resposta de POST e PATCH: o grupo sem a instância. */
 export type GrupoSalvo = Omit<Grupo, "instancia">;
+
+export type SituacaoGrupo = "ABERTO" | "FECHADO" | "CANCELADO";
+
+export const ROTULO_SITUACAO_GRUPO: Readonly<Record<SituacaoGrupo, string>> = {
+  ABERTO: "Aberto",
+  FECHADO: "Fechado",
+  CANCELADO: "Cancelado",
+};
+
+/** O cancelamento vale mais que o fechamento: um grupo fechado e depois cancelado está cancelado. */
+export function situacaoGrupo(g: Pick<Grupo, "fechadoEm" | "canceladoEm">): SituacaoGrupo {
+  if (g.canceladoEm !== null) return "CANCELADO";
+  return g.fechadoEm !== null ? "FECHADO" : "ABERTO";
+}
 
 export const vagaLivre = (): Vaga => ({
   tipo: "LIVRE",
@@ -122,7 +143,60 @@ export function partidaDe(horario: string): string | null {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(horario) ? `${horario}:00-03:00` : null;
 }
 
-/** Corpo do PATCH de escala: as vagas e a ocupação que a tela viu (o servidor recusa se mudou). */
+/** Ids dos campos da composição de uma vaga (atributo `data-campo`), pela posição (0 a 11). */
+export const campoVaga = {
+  tipo: (i: number) => `vagas.${i}.tipo`,
+  classe: (i: number) => `vagas.${i}.classeId`,
+  importancia: (i: number) => `vagas.${i}.importancia`,
+};
+
+/**
+ * Troca o que a vaga `i` pede. Virando livre, perde a classe e a importância e mantém quem já
+ * estava nela; com outra classe, quem a ocupava sai se o personagem não for dessa classe.
+ */
+export function comComposicao(
+  vagas: readonly Vaga[],
+  i: number,
+  parte: Partial<Composicao>,
+  personagens: readonly PersonagemGrupo[],
+): readonly Vaga[] {
+  return vagas.map((v, j) => {
+    if (j !== i) return v;
+    const tipo = parte.tipo ?? v.tipo;
+    if (tipo === "LIVRE") return { ...vagaLivre(), personagemId: v.personagemId };
+    const classeId = parte.classeId !== undefined ? parte.classeId : v.classeId;
+    const importancia = parte.importancia !== undefined ? parte.importancia : v.importancia;
+    const ocupante = personagens.find((p) => p.id === v.personagemId);
+    const sai = v.personagemId !== null && classeId !== null && ocupante?.classeId !== classeId;
+    return { tipo, classeId, importancia, personagemId: sai ? null : v.personagemId };
+  });
+}
+
+/** O que falta na composição: toda reserva precisa de classe e de importância. */
+export function pendenciasComposicao(vagas: readonly Vaga[]): Pendencia[] {
+  return vagas.flatMap((v, i) => {
+    if (v.tipo === "LIVRE") return [];
+    const contexto = `Vaga ${i + 1}`;
+    const lista: Pendencia[] = [];
+    if (v.classeId === null)
+      lista.push({ campo: campoVaga.classe(i), mensagem: "Escolha a classe.", contexto });
+    if (v.importancia === null)
+      lista.push({ campo: campoVaga.importancia(i), mensagem: "Escolha a importância.", contexto });
+    return lista;
+  });
+}
+
+const composicaoDe = ({ tipo, classeId, importancia }: Vaga): Composicao => ({ tipo, classeId, importancia });
+
+/**
+ * Corpo do PATCH de um grupo: as vagas, e a ocupação e a composição que a tela viu (o servidor
+ * recusa se alguma mudou desde então).
+ */
 export function corpoEscala(grupo: Grupo, vagas: readonly Vaga[], fechar: boolean) {
-  return { vagas, fechar, ocupacaoAnterior: grupo.vagas.map((v) => v.personagemId) };
+  return {
+    vagas,
+    fechar,
+    ocupacaoAnterior: grupo.vagas.map((v) => v.personagemId),
+    composicaoAnterior: grupo.vagas.map(composicaoDe),
+  };
 }

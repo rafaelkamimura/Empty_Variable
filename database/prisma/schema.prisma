@@ -849,6 +849,8 @@ model GrupoInstancia {
   agendadoEm  DateTime  @map("agendado_em") @db.Timestamptz(3)
   criadoEm    DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
   fechadoEm   DateTime? @map("fechado_em") @db.Timestamptz(3)
+  /// Cancelado pela gestão: sai da agenda dos membros e não aceita mais inscrição nem escala.
+  canceladoEm DateTime? @map("cancelado_em") @db.Timestamptz(3)
   vagas       Json
 
   instancia Instancia @relation(fields: [instanciaId], references: [id], onDelete: Restrict)

@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
-import type { Grupo, GrupoSalvo, OpcoesGrupos, Vaga } from "./grupos.modelos";
+import type { Composicao, Grupo, GrupoSalvo, OpcoesGrupos, Vaga } from "./grupos.modelos";
 import type { AgendaProgramada } from "./programadas.modelos";
 
 /** Chamadas HTTP dos grupos de instância (diretrizes §4.5): devolvem o que o servidor enviou. */
@@ -25,9 +25,18 @@ export class GruposApi {
   }
   salvarEscala(
     id: string,
-    corpo: { vagas: readonly Vaga[]; fechar: boolean; ocupacaoAnterior: readonly (string | null)[] },
+    corpo: {
+      vagas: readonly Vaga[];
+      fechar: boolean;
+      ocupacaoAnterior: readonly (string | null)[];
+      composicaoAnterior: readonly Composicao[];
+    },
   ): Promise<GrupoSalvo> {
     return firstValueFrom(this.http.patch<GrupoSalvo>(`/api/gestao/grupos/${id}`, corpo));
+  }
+  /** Cancela o grupo (aberto ou fechado). Não tem volta pela tela. */
+  cancelar(id: string): Promise<GrupoSalvo> {
+    return firstValueFrom(this.http.post<GrupoSalvo>(`/api/gestao/grupos/${id}/cancelar`, {}));
   }
 
   // Membro

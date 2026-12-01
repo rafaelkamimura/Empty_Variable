@@ -27,6 +27,7 @@ let proximoId = 0;
               [name]="nome"
               [value]="n"
               [checked]="valor() === n"
+              [disabled]="desabilitado()"
               [attr.aria-label]="n + ' de 5'"
               [attr.data-campo]="campo()"
               (change)="mudar.emit(n)"
@@ -100,6 +101,7 @@ export class ImportanciaComponent {
   /** Id do campo (`data-campo`) dos rádios: o foco vai ao primeiro, e sair de qualquer um marca o campo como tocado. */
   readonly campo = input<string | null>(null);
   readonly erro = input<string | undefined>();
+  readonly desabilitado = input(false);
   readonly mudar = output<number>();
 
   protected readonly valores = [1, 2, 3, 4, 5] as const;

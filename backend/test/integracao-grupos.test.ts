@@ -14,6 +14,7 @@ type Corpo = {
     instancia: { id: string; nome: string };
     agendadoEm: string;
     fechadoEm: string | null;
+    canceladoEm: string | null;
     situacao: string;
     inscricoesAbertas: boolean;
     versao: string;
@@ -171,6 +172,23 @@ describe("Integração: grupos programados", () => {
     await ctx.prisma.instancia.update({ where: { id: instanciaId }, data: { ativa: false } });
     corpo = await listar();
     expect(corpo.grupos.map((g) => g.situacao)).toEqual(["INDISPONIVEL", "FECHADO"]);
+  });
+
+  it("grupo cancelado sai como INDISPONIVEL, com canceladoEm, sem inscrição, e a versão muda", async () => {
+    const grupo = await criarGrupo(new Date(Date.now() + 2 * HORA));
+    const antes = (await listar()).grupos[0]!;
+    expect(antes).toMatchObject({ situacao: "ABERTO", inscricoesAbertas: true, canceladoEm: null });
+
+    const canceladoEm = new Date();
+    await ctx.prisma.grupoInstancia.update({ where: { id: grupo.id }, data: { canceladoEm } });
+
+    const depois = (await listar()).grupos[0]!;
+    expect(depois).toMatchObject({
+      situacao: "INDISPONIVEL",
+      inscricoesAbertas: false,
+      canceladoEm: canceladoEm.toISOString(),
+    });
+    expect(depois.versao).not.toBe(antes.versao);
   });
 
   it("jogador sem conta do Discord sai com discordId nulo", async () => {

@@ -43,11 +43,15 @@
               <button slot="acoes" uiBotao tamanho="p" (click)="carregar()">Recarregar a escala</button>
             </ui-aviso>
           }
+          @if (erroCancelamento(); as msg) {
+            <ui-aviso tom="erro" titulo="O grupo não foi cancelado">{{ msg }}</ui-aviso>
+          }
           <app-escala-grupo
             [grupo]="g"
             [opcoes]="c.opcoes"
             [salvando]="salvando()"
             (salvar)="salvarEscala(g, $event.vagas, $event.fechar)"
+            (cancelar)="cancelar(g)"
             (alteracao)="escalaAlterada.set($event)"
           />
         } @else {
