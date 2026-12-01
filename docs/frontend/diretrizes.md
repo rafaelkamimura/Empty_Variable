@@ -179,7 +179,7 @@ O tema escuro é a identidade e continua o padrão. O tema claro existe desde a 
 **Como funciona**
 
 - **Os mesmos tokens, com outros valores.** As cores de cada tema ficam nos mixins `cores-escuras` e `cores-claras` de `styles/_tokens.scss`. O claro vale em `:root[data-tema="claro"]` e, com `data-tema="automatico"`, dentro de `@media (prefers-color-scheme: light)`, com `color-scheme: light`. Nenhum componente troca de estilo por tema.
-- **Escolha da pessoa.** No menu do perfil há três opções: Escuro (padrão), Claro e Automático (segue `prefers-color-scheme`). A escolha fica no navegador (`localStorage`, chave `ev-tema`), e o serviço `Tema` (`core/tema.ts`) a troca. Antes do Angular subir, o `public/tema.js`, carregado no `<head>` do `index.html`, aplica a escolha salva, para a tela não piscar. É um arquivo à parte porque a CSP de produção não aceita script inline (`script-src 'self'`).
+- **Escolha da pessoa.** No topo, ao lado do avatar, há um botão de tema: o ícone mostra o tema atual (lua, sol ou automático) e o menu dele tem três opções, como `menuitemradio`: Escuro (padrão), Claro e Automático (segue `prefers-color-scheme`). A escolha fica no navegador (`localStorage`, chave `ev-tema`), e o serviço `Tema` (`core/tema.ts`) a troca. Antes do Angular subir, o `public/tema.js`, carregado no `<head>` do `index.html`, aplica a escolha salva, para a tela não piscar. É um arquivo à parte porque a CSP de produção não aceita script inline (`script-src 'self'`).
 - **O topo continua noturno.** A faixa do topo é sempre uma janela para o espaço: ela fixa os tokens escuros só nela, com o atributo `data-noite` (o `[data-noite]` redeclara as cores escuras, porque um token feito de outro é resolvido onde foi declarado), e a marca animada (`empty-variable-header.gif`) e a navegação ficam como são. É o elo visual entre os dois temas.
 - **Céu e aurora.** No tema claro, o céu estrelado (`app-ceu`) não aparece. A aurora vira uma névoa suave no alto da página (`--aurora-brilho` com os mesmos três tons, em opacidade baixa). O login continua noturno, como o topo: sem usuário, a casca inteira recebe `data-noite`.
 - **Marca.** No meio do conteúdo, a marca `{∅_}` usa o degradê fundo (`--acento-degrade`) e o `∅` em `--texto-forte`, porque o lavanda some no fundo claro.
@@ -618,7 +618,7 @@ A migração é incremental, sem reescrita geral. Vale a **regra do escoteiro**:
 
 - **Etapas 1 a 3:** tokens e mapeamento do Material, lint e catálogo, peças base de `shared/ui` e a casca (`layout/`), com o login.
 - **Features em `features/`:** acesso (login), loja, carteira (com a Minha área), farm, Nebula (com a fila do admin em `/admin/nebula`), vínculo (com a fila de aprovações), runs (lista, assistente, correção e detalhe), grupos (gestão dos grupos de instância e a agenda do membro em `/instancias-programadas`), estoque e itens, simulador (hub e estimativa), gestão (início, instâncias e cadastros), receitas da Nebula e admin (início e usuários em `features/admin`; filas de compras e ofertas e taxa da loja em `features/loja`). **Todas as telas** estão em `features/`; a pasta `paginas/` deixou de existir.
-- **Etapa 7 (tema claro):** "Alvorada", com a escolha no menu do perfil (§2.6).
+- **Etapa 7 (tema claro):** "Alvorada", com a escolha num botão de tema ao lado do avatar (§2.6).
 - **Etapa 6 (limpeza):** saíram o `_legado.scss`, os apelidos dos tokens antigos e o tema `azure-blue.css`. O `core/modelos.ts` foi dividido: `Papel` e `UsuarioMe` em `core/usuario.ts`, `mensagemDeErro` em `core/erro.ts` e os tipos de jogador e vínculo em `shared/dominio/vinculo.ts`. O lint vale como erro em todo o `web/src`.
 - **Etapa 5 (casca):** link "Ir para o conteúdo", foco no `h1` ao trocar de página e `scroll-padding-top` com a altura do topo.
 - **Revisões do TL:** cada feature teve um PR de acertos depois da revisão. As pendências que dependem da API estão em 10.3.
@@ -660,7 +660,7 @@ A ordem é pelo uso: primeiro as telas **liberadas em produção** (`core/telas-
    - *(Feito)* Remover o tema `azure-blue.css`: o `_material.scss` define as 165 variáveis `--mat-sys-*` que ele declarava.
    - *(Feito)* Apagar `paginas/` e deixar em `core/` só os singletons.
    - *(Feito)* Trocar os avisos do lint por erro em todo o `app/` (§8.3).
-7. **Tema claro** (§2.6) *(feita: tokens claros e `[data-noite]` em `_tokens.scss`, escolha no menu do perfil, `core/tema.ts` e `public/tema.js`, chips de tema no catálogo e contraste medido nos dois temas)*.
+7. **Tema claro** (§2.6) *(feita: tokens claros e `[data-noite]` em `_tokens.scss`, escolha no menu do perfil, `core/tema.ts` e `public/tema.js`, chips de tema no catálogo e contraste medido nos dois temas; a escolha, que começou no menu do perfil, passou para um botão próprio ao lado do avatar)*.
    - Criar o bloco `:root[data-tema="claro"]` com os valores da §2.6 e as variantes do céu, da aurora e da marca.
    - Criar a escolha de tema no menu do perfil (Escuro, Claro e Automático) e o script no `index.html` que aplica a escolha antes do Angular subir.
    - Conferir o contraste de todas as telas e do catálogo nos dois temas e acrescentar o tema ao catálogo (§8.2).

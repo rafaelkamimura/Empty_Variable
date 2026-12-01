@@ -45,7 +45,7 @@ test("rolar até um elemento deixa espaço para o topo fixo", async ({ page }) =
   expect(parseFloat(espaco)).toBeGreaterThanOrEqual(64);
 });
 
-test("o tema escolhido no menu do perfil vale na hora e depois de recarregar; o topo continua noturno", async ({
+test("o tema escolhido no botão de tema vale na hora e depois de recarregar; o topo continua noturno", async ({
   page,
 }) => {
   await entrar(page);
@@ -55,7 +55,7 @@ test("o tema escolhido no menu do perfil vale na hora e depois de recarregar; o 
     page.locator("app-topo .topo").evaluate((e) => getComputedStyle(e).backgroundColor);
   const fundoEscuro = await fundoDoTopo();
 
-  await page.getByRole("button", { name: "Menu do perfil" }).click();
+  await page.getByRole("button", { name: "Tema: Escuro" }).click();
   await page.getByRole("menuitemradio", { name: /Claro/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
   expect(await page.evaluate(() => getComputedStyle(document.body).colorScheme)).toBe("light");
@@ -63,7 +63,7 @@ test("o tema escolhido no menu do perfil vale na hora e depois de recarregar; o 
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
-  await page.getByRole("button", { name: "Menu do perfil" }).click();
+  await page.getByRole("button", { name: "Tema: Claro" }).click();
   await expect(page.getByRole("menuitemradio", { name: /Claro/ })).toHaveAttribute("aria-checked", "true");
   await page.getByRole("menuitemradio", { name: /Escuro/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-tema", "escuro");
