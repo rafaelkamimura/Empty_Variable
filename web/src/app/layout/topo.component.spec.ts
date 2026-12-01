@@ -35,7 +35,7 @@ describe("TopoComponent", () => {
     expect(el.querySelector("[data-testid=saldo-topo]")?.textContent).toContain("Sem vínculo");
   });
 
-  it("é noturno e oferece os três temas no menu, com o atual marcado", async () => {
+  it("é noturno e tem um botão de tema, ao lado do perfil, com os três temas e o atual marcado", async () => {
     const { f, el } = montar();
     f.componentRef.setInput("usuario", usuario(true));
     f.componentRef.setInput("tema", "claro");
@@ -43,7 +43,13 @@ describe("TopoComponent", () => {
     expect(el.hasAttribute("data-noite")).toBeTrue();
     const escolhas: string[] = [];
     f.componentInstance.temaChange.subscribe((t) => escolhas.push(t));
-    el.querySelector<HTMLButtonElement>("[aria-label='Menu do perfil']")!.click();
+    const botao = el.querySelector<HTMLButtonElement>("[data-testid=topo-tema]")!;
+    expect(botao.getAttribute("aria-label")).toBe("Tema: Claro");
+    const botoesDoTopo = Array.from(el.querySelectorAll(".topo > button")).map((b) =>
+      b.getAttribute("aria-label"),
+    );
+    expect(botoesDoTopo).toEqual(["Tema: Claro", "Menu do perfil"]);
+    botao.click();
     f.detectChanges();
     await f.whenStable();
     const radios = Array.from(document.querySelectorAll<HTMLButtonElement>("[role=menuitemradio]"));
