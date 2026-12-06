@@ -1,5 +1,5 @@
 // Gestão dos grupos: PATCH /api/gestao/grupos/:id (a escala e, depois da criação, a composição: tipo,
-// classe e importância) e POST /api/gestao/grupos/:id/cancelar.
+// classe e importância), POST /api/gestao/grupos/:id/cancelar e POST /api/gestao/grupos/:id/reagendar.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ADMIN_DISCORD_ID, type Contexto, criarApp, ORIGEM } from "./suporte/app-de-teste.js";
 
@@ -193,5 +193,65 @@ describe("Gestão: composição e cancelamento de um grupo agendado", () => {
     }).expect(409);
 
     expect(await vagasNoBanco()).toEqual(salvas);
+  });
+
+  describe("reagendar", () => {
+    const reagendar = (agendadoEm: unknown, cookie = admin, id = grupoId) =>
+      ctx
+        .http()
+        .post(`/api/gestao/grupos/${id}/reagendar`)
+        .set("Cookie", cookie)
+        .set("Origin", ORIGEM)
+        .send({ agendadoEm });
+    const horarioNoBanco = async () =>
+      (await ctx.prisma.grupoInstancia.findUniqueOrThrow({ where: { id: grupoId } })).agendadoEm;
+
+    it("muda a data e hora, mantém as vagas e o grupo segue aberto na agenda dos membros", async () => {
+      const escaladas = vagasCom({ ...salvas[0]!, personagemId: personagemNinjaId });
+      await ctx.prisma.grupoInstancia.update({ where: { id: grupoId }, data: { vagas: escaladas } });
+      const novo = new Date(Date.now() + 4 * HORA);
+      novo.setMilliseconds(0);
+
+      const res = await reagendar(novo.toISOString()).expect(201);
+
+      expect((res.body as { agendadoEm: string }).agendadoEm).toBe(novo.toISOString());
+      expect(await horarioNoBanco()).toEqual(novo);
+      expect(await vagasNoBanco()).toEqual(escaladas);
+      const agenda = (await ctx.http().get("/api/instancias-programadas").set("Cookie", admin).expect(200))
+        .body as { grupos: { id: string; agendadoEm: string }[] };
+      expect(agenda.grupos.map((g) => [g.id, g.agendadoEm])).toEqual([[grupoId, novo.toISOString()]]);
+    });
+
+    it("aceita o horário com fuso de São Paulo e vale para grupo já fechado", async () => {
+      await ctx.prisma.grupoInstancia.update({ where: { id: grupoId }, data: { fechadoEm: new Date() } });
+
+      await reagendar("2099-12-06T22:00:00-03:00").expect(201);
+
+      expect((await horarioNoBanco()).toISOString()).toBe("2099-12-07T01:00:00.000Z");
+    });
+
+    it("recusa horário passado, sem fuso ou inválido, e o grupo fica como estava", async () => {
+      const antes = await horarioNoBanco();
+
+      await reagendar(new Date(Date.now() - HORA).toISOString()).expect(400);
+      await reagendar("2099-12-06T22:00").expect(400);
+      await reagendar("amanhã-03:00").expect(400);
+      await reagendar(undefined).expect(400);
+
+      expect(await horarioNoBanco()).toEqual(antes);
+    });
+
+    it("grupo cancelado não é reagendado; só a gestão reagenda; 404 para grupo que não existe", async () => {
+      const novo = new Date(Date.now() + 4 * HORA).toISOString();
+      const antes = await horarioNoBanco();
+      const membro = await ctx.login("700000000000000203", "membro");
+
+      await reagendar(novo, membro).expect(403);
+      await reagendar(novo, admin, "0b8e6a1c-0000-4000-8000-000000000000").expect(404);
+      await ctx.prisma.grupoInstancia.update({ where: { id: grupoId }, data: { canceladoEm: new Date() } });
+      await reagendar(novo).expect(409);
+
+      expect(await horarioNoBanco()).toEqual(antes);
+    });
   });
 });

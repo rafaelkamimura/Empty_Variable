@@ -52,6 +52,16 @@ function mesmaComposicao(vaga: Vaga, outra: unknown): boolean {
   );
 }
 
+/** Lê a data e hora do grupo: texto ISO com fuso (`Z` ou `-03:00`) e no futuro. */
+function lerAgendamento(valor: unknown): Date {
+  const agendadoEm =
+    typeof valor === "string" && /(?:Z|[+-]\d{2}:\d{2})$/.test(valor) ? new Date(valor) : null;
+  if (agendadoEm === null || !Number.isFinite(+agendadoEm) || +agendadoEm <= Date.now()) {
+    throw new BadRequestException("Informe uma data e hora futura para o grupo.");
+  }
+  return agendadoEm;
+}
+
 const personagemElegivel = { ativo: true, jogador: { usuario: { ativo: true } } };
 const instancia = { select: { id: true, nome: true } } as const;
 
@@ -189,12 +199,7 @@ class GruposInstanciaController {
   criar(@Body() corpo: unknown, @UsuarioAtual() usuario: Usuario) {
     const b = objeto(corpo);
     const instanciaId = uuid(b["instanciaId"], "Instancia");
-    const texto = b["agendadoEm"];
-    const agendadoEm =
-      typeof texto === "string" && /(?:Z|[+-]\d{2}:\d{2})$/.test(texto) ? new Date(texto) : null;
-    if (agendadoEm === null || !Number.isFinite(+agendadoEm) || +agendadoEm <= Date.now()) {
-      throw new BadRequestException("Informe uma data e hora futura para o grupo.");
-    }
+    const agendadoEm = lerAgendamento(b["agendadoEm"]);
     const vagas = lerVagas(b["vagas"]);
     return this.prisma.$transaction(async (tx) => {
       if (
@@ -260,6 +265,23 @@ class GruposInstanciaController {
       if (!grupo) throw new NotFoundException("Grupo não encontrado.");
       if (grupo.canceladoEm) throw new ConflictException("Este grupo já foi cancelado.");
       return tx.grupoInstancia.update({ where: { id }, data: { canceladoEm: new Date() } });
+    });
+  }
+
+  /**
+   * Muda a data e hora do grupo, aberto ou já fechado, para um horário futuro. As vagas ficam como
+   * estavam: quem já se inscreveu continua no grupo. Um grupo cancelado não é reagendado.
+   */
+  @Post(":id/reagendar")
+  reagendar(@Param("id") valor: string, @Body() corpo: unknown) {
+    const id = uuid(valor, "Grupo");
+    const agendadoEm = lerAgendamento(objeto(corpo)["agendadoEm"]);
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM grupo_instancia WHERE id = ${id}::uuid FOR UPDATE`;
+      const grupo = await tx.grupoInstancia.findUnique({ where: { id } });
+      if (!grupo) throw new NotFoundException("Grupo não encontrado.");
+      if (grupo.canceladoEm) throw new ConflictException("Este grupo foi cancelado.");
+      return tx.grupoInstancia.update({ where: { id }, data: { agendadoEm } });
     });
   }
 

@@ -46,6 +46,14 @@
           @if (erroCancelamento(); as msg) {
             <ui-aviso tom="erro" titulo="O grupo não foi cancelado">{{ msg }}</ui-aviso>
           }
+          @if (g.canceladoEm === null) {
+            <app-reagendar-grupo
+              [grupo]="g"
+              [salvando]="salvando()"
+              [erroEnvio]="erroReagendamento()"
+              (reagendar)="reagendar(g, $event)"
+            />
+          }
           <app-escala-grupo
             [grupo]="g"
             [opcoes]="c.opcoes"

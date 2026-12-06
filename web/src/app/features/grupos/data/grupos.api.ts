@@ -38,6 +38,10 @@ export class GruposApi {
   cancelar(id: string): Promise<GrupoSalvo> {
     return firstValueFrom(this.http.post<GrupoSalvo>(`/api/gestao/grupos/${id}/cancelar`, {}));
   }
+  /** Muda a data e hora do grupo (ISO com fuso, no futuro). As vagas não mudam. */
+  reagendar(id: string, agendadoEm: string): Promise<GrupoSalvo> {
+    return firstValueFrom(this.http.post<GrupoSalvo>(`/api/gestao/grupos/${id}/reagendar`, { agendadoEm }));
+  }
 
   // Membro
   agenda(): Promise<AgendaProgramada> {

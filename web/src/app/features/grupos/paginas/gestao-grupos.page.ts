@@ -22,6 +22,7 @@ import { EscalaGrupoComponent } from "../componentes/escala-grupo.component";
 import { LinkConfirmavelDirective } from "../componentes/link-confirmavel.directive";
 import { ListaGruposComponent } from "../componentes/lista-grupos.component";
 import { NovoGrupoComponent } from "../componentes/novo-grupo.component";
+import { ReagendarGrupoComponent } from "../componentes/reagendar-grupo.component";
 import { GruposApi } from "../data/grupos.api";
 import {
   corpoEscala,
@@ -56,6 +57,7 @@ interface DadosGrupos {
     LinkConfirmavelDirective,
     ListaGruposComponent,
     NovoGrupoComponent,
+    ReagendarGrupoComponent,
   ],
   host: { "(window:beforeunload)": "avisarAntesDeSair($event)" },
   templateUrl: "./gestao-grupos.page.html",
@@ -93,6 +95,7 @@ export class GestaoGruposPage implements OnInit, ComAlteracaoNaoSalva {
   protected readonly erroCriacao = signal<string | null>(null);
   protected readonly erroEscala = signal<string | null>(null);
   protected readonly erroCancelamento = signal<string | null>(null);
+  protected readonly erroReagendamento = signal<string | null>(null);
   protected readonly selecionado = computed(() => {
     const c = this.carga();
     const id = this.grupo();
@@ -127,6 +130,7 @@ export class GestaoGruposPage implements OnInit, ComAlteracaoNaoSalva {
     this.carga.set(carregando());
     this.erroEscala.set(null);
     this.erroCancelamento.set(null);
+    this.erroReagendamento.set(null);
     try {
       const [grupos, opcoes] = await Promise.all([this.api.grupos(), this.api.opcoes()]);
       this.carga.set(pronto({ grupos, opcoes }));
@@ -148,6 +152,7 @@ export class GestaoGruposPage implements OnInit, ComAlteracaoNaoSalva {
   private async navegarPara(grupo: string | null): Promise<void> {
     this.erroEscala.set(null);
     this.erroCancelamento.set(null);
+    this.erroReagendamento.set(null);
     // O componente que sai não avisa mais; o que entra avisa o próprio estado ao aparecer.
     this.escalaAlterada.set(false);
     this.novoAlterado.set(false);
@@ -208,6 +213,25 @@ export class GestaoGruposPage implements OnInit, ComAlteracaoNaoSalva {
       this.acao.avisar("Grupo cancelado.");
     } catch (e) {
       this.erroCancelamento.set(mensagemDeErro(e));
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+
+  /**
+   * Muda a data e hora do grupo. Só o horário entra na lista: as vagas ficam as que a tela já tinha,
+   * para as escolhas não salvas na escala continuarem lá.
+   */
+  protected async reagendar(g: Grupo, agendadoEm: string): Promise<void> {
+    if (this.salvando()) return;
+    this.salvando.set(true);
+    this.erroReagendamento.set(null);
+    try {
+      const salvo = await this.api.reagendar(g.id, agendadoEm);
+      this.atualizarNaLista({ ...salvo, vagas: g.vagas }, g.instancia.id);
+      this.acao.avisar("Data e hora do grupo alteradas.");
+    } catch (e) {
+      this.erroReagendamento.set(mensagemDeErro(e));
     } finally {
       this.salvando.set(false);
     }
