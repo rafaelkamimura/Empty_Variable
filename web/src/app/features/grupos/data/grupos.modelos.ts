@@ -143,6 +143,32 @@ export function partidaDe(horario: string): string | null {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(horario) ? `${horario}:00-03:00` : null;
 }
 
+const FUSO_SAO_PAULO_MS = 3 * 60 * 60 * 1000;
+
+/** ISO com fuso → "2026-11-24T20:30" (datetime-local, horário de São Paulo); "" se não for data. */
+export function horarioDe(iso: string): string {
+  const instante = Date.parse(iso);
+  return Number.isFinite(instante) ? new Date(instante - FUSO_SAO_PAULO_MS).toISOString().slice(0, 16) : "";
+}
+
+/** Id do campo da nova data e hora de um grupo (atributo `data-campo`). */
+export const CAMPO_REAGENDAMENTO = "grupo.novoHorario";
+
+/**
+ * O que falta para mudar a data e hora do grupo: `horario` (datetime-local, São Paulo) precisa ser
+ * uma data futura e diferente da que o grupo já tem (`atual`, ISO com fuso).
+ */
+export function pendenciasReagendamento(horario: string, atual: string, agora: number): Pendencia[] {
+  const partida = partidaDe(horario);
+  const pendencia = (mensagem: string): Pendencia[] => [{ campo: CAMPO_REAGENDAMENTO, mensagem }];
+  if (partida === null) return pendencia("Informe a data e a hora.");
+  const instante = Date.parse(partida);
+  if (!Number.isFinite(instante)) return pendencia("Informe a data e a hora.");
+  if (instante <= agora) return pendencia("Escolha uma data e hora no futuro.");
+  if (instante === Date.parse(atual)) return pendencia("Escolha um horário diferente do atual.");
+  return [];
+}
+
 /** Ids dos campos da composição de uma vaga (atributo `data-campo`), pela posição (0 a 11). */
 export const campoVaga = {
   tipo: (i: number) => `vagas.${i}.tipo`,

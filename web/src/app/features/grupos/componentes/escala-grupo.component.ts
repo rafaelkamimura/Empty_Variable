@@ -107,14 +107,19 @@ export class EscalaGrupoComponent {
   protected readonly rotuloTipo = ROTULO_TIPO_VAGA;
   protected readonly totalVagas = TOTAL_VAGAS;
   protected readonly valor = valorDoEvento;
-  /** Cópia editável da escala; volta à do grupo quando ele muda (outro grupo ou salvo). */
-  protected readonly vagas = linkedSignal<readonly Vaga[]>(() => this.grupo().vagas);
-  protected readonly tentouFechar = linkedSignal(() => (this.grupo(), false));
-  /** A composição das vagas está aberta para edição; fecha quando o grupo muda (outro ou salvo). */
-  protected readonly editando = linkedSignal(() => (this.grupo(), false));
-  protected readonly tentouSalvar = linkedSignal(() => (this.grupo(), false));
+  /**
+   * As vagas salvas do grupo. Só muda com outra lista de vagas (outro grupo ou escala salva): mudar
+   * só a data e hora do grupo mantém a mesma lista, e as escolhas não salvas continuam na tela.
+   */
+  private readonly vagasSalvas = computed(() => this.grupo().vagas);
+  /** Cópia editável da escala; volta à do grupo quando ela muda (outro grupo ou salvo). */
+  protected readonly vagas = linkedSignal<readonly Vaga[]>(() => this.vagasSalvas());
+  protected readonly tentouFechar = linkedSignal(() => (this.vagasSalvas(), false));
+  /** A composição das vagas está aberta para edição; fecha quando a escala muda (outro grupo ou salvo). */
+  protected readonly editando = linkedSignal(() => (this.vagasSalvas(), false));
+  protected readonly tentouSalvar = linkedSignal(() => (this.vagasSalvas(), false));
   /** Quem saiu de uma vaga porque a classe dela mudou ("Ana-MTK (vaga 1)"), até salvar. */
-  protected readonly saidas = linkedSignal<readonly string[]>(() => (this.grupo(), []));
+  protected readonly saidas = linkedSignal<readonly string[]>(() => (this.vagasSalvas(), []));
   protected readonly pendencias = computed(() => pendenciasComposicao(this.vagas()));
   /** Erros da composição por campo, visíveis depois de tentar salvar. */
   protected readonly erros = computed(

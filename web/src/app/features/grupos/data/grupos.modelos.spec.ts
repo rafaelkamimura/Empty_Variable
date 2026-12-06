@@ -7,8 +7,10 @@ import {
   corpoEscala,
   faltamObrigatorias,
   type Grupo,
+  horarioDe,
   partidaDe,
   pendenciasComposicao,
+  pendenciasReagendamento,
   type PersonagemGrupo,
   preenchidas,
   resumoReservas,
@@ -60,6 +62,26 @@ describe("Regras dos grupos de instância", () => {
     expect(resumoReservas(vagas, "SECUNDARIA", classesGrupo)).toBe("Nenhuma");
     expect(partidaDe("2026-11-24T20:30")).toBe("2026-11-24T20:30:00-03:00");
     expect(partidaDe("")).toBeNull();
+  });
+
+  it("horário do grupo no campo: ISO com fuso vira datetime-local de São Paulo, ida e volta", () => {
+    expect(horarioDe("2026-12-06T23:00:00.000Z")).toBe("2026-12-06T20:00");
+    expect(horarioDe("2026-12-07T01:00:00.000Z")).toBe("2026-12-06T22:00");
+    expect(Date.parse(partidaDe(horarioDe("2026-12-07T01:00:00.000Z"))!)).toBe(
+      Date.parse("2026-12-07T01:00:00.000Z"),
+    );
+    expect(horarioDe("")).toBe("");
+  });
+
+  it("reagendar: pede data futura e diferente da atual", () => {
+    const atual = "2026-12-06T23:00:00.000Z";
+    const agora = Date.parse("2026-12-06T19:00:00.000Z");
+    const mensagem = (horario: string) => pendenciasReagendamento(horario, atual, agora)[0]?.mensagem;
+    expect(mensagem("")).toBe("Informe a data e a hora.");
+    expect(mensagem("2026-13-40T99:99")).toBe("Informe a data e a hora.");
+    expect(mensagem("2026-12-06T15:00")).toBe("Escolha uma data e hora no futuro.");
+    expect(mensagem("2026-12-06T20:00")).toBe("Escolha um horário diferente do atual.");
+    expect(pendenciasReagendamento("2026-12-06T22:00", atual, agora)).toEqual([]);
   });
 
   it("corpo da escala leva a ocupação que a tela viu", () => {

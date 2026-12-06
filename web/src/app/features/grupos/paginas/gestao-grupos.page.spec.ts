@@ -299,6 +299,79 @@ describe("GestaoGruposPage", () => {
     expect(botao(el, "Salvar escala")).toBeUndefined();
   });
 
+  it("mudar data e hora: valida o campo, salva o novo horário e mantém a escala não salva", async () => {
+    const { http, el, avisar } = iniciar("g-1");
+    await esperar();
+    // Uma escolha não salva na escala, para conferir que ela continua depois de reagendar.
+    const vaga1 = () => el.querySelector<HTMLSelectElement>("[data-vaga='0']")!;
+    vaga1().value = "p-ana";
+    vaga1().dispatchEvent(new Event("change"));
+    await esperar();
+
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-reagendar']")!.click();
+    await esperar();
+    const campo = () => el.querySelector<HTMLInputElement>("[data-testid='grupos-novo-horario']")!;
+    expect(document.activeElement).toBe(campo());
+    // Abre com o horário atual do grupo (23:30Z = 20:30 em São Paulo).
+    expect(campo().value).toBe("2026-11-24T20:30");
+
+    // O mesmo horário (e já no passado) não é enviado: o erro aparece no campo, que recebe o foco.
+    const salvar = () => el.querySelector<HTMLButtonElement>("[data-testid='grupos-salvar-horario']")!;
+    salvar().click();
+    await esperar();
+    http.expectNone("/api/gestao/grupos/g-1/reagendar");
+    expect(campo().getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(campo());
+
+    const novo = new Date(Date.now() + 86_400_000).toISOString().slice(0, 16);
+    campo().value = novo;
+    campo().dispatchEvent(new Event("input"));
+    await esperar();
+    salvar().click();
+    const req = http.expectOne("/api/gestao/grupos/g-1/reagendar");
+    expect(req.request.method).toBe("POST");
+    expect(req.request.body).toEqual({ agendadoEm: `${novo}:00-03:00` });
+    req.flush({ ...grupoAberto, agendadoEm: "2099-12-07T01:00:00.000Z", vagas: [...grupoAberto.vagas] });
+    await esperar();
+
+    expect(avisar).toHaveBeenCalledWith("Data e hora do grupo alteradas.");
+    const editor = el.querySelector("[data-testid='grupos-editor']")!;
+    expect(editor.textContent).toContain("06/12/2099 22:00");
+    expect(linkDoGrupo(el, "Torre da Constelação").textContent).toContain("06/12 22:00");
+    // O formulário fechou e a escolha não salva continua na vaga.
+    expect(el.querySelector("[data-testid='grupos-novo-horario']")).toBeNull();
+    expect(el.querySelector("[data-testid='grupos-reagendar']")).not.toBeNull();
+    expect(vaga1().value).toBe("p-ana");
+  });
+
+  it("mudar data e hora: erro da API fica no formulário; grupo cancelado não oferece a mudança", async () => {
+    const { http, el } = iniciar("g-1");
+    await esperar();
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-reagendar']")!.click();
+    await esperar();
+    const campo = el.querySelector<HTMLInputElement>("[data-testid='grupos-novo-horario']")!;
+    campo.value = new Date(Date.now() + 86_400_000).toISOString().slice(0, 16);
+    campo.dispatchEvent(new Event("input"));
+    await esperar();
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-salvar-horario']")!.click();
+    http
+      .expectOne("/api/gestao/grupos/g-1/reagendar")
+      .flush({ mensagem: "Este grupo foi cancelado." }, { status: 409, statusText: "Conflict" });
+    await esperar();
+    expect(el.textContent).toContain("A data e hora não foram alteradas");
+    expect(el.querySelector("[data-testid='grupos-novo-horario']")).not.toBeNull();
+
+    // Cancelado: o botão de mudar a data e hora some.
+    el.querySelector<HTMLButtonElement>("[data-testid='grupos-cancelar']")!.click();
+    await esperar();
+    http
+      .expectOne("/api/gestao/grupos/g-1/cancelar")
+      .flush({ ...grupoAberto, canceladoEm: "2026-11-23T15:00:00.000Z" });
+    await esperar();
+    expect(el.querySelector("[data-testid='grupos-reagendar']")).toBeNull();
+    expect(el.querySelector("[data-testid='grupos-novo-horario']")).toBeNull();
+  });
+
   it("cancelar grupo: sem confirmar não chama a API; erro da API aparece na tela", async () => {
     const semConfirmar = iniciar("g-1", false);
     await esperar();
