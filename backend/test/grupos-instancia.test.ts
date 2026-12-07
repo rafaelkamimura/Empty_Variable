@@ -182,6 +182,45 @@ describe("Gestão: composição e cancelamento de um grupo agendado", () => {
     await ctx.http().post(rota).set("Cookie", admin).set("Origin", ORIGEM).expect(201);
   });
 
+  it("a gestão escala dois personagens do mesmo jogador; o membro não entra com o segundo", async () => {
+    const jogador = await ctx.prisma.jogador.findFirstOrThrow({ where: { apelido: "Admin" } });
+    const personagemMagusId = (
+      await ctx.prisma.personagem.create({
+        data: { nome: "Admin-Magus", jogadorId: jogador.id, classeId: magusId },
+      })
+    ).id;
+    const participar = (vaga: number, personagemId: string) =>
+      ctx
+        .http()
+        .post(`/api/instancias-programadas/${grupoId}/participar`)
+        .set("Cookie", admin)
+        .set("Origin", ORIGEM)
+        .send({ vaga, personagemId });
+
+    await participar(1, personagemNinjaId).expect(201);
+    await participar(2, personagemMagusId).expect(409);
+    const comUm = vagasCom({ ...salvas[0]!, personagemId: personagemNinjaId });
+    expect(await vagasNoBanco()).toEqual(comUm);
+
+    const comDois = [...comUm];
+    comDois[1] = { ...livre(), personagemId: personagemMagusId };
+    await salvar({ vagas: comDois, fechar: true, ocupacaoAnterior: ocupacao(comUm) }).expect(200);
+
+    expect(await vagasNoBanco()).toEqual(comDois);
+  });
+
+  it("recusa o mesmo personagem em duas vagas", async () => {
+    const repetidas = vagasCom({ ...salvas[0]!, personagemId: personagemNinjaId });
+    repetidas[1] = { ...livre(), personagemId: personagemNinjaId };
+
+    const res = await salvar({ vagas: repetidas, fechar: false, ocupacaoAnterior: ocupacao(salvas) }).expect(
+      400,
+    );
+
+    expect((res.body as { message: string }).message).toContain("mesmo personagem");
+    expect(await vagasNoBanco()).toEqual(salvas);
+  });
+
   it("grupo fechado não aceita mais mudança na composição", async () => {
     await ctx.prisma.grupoInstancia.update({ where: { id: grupoId }, data: { fechadoEm: new Date() } });
 
