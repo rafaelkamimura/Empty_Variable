@@ -1,6 +1,7 @@
 // Grupos de instância (escala com 12 vagas): tipos do contrato e regras puras da gestão.
 // Uma vaga OBRIGATORIA precisa estar preenchida para fechar o grupo; uma SECUNDARIA reserva a
-// classe e pode ficar aberta; uma LIVRE aceita qualquer classe. Um personagem por jogador.
+// classe e pode ficar aberta; uma LIVRE aceita qualquer classe. A gestão pode escalar mais de um
+// personagem do mesmo jogador; pela inscrição, o membro entra com um só.
 // A composição (tipo, classe e importância de cada vaga) pode mudar enquanto o grupo está aberto.
 import type { Pendencia } from "../../../shared/utils/pendencias";
 
@@ -104,7 +105,7 @@ export const faltamObrigatorias = (vagas: readonly Vaga[]): number =>
 
 /**
  * Quem pode ocupar a vaga `i`: o ocupante atual, ou um personagem da classe da reserva (qualquer
- * classe, se livre) cujo jogador ainda não está em outra vaga.
+ * classe, se livre) que ainda não está em outra vaga. O jogador pode ter outro personagem no grupo.
  */
 export function candidatos(
   vagas: readonly Vaga[],
@@ -114,11 +115,10 @@ export function candidatos(
   const vaga = vagas[i];
   if (vaga === undefined) return [];
   const ocupados = new Set(vagas.flatMap((v, j) => (j !== i && v.personagemId ? [v.personagemId] : [])));
-  const jogadores = new Set(personagens.filter((p) => ocupados.has(p.id)).map((p) => p.jogadorId));
   return personagens.filter(
     (p) =>
       p.id === vaga.personagemId ||
-      (!jogadores.has(p.jogadorId) && (vaga.tipo === "LIVRE" || p.classeId === vaga.classeId)),
+      (!ocupados.has(p.id) && (vaga.tipo === "LIVRE" || p.classeId === vaga.classeId)),
   );
 }
 

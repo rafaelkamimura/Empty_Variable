@@ -285,6 +285,11 @@ class GruposInstanciaController {
     });
   }
 
+  /**
+   * Confere as classes e os ocupantes das vagas. A gestão pode escalar mais de um personagem do mesmo
+   * jogador (quem joga com duas contas); o mesmo personagem não ocupa duas vagas. Pela inscrição do
+   * membro (`participar`) continua valendo um personagem por jogador.
+   */
   private async validarVagas(tx: Tx, vagas: Vaga[]) {
     const classes = [...new Set(vagas.flatMap((vaga) => (vaga.classeId ? [vaga.classeId] : [])))];
     if (classes.length !== (await tx.classe.count({ where: { id: { in: classes }, ativa: true } }))) {
@@ -293,10 +298,13 @@ class GruposInstanciaController {
     const ids = vagas.flatMap((vaga) => (vaga.personagemId ? [vaga.personagemId] : []));
     const personagens = await tx.personagem.findMany({
       where: { ...personagemElegivel, id: { in: ids } },
-      select: { id: true, jogadorId: true, classeId: true },
+      select: { id: true, classeId: true },
     });
-    if (new Set(personagens.map((p) => p.jogadorId)).size !== ids.length) {
-      throw new BadRequestException("Use personagens ativos de jogadores vinculados, um por jogador.");
+    if (new Set(ids).size !== ids.length) {
+      throw new BadRequestException("O mesmo personagem não pode ocupar duas vagas.");
+    }
+    if (personagens.length !== ids.length) {
+      throw new BadRequestException("Use personagens ativos de jogadores vinculados.");
     }
     const porId = new Map(personagens.map((p) => [p.id, p]));
     if (

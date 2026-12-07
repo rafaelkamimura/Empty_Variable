@@ -34,14 +34,17 @@ export const personagensGrupo: PersonagemGrupo[] = [
 const comObrigatoria = (vagas: readonly Vaga[], i: number) => comVaga(vagas, i, { tipo: "OBRIGATORIA" });
 
 describe("Regras dos grupos de instância", () => {
-  it("candidatos: classe da reserva, um personagem por jogador, e o ocupante atual sempre", () => {
+  it("candidatos: classe da reserva, sem repetir personagem, e outro personagem do mesmo jogador serve", () => {
     let vagas = comVaga(comObrigatoria(vagasIniciais(), 0), 0, { classeId: "c-mtk", importancia: 5 });
     expect(candidatos(vagas, 0, personagensGrupo).map((p) => p.id)).toEqual(["p-ana", "p-beto"]);
     vagas = comVaga(vagas, 1, { personagemId: "p-ana2" });
-    // Ana já está na vaga 2: só o Beto serve na obrigatória.
-    expect(candidatos(vagas, 0, personagensGrupo).map((p) => p.id)).toEqual(["p-beto"]);
-    // Na vaga livre da Ana: qualquer personagem, inclusive outro da própria Ana.
+    // Ana já está na vaga 2 com outro personagem: a Ana-MTK ainda serve na obrigatória.
+    expect(candidatos(vagas, 0, personagensGrupo).map((p) => p.id)).toEqual(["p-ana", "p-beto"]);
+    // Na vaga livre da Ana: qualquer personagem que não esteja em outra vaga.
     expect(candidatos(vagas, 1, personagensGrupo).map((p) => p.id)).toEqual(["p-ana", "p-ana2", "p-beto"]);
+    vagas = comVaga(vagas, 0, { personagemId: "p-ana" });
+    expect(candidatos(vagas, 1, personagensGrupo).map((p) => p.id)).toEqual(["p-ana2", "p-beto"]);
+    expect(candidatos(vagas, 2, personagensGrupo).map((p) => p.id)).toEqual(["p-beto"]);
     expect(candidatos(vagas, 99, personagensGrupo)).toEqual([]);
   });
 
