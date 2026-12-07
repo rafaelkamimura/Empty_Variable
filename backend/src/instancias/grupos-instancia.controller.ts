@@ -195,6 +195,31 @@ class GruposInstanciaController {
     });
   }
 
+  /**
+   * Quem está escalado no grupo, na ordem das vagas, com a classe de cada personagem: é o que o
+   * registro da run usa para abrir já com a instância, a data e os participantes.
+   */
+  @Get(":id/escalados")
+  async escalados(@Param("id") valor: string) {
+    const id = uuid(valor, "Grupo");
+    const grupo = await this.prisma.grupoInstancia.findUnique({ where: { id }, include: { instancia } });
+    if (!grupo) throw new NotFoundException("Grupo não encontrado.");
+    const ids = lerVagas(grupo.vagas).flatMap((vaga) => (vaga.personagemId ? [vaga.personagemId] : []));
+    const personagens = await this.prisma.personagem.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, classeId: true },
+    });
+    const classes = new Map(personagens.map((p) => [p.id, p.classeId]));
+    return {
+      id: grupo.id,
+      instancia: grupo.instancia,
+      agendadoEm: grupo.agendadoEm,
+      fechadoEm: grupo.fechadoEm,
+      canceladoEm: grupo.canceladoEm,
+      escalados: ids.map((personagemId) => ({ personagemId, classeId: classes.get(personagemId) ?? null })),
+    };
+  }
+
   @Post()
   criar(@Body() corpo: unknown, @UsuarioAtual() usuario: Usuario) {
     const b = objeto(corpo);

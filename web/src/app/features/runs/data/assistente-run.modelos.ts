@@ -4,7 +4,51 @@ import type { VersaoParametros } from "../../../shared/dominio/cadastros";
 import type { Instancia } from "../../../shared/dominio/instancias";
 import type { RascunhoNag4eyes } from "./nag4eyes.modelos";
 import type { DestinoRegistro } from "./runs.api";
-import type { JogadorCadastro, RascunhoEmprestimo, RascunhoParticipante } from "./runs.modelos";
+import {
+  type JogadorCadastro,
+  novoParticipante,
+  type RascunhoEmprestimo,
+  type RascunhoParticipante,
+  type RascunhoRun,
+} from "./runs.modelos";
+
+/** Grupo agendado como GET /api/gestao/grupos/:id/escalados devolve. */
+export interface GrupoEscalado {
+  readonly id: string;
+  readonly instancia: { readonly id: string; readonly nome: string };
+  /** ISO com fuso. */
+  readonly agendadoEm: string;
+  readonly fechadoEm: string | null;
+  readonly canceladoEm: string | null;
+  /** Quem está nas vagas, na ordem delas, com a classe do personagem. */
+  readonly escalados: readonly { readonly personagemId: string; readonly classeId: string | null }[];
+}
+
+const FUSO_SAO_PAULO_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Pré-preenche o assistente com o grupo agendado: a data (dia do grupo em São Paulo) e quem está
+ * escalado, cada um com a classe do personagem (sem função escolhida, vale a padrão da classe). A
+ * instância fica a de `base`. Sem ninguém escalado, os participantes de `base` ficam. Resultado,
+ * encontro, empréstimos e drops continuam com o gestor.
+ */
+export function rascunhoDeGrupo(g: GrupoEscalado, base: RascunhoRun): RascunhoRun {
+  const instante = Date.parse(g.agendadoEm);
+  return {
+    ...base,
+    data: Number.isFinite(instante)
+      ? new Date(instante - FUSO_SAO_PAULO_MS).toISOString().slice(0, 10)
+      : base.data,
+    participantes:
+      g.escalados.length === 0
+        ? base.participantes
+        : g.escalados.map((e) => ({
+            ...novoParticipante(),
+            personagemId: e.personagemId,
+            classeId: e.classeId,
+          })),
+  };
+}
 
 const pct = (bp: number | undefined): string => (bp === undefined ? "" : `${bp / 100}%`);
 
@@ -40,13 +84,16 @@ export function credoresDe(
   return jogadores.filter((j) => j.id !== dono);
 }
 
-/** Instância do rascunho ou a Torre, se puderem receber runs; senão, a primeira disponível. */
+/**
+ * Instância de onde a run veio (rascunho do nag4eyes ou grupo agendado) ou a Torre, se puderem
+ * receber runs; senão, a primeira disponível.
+ */
 export function instanciaInicial(
   disponiveis: readonly Instancia[],
-  origem: RascunhoNag4eyes | null,
+  preferidaId: string | null,
 ): Instancia | undefined {
   return (
-    disponiveis.find((i) => origem !== null && i.id === origem.instancia?.id) ??
+    disponiveis.find((i) => preferidaId !== null && i.id === preferidaId) ??
     disponiveis.find((i) => i.codigo === "TORRE_CONSTELACAO") ??
     disponiveis[0]
   );

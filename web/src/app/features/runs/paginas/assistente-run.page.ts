@@ -60,7 +60,8 @@ const SEM_CATALOGOS: Catalogos = { jogadores: [], classes: [], instancias: [], i
  * Assistente de run (T-20) em 5 passos: dados → participantes → empréstimos → drops → revisão. A
  * prévia usa o mesmo motor da API (@betel/scoring). Com `id`, abre em modo correção (US-07), com
  * os parâmetros da run original (D17). Com `?rascunho=<id>`, pré-preenche com o rascunho do
- * nag4eyes e o envio o confirma. O que foi carregado fica num só `Carregavel<ContextoAssistente>`;
+ * nag4eyes e o envio o confirma. Com `?grupo=<id>`, pré-preenche com o grupo agendado (instância,
+ * data e quem está escalado) e o envio registra uma run nova. O que foi carregado fica num só `Carregavel<ContextoAssistente>`;
  * o rascunho, num signal à parte, editado sem mutação (edicao-run.ts).
  */
 @Component({
@@ -96,6 +97,8 @@ export class AssistenteRunPage implements OnInit, ComAlteracaoNaoSalva {
   readonly id = input<string | undefined>();
   /** Id do rascunho do nag4eyes que pré-preenche a run (?rascunho=...). */
   readonly rascunho = input<string | undefined>();
+  /** Id do grupo agendado que pré-preenche a run (?grupo=...). */
+  readonly grupo = input<string | undefined>();
 
   /** Funções de edição (edicao-run.ts), usadas no template com editar(). */
   protected readonly edicao = edicao;
@@ -186,7 +189,11 @@ export class AssistenteRunPage implements OnInit, ComAlteracaoNaoSalva {
     this.carga.set(carregando());
     this.inicial.set(null);
     try {
-      const r = await carregarAssistente(this.api, { correcaoDe: this.id(), rascunhoId: this.rascunho() });
+      const r = await carregarAssistente(this.api, {
+        correcaoDe: this.id(),
+        rascunhoId: this.rascunho(),
+        grupoId: this.grupo(),
+      });
       if (!r.ok) {
         this.carga.set(comErro(r.mensagem));
         return;

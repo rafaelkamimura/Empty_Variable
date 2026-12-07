@@ -58,6 +58,67 @@ describe("AssistenteRunPage", () => {
     expect(navegar).toHaveBeenCalledWith(["/gestao/runs", "run-9"]);
   });
 
+  it("a partir de um grupo agendado: pré-preenche data e escalados e registra uma run nova", async () => {
+    const { http, avisar } = configurar();
+    const navegar = spyOn(TestBed.inject(Router), "navigate").and.resolveTo(true);
+    const f = TestBed.createComponent(AssistenteRunPage);
+    f.componentRef.setInput("grupo", "g-1");
+    f.autoDetectChanges();
+    const el = f.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    catalogos(http);
+    await esperar();
+    http.expectOne("/api/gestao/grupos/g-1/escalados").flush({
+      id: "g-1",
+      instancia: { id: "i-torre", nome: "Torre da Constelação" },
+      agendadoEm: "2026-12-07T01:00:00.000Z",
+      fechadoEm: "2026-12-07T02:06:00.000Z",
+      canceladoEm: null,
+      escalados: [{ personagemId: "p-ana", classeId: "c-mtk" }],
+    });
+    await esperar();
+    http.expectOne((r) => r.url === "/api/classes").flush(classes);
+    await esperar();
+
+    expect(el.querySelector("[data-testid='runs-origem-grupo']")?.textContent).toContain(
+      "Torre da Constelação",
+    );
+    expect(el.querySelector("[data-testid='runs-origem-rascunho']")).toBeNull();
+
+    await irParaRevisao(el);
+    botao(el, "Registrar run").click();
+    const req = http.expectOne("/api/runs");
+    expect(req.request.body.data).toBe("2026-12-06");
+    expect(req.request.body.participantes.map((p: { personagemId: string }) => p.personagemId)).toEqual([
+      "p-ana",
+    ]);
+    req.flush({ runId: "run-9", avisosReducao: [] });
+    await esperar();
+    expect(avisar).toHaveBeenCalledWith("Run registrada.");
+    expect(navegar).toHaveBeenCalledWith(["/gestao/runs", "run-9"]);
+  });
+
+  it("grupo cancelado mostra o erro em vez do formulário", async () => {
+    const { http } = configurar();
+    const f = TestBed.createComponent(AssistenteRunPage);
+    f.componentRef.setInput("grupo", "g-1");
+    f.autoDetectChanges();
+    const el = f.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    catalogos(http);
+    await esperar();
+    http.expectOne("/api/gestao/grupos/g-1/escalados").flush({
+      id: "g-1",
+      instancia: { id: "i-torre", nome: "Torre da Constelação" },
+      agendadoEm: "2026-12-07T01:00:00.000Z",
+      fechadoEm: null,
+      canceladoEm: "2026-12-06T18:00:00.000Z",
+      escalados: [],
+    });
+    await esperar();
+    expect(el.textContent).toContain("Este grupo foi cancelado.");
+  });
+
   it("alteração não registrada: marca a tela como alterada e o beforeunload avisa; depois de registrar, não", async () => {
     const { http } = configurar();
     spyOn(TestBed.inject(Router), "navigate").and.resolveTo(true);

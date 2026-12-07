@@ -3,6 +3,7 @@ import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import type { Classe, ItemCatalogo, VersaoParametros } from "../../../shared/dominio/cadastros";
 import type { Instancia } from "../../../shared/dominio/instancias";
+import type { GrupoEscalado } from "./assistente-run.modelos";
 import type { DetalheRun, ResultadoDropsRun, RunResumo } from "./detalhe-run.modelos";
 import type { RascunhoNag4eyes, ResumoRascunhoNag4eyes } from "./nag4eyes.modelos";
 import type { JogadorCadastro } from "./runs.modelos";
@@ -53,6 +54,11 @@ export class RunsApi {
   }
   descartarRascunho(id: string): Promise<unknown> {
     return firstValueFrom(this.http.post(`/api/rascunhos-run/${id}/descartar`, {}));
+  }
+
+  /** Grupo agendado (gestão dos grupos) com quem está escalado, para pré-preencher a run. */
+  grupoEscalado(id: string): Promise<GrupoEscalado> {
+    return firstValueFrom(this.http.get<GrupoEscalado>(`/api/gestao/grupos/${id}/escalados`));
   }
 
   // ---- catálogos do assistente ----
