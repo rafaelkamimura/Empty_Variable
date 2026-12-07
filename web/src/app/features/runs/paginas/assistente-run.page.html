@@ -26,6 +26,16 @@
           }
         </ui-aviso>
       }
+      @if (ctx.grupo; as g) {
+        <ui-aviso tom="info" titulo="Grupo agendado" data-testid="runs-origem-grupo">
+          Data e participantes vieram do grupo de {{ g.instancia.nome }}. Confira, escolha o resultado e o
+          encontro e informe empréstimos e drops: nada pontua até o registro.
+          @if (run().instanciaId !== g.instancia.id) {
+            A instância "{{ g.instancia.nome }}" não pode receber runs; escolha outra ou cadastre as funções
+            dela em Gestão → Instâncias.
+          }
+        </ui-aviso>
+      }
       @let r = run(); @let p = pend();
       <mat-stepper
         linear

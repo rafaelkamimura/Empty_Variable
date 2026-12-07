@@ -1,5 +1,6 @@
 // Gestão dos grupos: PATCH /api/gestao/grupos/:id (a escala e, depois da criação, a composição: tipo,
-// classe e importância), POST /api/gestao/grupos/:id/cancelar e POST /api/gestao/grupos/:id/reagendar.
+// classe e importância), POST /api/gestao/grupos/:id/cancelar, POST /api/gestao/grupos/:id/reagendar e
+// GET /api/gestao/grupos/:id/escalados.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ADMIN_DISCORD_ID, type Contexto, criarApp, ORIGEM } from "./suporte/app-de-teste.js";
 
@@ -232,6 +233,32 @@ describe("Gestão: composição e cancelamento de um grupo agendado", () => {
     }).expect(409);
 
     expect(await vagasNoBanco()).toEqual(salvas);
+  });
+
+  it("escalados: devolve instância, horário e quem está nas vagas com a classe do personagem", async () => {
+    const escaladas = vagasCom({ ...livre(), personagemId: personagemNinjaId });
+    await ctx.prisma.grupoInstancia.update({ where: { id: grupoId }, data: { vagas: escaladas } });
+    const membro = await ctx.login("700000000000000204", "membro");
+    const rota = `/api/gestao/grupos/${grupoId}/escalados`;
+
+    const res = await ctx.http().get(rota).set("Cookie", admin).expect(200);
+
+    const corpo = res.body as {
+      id: string;
+      instancia: { nome: string };
+      fechadoEm: string | null;
+      escalados: { personagemId: string; classeId: string | null }[];
+    };
+    expect(corpo.id).toBe(grupoId);
+    expect(corpo.instancia.nome).toBe("Torre sem Fim");
+    expect(corpo.fechadoEm).toBeNull();
+    expect(corpo.escalados).toEqual([{ personagemId: personagemNinjaId, classeId: ninjaId }]);
+    await ctx.http().get(rota).set("Cookie", membro).expect(403);
+    await ctx
+      .http()
+      .get("/api/gestao/grupos/0b8e6a1c-0000-4000-8000-000000000000/escalados")
+      .set("Cookie", admin)
+      .expect(404);
   });
 
   describe("reagendar", () => {

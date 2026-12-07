@@ -54,6 +54,19 @@
               (reagendar)="reagendar(g, $event)"
             />
           }
+          @if (g.fechadoEm !== null && g.canceladoEm === null) {
+            <div>
+              <a
+                uiBotao
+                variante="principal"
+                routerLink="/gestao/runs/nova"
+                [queryParams]="{ grupo: g.id }"
+                data-testid="grupos-registrar-run"
+              >
+                Registrar run
+              </a>
+            </div>
+          }
           <app-escala-grupo
             [grupo]="g"
             [opcoes]="c.opcoes"

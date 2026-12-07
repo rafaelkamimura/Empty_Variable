@@ -299,6 +299,29 @@ describe("GestaoGruposPage", () => {
     expect(botao(el, "Salvar escala")).toBeUndefined();
   });
 
+  it("registrar run: o grupo fechado leva ao registro da run com o grupo", async () => {
+    const ctx = configurar();
+    const f = TestBed.createComponent(GestaoGruposPage);
+    f.componentRef.setInput("grupo", "g-1");
+    const el = f.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    f.autoDetectChanges();
+    const fechado = { ...grupoAberto, fechadoEm: "2026-11-23T15:00:00.000Z" };
+    ctx.http.expectOne("/api/gestao/grupos").flush([fechado, outroGrupo]);
+    ctx.http.expectOne("/api/gestao/grupos/opcoes").flush(opcoes);
+    await esperar();
+
+    const link = el.querySelector<HTMLAnchorElement>("[data-testid='grupos-registrar-run']")!;
+    expect(link.textContent).toContain("Registrar run");
+    expect(link.getAttribute("href")).toContain("/gestao/runs/nova?grupo=g-1");
+  });
+
+  it("registrar run: grupo aberto não oferece o registro da run", async () => {
+    const { el } = iniciar("g-1");
+    await esperar();
+    expect(el.querySelector("[data-testid='grupos-registrar-run']")).toBeNull();
+  });
+
   it("mudar data e hora: valida o campo, salva o novo horário e mantém a escala não salva", async () => {
     const { http, el, avisar } = iniciar("g-1");
     await esperar();

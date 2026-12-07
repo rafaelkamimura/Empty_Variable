@@ -1,8 +1,8 @@
-// Carga do assistente de run: catálogos, parâmetros e o rascunho inicial (novo, do nag4eyes ou de
-// correção), num só objeto. Erros de HTTP sobem; os de regra voltam como mensagem.
+// Carga do assistente de run: catálogos, parâmetros e o rascunho inicial (novo, do nag4eyes, de um
+// grupo agendado ou de correção), num só objeto. Erros de HTTP sobem; os de regra voltam como mensagem.
 import type { Classe, ItemCatalogo, VersaoParametros } from "../../../shared/dominio/cadastros";
 import { type Instancia, recebeRun } from "../../../shared/dominio/instancias";
-import { instanciaInicial } from "./assistente-run.modelos";
+import { type GrupoEscalado, instanciaInicial, rascunhoDeGrupo } from "./assistente-run.modelos";
 import { rascunhoDeRun } from "./detalhe-run.modelos";
 import { type RascunhoNag4eyes, rascunhoDeNag4eyes } from "./nag4eyes.modelos";
 import type { RunsApi } from "./runs.api";
@@ -27,6 +27,8 @@ export interface ContextoAssistente {
   readonly correcaoDe: string | null;
   /** Rascunho do nag4eyes que pré-preencheu a run, ou null. */
   readonly origem: RascunhoNag4eyes | null;
+  /** Grupo agendado que pré-preencheu a run, ou null. */
+  readonly grupo: GrupoEscalado | null;
 }
 
 export type CargaAssistente =
@@ -40,7 +42,7 @@ export function catalogosDe(c: ContextoAssistente): Catalogos {
 
 export async function carregarAssistente(
   api: RunsApi,
-  opcoes: { readonly correcaoDe?: string; readonly rascunhoId?: string },
+  opcoes: { readonly correcaoDe?: string; readonly rascunhoId?: string; readonly grupoId?: string },
 ): Promise<CargaAssistente> {
   const [jogadores, instancias, itens, versoes] = await Promise.all([
     api.jogadores(),
@@ -50,19 +52,20 @@ export async function carregarAssistente(
   ]);
   const base = { jogadores, instancias, itens };
   return opcoes.correcaoDe === undefined
-    ? carregarNova(api, base, versoes, opcoes.rascunhoId)
+    ? carregarNova(api, base, versoes, opcoes.rascunhoId, opcoes.grupoId)
     : carregarCorrecao(api, base, versoes, opcoes.correcaoDe);
 }
 
 type Base = Pick<ContextoAssistente, "jogadores" | "instancias" | "itens">;
 const semParametros: CargaAssistente = { ok: false, mensagem: "Nenhuma versão de parâmetros encontrada." };
 
-/** Run nova, talvez a partir de um rascunho do nag4eyes. */
+/** Run nova, talvez a partir de um rascunho do nag4eyes ou, sem ele, de um grupo agendado. */
 async function carregarNova(
   api: RunsApi,
   base: Base,
   versoes: readonly VersaoParametros[],
   rascunhoId: string | undefined,
+  grupoId: string | undefined,
 ): Promise<CargaAssistente> {
   const config = versoes[0];
   if (config === undefined) return semParametros;
@@ -72,8 +75,16 @@ async function carregarNova(
     if (origem.status !== "PENDENTE")
       return { ok: false, mensagem: "Este rascunho já foi confirmado ou descartado." };
   }
+  let grupo: GrupoEscalado | null = null;
+  if (origem === null && grupoId) {
+    grupo = await api.grupoEscalado(grupoId);
+    if (grupo.canceladoEm !== null) return { ok: false, mensagem: "Este grupo foi cancelado." };
+  }
   // CT-146: só instâncias ativas e com funções recebem run.
-  const inicial = instanciaInicial(base.instancias.filter(recebeRun), origem);
+  const inicial = instanciaInicial(
+    base.instancias.filter(recebeRun),
+    origem?.instancia?.id ?? grupo?.instancia.id ?? null,
+  );
   if (inicial === undefined)
     return {
       ok: false,
@@ -83,8 +94,13 @@ async function carregarNova(
   const classes = await api.classes(inicial.id);
   return {
     ok: true,
-    contexto: { ...base, classes, config, correcaoDe: null, origem },
-    run: origem === null ? vazio : rascunhoDeNag4eyes(origem, vazio),
+    contexto: { ...base, classes, config, correcaoDe: null, origem, grupo },
+    run:
+      origem !== null
+        ? rascunhoDeNag4eyes(origem, vazio)
+        : grupo !== null
+          ? rascunhoDeGrupo(grupo, vazio)
+          : vazio,
   };
 }
 
@@ -101,7 +117,14 @@ async function carregarCorrecao(
   const config = versoes.find((v) => v.id === run.config.id);
   if (config === undefined) return semParametros;
   const classes = await api.classes(run.versaoInstancia.instancia.id);
-  const contexto: ContextoAssistente = { ...base, classes, config, correcaoDe: id, origem: null };
+  const contexto: ContextoAssistente = {
+    ...base,
+    classes,
+    config,
+    correcaoDe: id,
+    origem: null,
+    grupo: null,
+  };
   return {
     ok: true,
     contexto,
