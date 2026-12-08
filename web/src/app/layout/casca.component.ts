@@ -13,6 +13,7 @@ import { TopoComponent } from "./topo.component";
 const ITENS_MENU: readonly ItemMenu[] = [
   { rota: "/loja", rotulo: "Loja", icone: "sacola" },
   { rota: "/instancias-programadas", rotulo: "Instâncias", icone: "usuarios" },
+  { rota: "/eventos", rotulo: "Eventos", icone: "calendario" },
   { rota: "/farm", rotulo: "Diário de farm", icone: "ampulheta" },
   { rota: "/simulador", rotulo: "Simulação de dano", icone: "espadas" },
   { rota: "/datamine", rotulo: "Patches do cliente", icone: "caixa" },

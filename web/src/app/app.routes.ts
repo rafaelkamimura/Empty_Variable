@@ -8,6 +8,7 @@ import { ROTAS_DATAMINE } from "./features/datamine/datamine.routes";
 import { ROTAS_FARM } from "./features/farm/farm.routes";
 import { ROTAS_LOJA } from "./features/loja/loja.routes";
 import { ROTAS_NEBULA } from "./features/nebula/nebula.routes";
+import { ROTAS_EVENTOS } from "./features/eventos/eventos.routes";
 import { ROTAS_ESTOQUE } from "./features/estoque/estoque.routes";
 import { ROTAS_GESTAO } from "./features/gestao/gestao.routes";
 import { ROTAS_GRUPOS } from "./features/grupos/grupos.routes";
@@ -38,6 +39,7 @@ const rotasCompletas: Routes = [
   ...ROTAS_NEBULA,
   ...ROTAS_DATAMINE,
   ...ROTAS_SIMULADOR,
+  ...ROTAS_EVENTOS,
 
   // ---- Gestão (gestor e admin, D37) ----
   ...ROTAS_GESTAO,

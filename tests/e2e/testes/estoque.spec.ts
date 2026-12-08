@@ -42,6 +42,7 @@ test("estoque registra as entradas e a Loja mostra o saldo do catálogo", async 
   await expect(page.getByRole("navigation", { name: "Menu principal" }).getByRole("link")).toHaveText([
     "Loja",
     "Instâncias",
+    "Eventos",
     "Diário de farm",
     "Simulação de dano",
     "Patches do cliente",
@@ -117,6 +118,7 @@ test("estoque registra as entradas e a Loja mostra o saldo do catálogo", async 
   await expect(page.getByRole("navigation", { name: "Menu principal" }).getByRole("link")).toHaveText([
     "Loja",
     "Instâncias",
+    "Eventos",
     "Diário de farm",
     "Simulação de dano",
     "Patches do cliente",

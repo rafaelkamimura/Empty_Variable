@@ -1,0 +1,174 @@
+<ui-pagina
+  [titulo]="id() ? 'Editar evento' : 'Novo evento'"
+  subtitulo="Monte a página em blocos. Ela só aparece para os membros depois de publicada."
+>
+  <a uiBotao slot="acao" variante="fantasma" routerLink="/eventos">Todos os eventos</a>
+  @if (rascunho()) {
+    <button
+      uiBotao
+      slot="acao"
+      type="button"
+      data-testid="evento-previa"
+      [attr.aria-pressed]="previa()"
+      (click)="previa.set(!previa())"
+    >
+      {{ previa() ? "Voltar a editar" : "Pré-visualizar" }}
+    </button>
+  }
+
+  <ui-estado [valor]="carga()" [estaVazio]="nunca" (tentarNovamente)="carregar(id())">
+    <ng-template uiEstadoPronto [tipo]="carga()">
+      @let r = rascunho()!;
+      @if (salvo(); as e) {
+        <p class="situacao" data-testid="evento-situacao">
+          @if (e.publicadoEm) {
+            <ui-badge tom="sucesso">Publicado</ui-badge>
+            <span>desde {{ e.publicadoEm | date: "dd/MM/yyyy" }}</span>
+          } @else {
+            <ui-badge tom="alerta">Rascunho</ui-badge>
+            <span>só a gestão vê</span>
+          }
+          <a [routerLink]="['/eventos', e.slug]">Ver a página</a>
+        </p>
+      }
+
+      @if (previa()) {
+        <section class="previa" aria-label="Pré-visualização">
+          <h2>{{ conteudo().titulo || "Sem título" }}</h2>
+          @if (conteudo().resumo) {
+            <p>{{ conteudo().resumo }}</p>
+          }
+          <app-conteudo-evento [conteudo]="conteudo()" />
+        </section>
+      } @else {
+        <ui-cartao>
+          <h2 slot="cabecalho">Cabeçalho</h2>
+          <app-editor-cabecalho-evento
+            [conteudo]="r"
+            [erroTitulo]="tentou() ? pendencias().titulo : undefined"
+            (conteudoChange)="rascunho.set($event)"
+          />
+        </ui-cartao>
+
+        @for (s of r.secoes; track s.chave; let i = $index) {
+          <ui-cartao [attr.data-testid]="'evento-secao-' + i" data-secao>
+            <div slot="cabecalho" class="topo-secao">
+              <h2>
+                Seção {{ i + 1 }} <ui-badge tom="acento">{{ blocos[s.tipo].nome }}</ui-badge>
+              </h2>
+              <span class="acoes">
+                <button
+                  uiBotao
+                  variante="fantasma"
+                  tamanho="p"
+                  type="button"
+                  [disabled]="i === 0"
+                  [attr.aria-label]="'Subir seção ' + (i + 1)"
+                  (click)="moverSecao(i, -1)"
+                >
+                  Subir
+                </button>
+                <button
+                  uiBotao
+                  variante="fantasma"
+                  tamanho="p"
+                  type="button"
+                  [disabled]="i === r.secoes.length - 1"
+                  [attr.aria-label]="'Descer seção ' + (i + 1)"
+                  (click)="moverSecao(i, 1)"
+                >
+                  Descer
+                </button>
+                <button
+                  uiBotao
+                  variante="fantasma"
+                  tamanho="p"
+                  type="button"
+                  data-acao="remover"
+                  [attr.aria-label]="'Remover seção ' + (i + 1)"
+                  (click)="removerSecao(i)"
+                >
+                  Remover
+                </button>
+              </span>
+            </div>
+            <app-editor-secao-evento [secao]="s" (secaoChange)="mudarSecao(i, $event)" />
+          </ui-cartao>
+        }
+
+        @if (r.secoes.length < maximoSecoes) {
+          <ui-cartao>
+            <h2 slot="cabecalho">Adicionar seção</h2>
+            <div class="nova">
+              <ui-campo rotulo="Tipo de bloco" [dica]="blocos[tipoNovo()].descricao">
+                <select uiCampo [value]="tipoNovo()" (change)="tipoNovo.set(tipo($event))">
+                  @for (t of tipos; track t) {
+                    <option [value]="t" [selected]="t === tipoNovo()">{{ blocos[t].nome }}</option>
+                  }
+                </select>
+              </ui-campo>
+              <button uiBotao type="button" data-acao="adicionar-secao" (click)="adicionarSecao()">
+                Adicionar seção
+              </button>
+            </div>
+          </ui-cartao>
+        }
+      }
+
+      @if (erro(); as mensagem) {
+        <ui-aviso tom="erro" titulo="Não foi possível salvar">{{ mensagem }}</ui-aviso>
+      }
+
+      <div class="barra">
+        <button
+          uiBotao
+          variante="principal"
+          type="button"
+          data-testid="evento-salvar"
+          [carregando]="enviando() === 'salvar'"
+          [disabled]="!!enviando()"
+          (click)="salvar()"
+        >
+          {{ salvo() ? "Salvar" : "Salvar rascunho" }}
+        </button>
+        @if (salvo()?.publicadoEm) {
+          <button
+            uiBotao
+            type="button"
+            data-testid="evento-despublicar"
+            [carregando]="enviando() === 'despublicar'"
+            [disabled]="!!enviando()"
+            (click)="salvar(false)"
+          >
+            Voltar para rascunho
+          </button>
+        } @else {
+          <button
+            uiBotao
+            type="button"
+            data-testid="evento-publicar"
+            [carregando]="enviando() === 'publicar'"
+            [disabled]="!!enviando()"
+            (click)="salvar(true)"
+          >
+            Salvar e publicar
+          </button>
+        }
+        @if (salvo()) {
+          <button
+            uiBotao
+            variante="perigo"
+            type="button"
+            class="excluir"
+            data-testid="evento-excluir"
+            [carregando]="enviando() === 'excluir'"
+            [disabled]="!!enviando()"
+            (click)="excluir()"
+          >
+            Excluir evento
+          </button>
+        }
+      </div>
+    </ng-template>
+  </ui-estado>
+</ui-pagina>

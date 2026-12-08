@@ -1,0 +1,79 @@
+ui-estado {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  color: var(--texto-forte);
+  font-size: var(--fs-l);
+}
+
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.topo-secao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.acoes,
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.nova {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+}
+
+.nova ui-campo {
+  flex: 1 1 240px;
+}
+
+.previa {
+  display: grid;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px dashed var(--borda-forte);
+  border-radius: var(--raio-g);
+}
+
+.previa > h2 {
+  font-size: var(--fs-2xl);
+}
+
+.previa > p {
+  max-width: 80ch;
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.barra {
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--borda);
+}
+
+@container conteudo (min-width: 601px) {
+  .excluir {
+    margin-left: auto;
+  }
+}

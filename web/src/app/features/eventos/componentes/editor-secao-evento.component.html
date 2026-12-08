@@ -1,0 +1,125 @@
+@let s = secao();
+@let b = bloco();
+<ui-campo rotulo="Título da seção">
+  <input uiCampo maxlength="80" [value]="s.titulo" (input)="mudar({ titulo: valor($event) })" />
+</ui-campo>
+<ui-campo rotulo="Atalho no menu" dica="Vazio: a seção fica fora do menu da página.">
+  <input uiCampo maxlength="24" [value]="s.atalho" (input)="mudar({ atalho: valor($event) })" />
+</ui-campo>
+<ui-campo rotulo="Introdução">
+  <textarea
+    uiCampo
+    rows="2"
+    maxlength="400"
+    [value]="s.introducao"
+    (input)="mudar({ introducao: valor($event) })"
+  ></textarea>
+</ui-campo>
+
+@if (b.fixo) {
+  <p class="ajuda">Os dois primeiros times se enfrentam na semifinal 1; os dois últimos, na semifinal 2.</p>
+}
+@for (item of s.itens; track item.chave; let n = $index) {
+  <ui-grupo-campos [legenda]="b.item + ' ' + (n + 1)" data-linha>
+    @if (b.campos.destaque; as rotulo) {
+      <ui-campo [rotulo]="rotulo">
+        <input
+          uiCampo
+          maxlength="16"
+          [value]="item.destaque"
+          (input)="mudarItem(n, { destaque: valor($event) })"
+        />
+      </ui-campo>
+    }
+    @if (b.campos.titulo; as rotulo) {
+      <ui-campo [rotulo]="rotulo">
+        <input
+          uiCampo
+          maxlength="80"
+          [value]="item.titulo"
+          (input)="mudarItem(n, { titulo: valor($event) })"
+        />
+      </ui-campo>
+    }
+    @if (b.tom) {
+      <ui-campo rotulo="Cor">
+        <select uiCampo [value]="item.tom" (change)="mudarItem(n, { tom: tom($event) })">
+          @for (t of tons; track t.valor) {
+            <option [value]="t.valor" [selected]="t.valor === item.tom">{{ t.nome }}</option>
+          }
+        </select>
+      </ui-campo>
+    }
+    @if (b.campos.texto; as rotulo) {
+      <ui-campo [rotulo]="rotulo">
+        <textarea
+          uiCampo
+          rows="3"
+          maxlength="600"
+          [value]="item.texto"
+          (input)="mudarItem(n, { texto: valor($event) })"
+        ></textarea>
+      </ui-campo>
+    }
+    @if (b.campos.lista; as rotulo) {
+      <ui-campo [rotulo]="rotulo">
+        <textarea
+          uiCampo
+          rows="3"
+          [value]="item.lista"
+          (input)="mudarItem(n, { lista: valor($event) })"
+        ></textarea>
+      </ui-campo>
+    }
+    @if (!b.fixo) {
+      <ng-container ngProjectAs="[slot=acoes]">
+        <button
+          uiBotao
+          variante="fantasma"
+          tamanho="p"
+          type="button"
+          [disabled]="n === 0"
+          [attr.aria-label]="'Subir ' + b.item + ' ' + (n + 1)"
+          (click)="moverItem(n, -1)"
+        >
+          Subir
+        </button>
+        <button
+          uiBotao
+          variante="fantasma"
+          tamanho="p"
+          type="button"
+          [disabled]="n === s.itens.length - 1"
+          [attr.aria-label]="'Descer ' + b.item + ' ' + (n + 1)"
+          (click)="moverItem(n, 1)"
+        >
+          Descer
+        </button>
+        @if (s.itens.length > 1) {
+          <button
+            uiBotao
+            variante="fantasma"
+            tamanho="p"
+            type="button"
+            data-acao="remover"
+            [attr.aria-label]="'Remover ' + b.item + ' ' + (n + 1)"
+            (click)="removerItem(n)"
+          >
+            Remover
+          </button>
+        }
+      </ng-container>
+    }
+  </ui-grupo-campos>
+}
+@if (!b.fixo && s.itens.length < maximo) {
+  <div>
+    <button uiBotao type="button" data-acao="adicionar" (click)="adicionarItem()">
+      Adicionar {{ b.item.toLowerCase() }}
+    </button>
+  </div>
+}
+
+<ui-campo rotulo="Notas ao fim da seção" dica="Uma por linha.">
+  <textarea uiCampo rows="2" [value]="s.notas" (input)="mudar({ notas: valor($event) })"></textarea>
+</ui-campo>
