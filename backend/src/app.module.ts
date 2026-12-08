@@ -4,6 +4,7 @@ import { AuditoriaModule } from "./auditoria/auditoria.service.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { CadastrosModule } from "./cadastros/cadastros.module.js";
 import { DatamineModule } from "./datamine/datamine.controller.js";
+import { EventosModule } from "./eventos/eventos.controller.js";
 import { EstoqueModule } from "./estoque/estoque.module.js";
 import { FarmModule } from "./farm/farm.controller.js";
 import { LojaModule } from "./loja/loja.module.js";
@@ -51,6 +52,7 @@ export class ConfiguracaoModule {}
     ImagensModule,
     InstanciasModule,
     GruposInstanciaModule,
+    EventosModule,
     IntegracaoModule,
     NotificacoesModule,
     GruposProgramadosIntegracaoModule,

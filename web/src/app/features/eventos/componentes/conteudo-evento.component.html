@@ -1,0 +1,114 @@
+@let e = conteudo();
+@if (e.chamada) {
+  <p class="chamada">{{ e.chamada }}</p>
+}
+@if (e.destaques.length) {
+  <dl class="destaques">
+    @for (d of e.destaques; track $index) {
+      <div>
+        <dt>{{ d.rotulo }}</dt>
+        <dd>{{ d.valor }}</dd>
+      </div>
+    }
+  </dl>
+}
+
+@if (atalhos().length) {
+  <nav class="atalhos" aria-label="Seções do evento">
+    @for (a of atalhos(); track a.indice) {
+      <button uiBotao tamanho="p" type="button" (click)="irPara(a.indice)">{{ a.nome }}</button>
+    }
+  </nav>
+}
+
+@for (s of e.secoes; track $index; let i = $index) {
+  <section [attr.data-secao]="i" [attr.data-tipo]="s.tipo" [attr.aria-labelledby]="idTitulo(i)">
+    <h2 [id]="idTitulo(i)" tabindex="-1">{{ s.titulo }}</h2>
+    @if (s.introducao) {
+      <p class="introducao">{{ s.introducao }}</p>
+    }
+
+    @switch (s.tipo) {
+      @case ("passos") {
+        <ol class="passos">
+          @for (item of s.itens; track $index) {
+            <li>
+              <div>
+                <strong>{{ item.titulo }}</strong>
+                @if (item.texto) {
+                  <span>{{ item.texto }}</span>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      }
+      @case ("cartoes") {
+        <div class="grade">
+          @for (item of s.itens; track $index) {
+            <ui-cartao>
+              <h3>{{ item.titulo }}</h3>
+              @if (item.texto) {
+                <p>{{ item.texto }}</p>
+              }
+              @if (item.lista.length) {
+                <ul>
+                  @for (linha of item.lista; track $index) {
+                    <li>{{ linha }}</li>
+                  }
+                </ul>
+              }
+            </ui-cartao>
+          }
+        </div>
+      }
+      @case ("placar") {
+        <div class="grade">
+          @for (item of s.itens; track $index) {
+            <ui-cartao class="resultado" [attr.data-tom]="item.tom || null">
+              <strong class="placar">{{ item.destaque }}</strong>
+              @if (item.lista.length) {
+                <span class="marcadores">
+                  @for (linha of item.lista; track $index) {
+                    <span>{{ linha }}</span>
+                  }
+                </span>
+              }
+              <h3>{{ item.titulo }}</h3>
+              @if (item.texto) {
+                <p>{{ item.texto }}</p>
+              }
+            </ui-cartao>
+          }
+        </div>
+      }
+      @case ("sequencia") {
+        <ol class="sequencia">
+          @for (item of s.itens; track $index; let n = $index) {
+            <li [attr.data-tom]="item.tom || null">{{ n + 1 }} · {{ item.titulo }}</li>
+          }
+        </ol>
+      }
+      @case ("lista") {
+        <ui-cartao>
+          <ul>
+            @for (item of s.itens; track $index) {
+              <li>{{ item.texto }}</li>
+            }
+          </ul>
+        </ui-cartao>
+      }
+      @case ("chave") {
+        <app-chave-evento [times]="s.itens" />
+      }
+    }
+
+    @for (nota of s.notas; track $index) {
+      <p class="nota">{{ nota }}</p>
+    }
+  </section>
+}
+
+@if (e.rodape) {
+  <footer>{{ e.rodape }}</footer>
+}

@@ -87,6 +87,7 @@ model Usuario {
 
   versoesInstancia VersaoInstancia[]
   gruposCriados    GrupoInstancia[]
+  eventosCriados   Evento[]
 
   rascunhosRunDecididos RascunhoRun[]
 
@@ -1160,4 +1161,27 @@ model PatchCliente {
 
   @@index([dataPatch])
   @@map("patch_cliente")
+}
+
+/// Página de evento do clã (CMS simples): o gestor edita, os membros leem o que está publicado.
+/// `destaques` e `secoes` seguem o formato validado em backend/src/eventos/conteudo-evento.ts.
+model Evento {
+  id           String    @id @default(uuid()) @db.Uuid
+  slug         String    @unique
+  titulo       String
+  chamada      String    @default("")
+  resumo       String    @default("")
+  rodape       String    @default("")
+  destaques    Json
+  secoes       Json
+  /// Nulo enquanto for rascunho (só o gestor vê).
+  publicadoEm  DateTime? @map("publicado_em") @db.Timestamptz(3)
+  criadoPorId  String?   @map("criado_por_id") @db.Uuid
+  criadoEm     DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm DateTime  @default(now()) @map("atualizado_em") @db.Timestamptz(3)
+
+  criadoPor Usuario? @relation(fields: [criadoPorId], references: [id], onDelete: SetNull)
+
+  @@index([publicadoEm])
+  @@map("evento")
 }

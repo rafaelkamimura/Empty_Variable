@@ -72,6 +72,7 @@ export const ICONES = {
     { c: [15.5, 9.5, 1.3] },
   ],
   armadura: [{ d: "M8 3h8l4 3-2 4.5-2-1V21H8V9.5l-2 1L4 6z" }, { d: "M10 3a2 2 0 0 0 4 0" }],
+  calendario: [{ d: "M4 6h16v15H4z" }, { d: "M4 10.5h16" }, { d: "M8 3v5" }, { d: "M16 3v5" }],
   ampulheta: [
     { d: "M6 3h12" },
     { d: "M6 21h12" },

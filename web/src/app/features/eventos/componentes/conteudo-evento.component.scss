@@ -1,0 +1,208 @@
+:host {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  max-width: 900px;
+  line-height: 1.6;
+}
+
+.chamada {
+  margin: 0;
+  color: var(--acento);
+  font-weight: 700;
+}
+
+.destaques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: 0;
+}
+
+.destaques div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: var(--esp-2) var(--esp-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-g);
+  background: var(--cartao);
+}
+
+.destaques dd {
+  margin: 0;
+  color: var(--texto-forte);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.destaques dt {
+  color: var(--texto-suave);
+  font-size: var(--fs-s);
+}
+
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+section {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding-top: var(--esp-4);
+}
+
+h2 {
+  margin: 0;
+  color: var(--texto-forte);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  margin: 0 0 var(--esp-1);
+  color: var(--texto-forte);
+  font-size: var(--fs-l);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.introducao {
+  max-width: 80ch;
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+ui-cartao p,
+ui-cartao ul {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+ui-cartao ul {
+  padding-left: var(--esp-4);
+}
+
+ui-cartao p + ul {
+  margin-top: var(--esp-1);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--esp-3);
+}
+
+.passos {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.passos li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-g);
+  background: var(--cartao);
+  counter-increment: passo;
+}
+
+.passos li::before {
+  content: counter(passo);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--raio-total);
+  background: var(--acento-degrade);
+  color: var(--sobre-acento);
+  font-weight: 700;
+}
+
+.passos div {
+  display: grid;
+  min-width: 0;
+  color: var(--texto-suave);
+}
+
+.passos strong {
+  color: var(--texto-forte);
+}
+
+/* O tom só reforça: o texto do item (Vitória, Ban X…) já diz o que é (§2.2). */
+[data-tom="positivo"] {
+  --tom-item: var(--sucesso);
+}
+
+[data-tom="neutro"] {
+  --tom-item: var(--alerta);
+}
+
+[data-tom="negativo"] {
+  --tom-item: var(--erro);
+}
+
+.resultado {
+  text-align: center;
+}
+
+.placar {
+  display: block;
+  color: var(--tom-item, var(--acento));
+  font-size: var(--fs-2xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.marcadores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--esp-2);
+  margin: var(--esp-3) 0 var(--esp-2);
+}
+
+.marcadores span,
+.sequencia li {
+  padding: var(--esp-1) var(--esp-3);
+  border: 2px solid currentcolor;
+  border-radius: var(--raio-m);
+  color: var(--tom-item, var(--acento));
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.sequencia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nota {
+  max-width: 80ch;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--fs-s);
+}
+
+footer {
+  margin-top: var(--esp-5);
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--borda);
+  color: var(--texto-apagado);
+  font-size: var(--fs-s);
+}
