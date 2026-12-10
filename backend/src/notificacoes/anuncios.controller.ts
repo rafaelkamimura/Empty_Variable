@@ -50,7 +50,10 @@ export class AnunciosController {
       take: ANUNCIOS_LISTADOS,
       select: { id: true, dados: true, status: true, motivoFalha: true, criadaEm: true, confirmadaEm: true },
     });
-    return linhas.map(({ dados, ...linha }) => ({ ...linha, ...(dados as unknown as DadosAnuncio) }));
+    return linhas.map(({ dados, ...linha }) => {
+      const { autorDiscordId: _semUso, ...anuncio } = dados as unknown as DadosAnuncio;
+      return { ...linha, ...anuncio };
+    });
   }
 
   /** Corpo: `{ titulo, mensagem, mencionarTodos }`. Devolve o id do anúncio na fila. */
@@ -62,6 +65,7 @@ export class AnunciosController {
       mensagem: mensagemDoAnuncio(b["mensagem"]),
       mencionarTodos: booleano(b["mencionarTodos"], "mencionarTodos"),
       autor: admin.globalName ?? admin.discordUsername,
+      autorDiscordId: admin.discordId,
     };
     return this.prisma.$transaction(async (tx) => {
       const id = await this.notificacoes.registrarAvisoCanal(tx, { tipo: "ANUNCIO", dados });

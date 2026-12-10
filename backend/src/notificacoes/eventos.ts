@@ -215,6 +215,11 @@ export interface DadosAnuncio {
   mencionarTodos: boolean;
   /** Nome no Discord de quem publicou. */
   autor: string;
+  /**
+   * Discord ID de quem publicou: o nag4eyes põe o nome e o avatar dele no servidor no cabeçalho do
+   * anúncio. Sem ele (anúncios antigos) ou fora do servidor, o cabeçalho mostra só `autor`.
+   */
+  autorDiscordId?: string;
 }
 
 /** Avisos de canal, pelo `tipo` gravado na notificação. */

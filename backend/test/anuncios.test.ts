@@ -48,6 +48,7 @@ describe("Anúncios no Discord", () => {
       mensagem: "Primeira linha.\n\n**Segunda** linha.",
       mencionarTodos: true,
       autor: "admin",
+      autorDiscordId: ADMIN_DISCORD_ID,
     });
 
     const auditoria = await ctx.prisma.auditoria.findMany({ where: { acao: "ANUNCIO_PUBLICADO" } });
@@ -69,6 +70,8 @@ describe("Anúncios no Discord", () => {
         confirmadaEm: null,
       }),
     ]);
+
+    expect((await listar().expect(200)).body[0]).not.toHaveProperty("autorDiscordId");
 
     const lote = await integracao("reservar").expect(200);
     expect(lote.body.notificacoes).toEqual([
