@@ -1,4 +1,4 @@
-# Notificações por DM pelo bot nag4eyes
+# Notificações pelo bot nag4eyes (DMs e avisos de canal)
 
 O Empty Variable não tem bot nem chama outros sistemas. Para avisar um membro no Discord, ele grava a
 notificação numa caixa de saída (tabela `notificacao`) e o bot nag4eyes vem buscar, envia a DM e
@@ -27,6 +27,23 @@ Ninguém recebe aviso da própria ação: a compra, o cancelamento da própria c
 o envio de uma transferência não geram DM. Só recebe quem tem usuário ativo; jogador sem usuário não
 gera notificação. Movimentos de estoque não avisam ninguém.
 
+## Avisos de canal
+
+Um aviso de canal não tem destinatário: sai no lote com `discordId: null` e o nag4eyes publica no canal
+de anúncios configurado nele (`EMPTYVARIABLE_ANNOUNCEMENT_CHANNEL_ID`), com menção a `@everyone`. Usa a
+mesma fila, as mesmas confirmações e a mesma retenção das DMs.
+
+| Evento | Onde | Quando |
+|---|---|---|
+| `PATCH_CLIENTE` | publicação de um patch minerado (D63) | só na primeira publicação de cada chave; substituir o relatório não avisa de novo |
+
+O aviso é gravado na mesma transação que cria o patch. Os dados (`DadosPatchCliente` em `eventos.ts`)
+levam o título, o endereço da tela, as contagens e os nomes dos destaques, já normalizados a partir do
+resumo livre do rolatam-dm (`backend/src/datamine/aviso-patch.ts`).
+
+Um nag4eyes anterior a este tipo descarta itens sem `discordId` sem confirmar, e o aviso acaba como
+`FALHOU` por `sem confirmação`: o bot precisa ser atualizado antes de o Betel começar a gravar avisos de canal.
+
 ## Protocolo
 
 Rotas `@Integracao()` (`Authorization: Bearer <INTEGRACAO_TOKEN>`):
@@ -51,7 +68,7 @@ Corpo opcional `{ "limite": 1..100 }` (padrão 50). Devolve as pendentes mais an
 }
 ```
 
-Enquanto reservada, a notificação não volta em outro lote. Sem confirmação até a reserva vencer, ela
+`discordId` é `null` nos avisos de canal. Enquanto reservada, a notificação não volta em outro lote. Sem confirmação até a reserva vencer, ela
 volta com `tentativa` maior.
 
 ### `POST /api/integracao/notificacoes/confirmar`
