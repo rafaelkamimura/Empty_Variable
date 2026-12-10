@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { Prisma, StatusNotificacao } from "@prisma/client";
 import { CONFIGURACAO, type Configuracao } from "../configuracao.js";
 import { PrismaService, type Tx } from "../prisma/prisma.service.js";
-import type { DadosRunPontos, Destinatario, EventoNotificacao, ResumoRun } from "./eventos.js";
+import type { AvisoCanal, DadosRunPontos, Destinatario, EventoNotificacao, ResumoRun } from "./eventos.js";
 
 /** Tamanho do lote quando o nag4eyes não informa um. */
 export const LOTE_PADRAO = 50;
@@ -20,7 +20,8 @@ export const RETENCAO_DIAS = 30;
 /** Uma notificação como sai no lote para o nag4eyes. */
 export interface NotificacaoReservada {
   id: string;
-  discordId: string;
+  /** Destinatário da DM; null num aviso de canal. */
+  discordId: string | null;
   tipo: string;
   dados: unknown;
   criadaEm: string;
@@ -107,6 +108,18 @@ export class NotificacoesService {
     if (linhas.length === 0) return 0;
     await tx.notificacao.createMany({ data: linhas });
     return linhas.length;
+  }
+
+  /**
+   * Grava um aviso de canal na transação `tx`: sem destinatário, o nag4eyes publica no canal de
+   * anúncios dele. Devolve false com a integração desligada.
+   */
+  async registrarAvisoCanal(tx: Tx, aviso: AvisoCanal): Promise<boolean> {
+    if (!this.ativa) return false;
+    await tx.notificacao.create({
+      data: { discordId: null, tipo: aviso.tipo, dados: aviso.dados as unknown as Prisma.InputJsonObject },
+    });
+    return true;
   }
 
   /** Avisa cada jogador que teve lançamentos na run recém-registrada (RUN_PONTOS). */
@@ -202,7 +215,14 @@ export class NotificacoesService {
   async reservar(limite: number): Promise<NotificacaoReservada[]> {
     await this.manutencao();
     const linhas = await this.prisma.$queryRaw<
-      { id: string; discord_id: string; tipo: string; dados: unknown; criada_em: Date; tentativas: number }[]
+      {
+        id: string;
+        discord_id: string | null;
+        tipo: string;
+        dados: unknown;
+        criada_em: Date;
+        tentativas: number;
+      }[]
     >`
       UPDATE notificacao n
       SET tentativas = n.tentativas + 1,

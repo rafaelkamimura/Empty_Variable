@@ -1,7 +1,8 @@
 /**
- * Contrato das notificações por DM entregues pelo bot nag4eyes (fonte única dos eventos).
+ * Contrato das notificações entregues pelo bot nag4eyes (fonte única dos eventos): as DMs e, no fim
+ * do arquivo, os avisos de canal.
  *
- * Cada notificação vai para uma pessoa (o Discord ID do destinatário) e leva só dados estruturados:
+ * Cada DM vai para uma pessoa (o Discord ID do destinatário) e leva só dados estruturados:
  * IDs, números, nomes de itens, receitas e instâncias, e o motivo digitado pelo admin quando houver.
  * Nunca leva o texto da mensagem: o nag4eyes monta a DM no idioma dele (en_US ou pt_BR).
  *
@@ -157,3 +158,57 @@ export type EventoNotificacao = {
 
 /** Para quem vai: o jogador (resolvido para o usuário vinculado) ou diretamente o usuário. */
 export type Destinatario = { jogadorId: string } | { usuarioId: string };
+
+/**
+ * Patch do cliente minerado pelo rolatam-dm e publicado pela primeira vez (D63). Aviso de canal: não
+ * tem destinatário (`discordId` nulo no lote) e o nag4eyes publica no canal de anúncios configurado
+ * nele. Publicar de novo a mesma chave não gera outro aviso.
+ */
+export interface DadosPatchCliente {
+  patchId: string;
+  titulo: string;
+  /** Dia do patch ("AAAA-MM-DD"). */
+  dataPatch: string;
+  /** Endereço da tela do patch no site. */
+  url: string;
+  /** Quantos arquivos do patch.txt foram aplicados. */
+  arquivos: number;
+  /** Contagens do resumo; a que o rolatam-dm não mandou vem como 0. */
+  contagens: Record<ContagemPatch, number>;
+  /** Nomes dos destaques, na ordem do relatório (até LIMITE_DESTAQUES_AVISO de cada). */
+  destaques: Record<DestaquePatch, string[]>;
+  /** O executável do jogo mudou. */
+  ragexe: boolean;
+  /** O GRF foi reempacotado inteiro (as contagens de GRF não dizem muito). */
+  grfReempacotado: boolean;
+}
+
+export const CONTAGENS_PATCH = [
+  "itensNovos",
+  "itensAlterados",
+  "itensRemovidos",
+  "monstros",
+  "mapas",
+  "quests",
+  "skillsNovas",
+  "skillsAlteradas",
+  "caixas",
+  "grfNovos",
+  "grfAlterados",
+  "tabelasLua",
+  "textos",
+] as const;
+export type ContagemPatch = (typeof CONTAGENS_PATCH)[number];
+
+export const DESTAQUES_PATCH = ["itensComEfeito", "monstros", "mapas", "caixas"] as const;
+export type DestaquePatch = (typeof DESTAQUES_PATCH)[number];
+
+/** Avisos de canal, pelo `tipo` gravado na notificação. */
+export interface DadosPorAvisoCanal {
+  PATCH_CLIENTE: DadosPatchCliente;
+}
+
+/** Um aviso de canal pronto para a caixa de saída. */
+export type AvisoCanal = {
+  [T in keyof DadosPorAvisoCanal]: { tipo: T; dados: DadosPorAvisoCanal[T] };
+}[keyof DadosPorAvisoCanal];

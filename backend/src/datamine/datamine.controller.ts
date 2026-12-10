@@ -4,7 +4,6 @@ import {
   Controller,
   Get,
   HttpCode,
-  Inject,
   Module,
   NotFoundException,
   Param,
@@ -14,7 +13,6 @@ import {
 import type { Response } from "express";
 import { Integracao } from "../auth/decoradores.js";
 import { objeto, texto, uuid } from "../comum/validacao.js";
-import { CONFIGURACAO, type Configuracao } from "../configuracao.js";
 import { type Arquivo, DatamineService, type EntradaPatch, type PatchResumido } from "./datamine.service.js";
 
 /** Até onde um relatório pode crescer (o de 2026-11-24 tem 1,4 MB de HTML e 1,3 MB de JSON). */
@@ -96,17 +94,14 @@ export function lerEntrada(corpo: unknown): EntradaPatch {
 @Integracao()
 @Controller("integracao/datamine")
 export class DatamineIntegracaoController {
-  constructor(
-    private readonly datamine: DatamineService,
-    @Inject(CONFIGURACAO) private readonly config: Configuracao,
-  ) {}
+  constructor(private readonly datamine: DatamineService) {}
 
   /** Cria ou substitui (mesma chave) um patch. Devolve o id e o endereço da tela. */
   @Post("patches")
   @HttpCode(200)
   async publicar(@Body() corpo: unknown): Promise<{ id: string; criado: boolean; url: string }> {
     const { id, criado } = await this.datamine.publicar(lerEntrada(corpo));
-    return { id, criado, url: `${this.config.appOrigin}${this.config.caminhoBase}/datamine/${id}` };
+    return { id, criado, url: this.datamine.urlDoPatch(id) };
   }
 }
 

@@ -934,10 +934,11 @@ enum StatusNotificacao {
 }
 
 /// Gravada na mesma transação da mudança de negócio; o nag4eyes busca, envia a DM e confirma.
-/// Sem chave estrangeira: guarda o Discord ID do destinatário no momento do evento.
+/// Sem chave estrangeira: guarda o Discord ID do destinatário no momento do evento. Sem Discord ID
+/// é um aviso de canal (ex.: PATCH_CLIENTE), que o nag4eyes publica no canal de anúncios dele.
 model Notificacao {
   id           String            @id @default(uuid()) @db.Uuid
-  discordId    String            @map("discord_id")
+  discordId    String?           @map("discord_id")
   tipo         String
   dados        Json              @db.JsonB
   status       StatusNotificacao @default(PENDENTE)

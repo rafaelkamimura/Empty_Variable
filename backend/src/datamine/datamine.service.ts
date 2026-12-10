@@ -3,7 +3,9 @@ import type { Prisma } from "@prisma/client";
 import { mkdir, rename, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CONFIGURACAO, type Configuracao } from "../configuracao.js";
+import { NotificacoesService } from "../notificacoes/notificacoes.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { dadosDoAvisoDePatch } from "./aviso-patch.js";
 
 /** O que o rolatam-dm envia ao publicar um patch (já validado pelo controller). */
 export interface EntradaPatch {
@@ -39,6 +41,8 @@ const NOME_ARQUIVO: Record<Arquivo, string> = { html: "report.html", json: "repo
  * D63: patches do cliente minerados pelo rolatam-dm. O banco guarda a identificação e o resumo; o
  * relatório inteiro (report.html, que a tela emoldura, e report.json) fica em `datamineDir/<id>/`.
  * Publicar de novo a mesma chave substitui os arquivos e o resumo, para um patch nunca aparecer duas vezes.
+ * A primeira publicação de uma chave grava, na mesma transação, o aviso PATCH_CLIENTE que o nag4eyes
+ * publica no canal de anúncios; substituir o relatório não avisa de novo.
  */
 @Injectable()
 export class DatamineService {
@@ -46,8 +50,14 @@ export class DatamineService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly notificacoes: NotificacoesService,
     @Inject(CONFIGURACAO) private readonly config: Configuracao,
   ) {}
+
+  /** Endereço da tela do patch no site. */
+  urlDoPatch(id: string): string {
+    return `${this.config.appOrigin}${this.config.caminhoBase}/datamine/${id}`;
+  }
 
   async publicar(entrada: EntradaPatch): Promise<{ id: string; criado: boolean }> {
     const dados = {
@@ -61,7 +71,7 @@ export class DatamineService {
     const existente = await this.prisma.patchCliente.findUnique({ where: { chave: entrada.chave } });
     const registro =
       existente === null
-        ? await this.prisma.patchCliente.create({ data: { chave: entrada.chave, ...dados } })
+        ? await this.criarComAviso(entrada, dados)
         : await this.prisma.patchCliente.update({ where: { id: existente.id }, data: dados });
 
     // Os arquivos entram depois do registro, com nome do próprio id; escrita em .tmp + rename, para
@@ -74,6 +84,25 @@ export class DatamineService {
       `Patch ${entrada.chave} ${existente === null ? "publicado" : "atualizado"} (${registro.id}).`,
     );
     return { id: registro.id, criado: existente === null };
+  }
+
+  /** Cria o patch e, na mesma transação, o aviso de canal dele. */
+  private criarComAviso(entrada: EntradaPatch, dados: Omit<Prisma.PatchClienteCreateInput, "chave">) {
+    return this.prisma.$transaction(async (tx) => {
+      const novo = await tx.patchCliente.create({ data: { chave: entrada.chave, ...dados } });
+      await this.notificacoes.registrarAvisoCanal(tx, {
+        tipo: "PATCH_CLIENTE",
+        dados: dadosDoAvisoDePatch({
+          id: novo.id,
+          titulo: entrada.titulo,
+          dataPatch: entrada.dataPatch,
+          patches: entrada.patches,
+          resumo: entrada.resumo,
+          url: this.urlDoPatch(novo.id),
+        }),
+      });
+      return novo;
+    });
   }
 
   async listar(): Promise<PatchResumido[]> {
