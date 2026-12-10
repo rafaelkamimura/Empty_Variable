@@ -203,9 +203,24 @@ export type ContagemPatch = (typeof CONTAGENS_PATCH)[number];
 export const DESTAQUES_PATCH = ["itensComEfeito", "monstros", "mapas", "caixas"] as const;
 export type DestaquePatch = (typeof DESTAQUES_PATCH)[number];
 
+/**
+ * Anúncio escrito por um admin na tela `/admin/anuncios`. É o único evento que leva texto livre: o
+ * nag4eyes publica o título e a mensagem como vieram, sem traduzir.
+ */
+export interface DadosAnuncio {
+  titulo: string;
+  /** Texto do anúncio, com as quebras de linha e o Markdown do Discord que o admin escreveu. */
+  mensagem: string;
+  /** Publicar com `@everyone`. */
+  mencionarTodos: boolean;
+  /** Nome no Discord de quem publicou. */
+  autor: string;
+}
+
 /** Avisos de canal, pelo `tipo` gravado na notificação. */
 export interface DadosPorAvisoCanal {
   PATCH_CLIENTE: DadosPatchCliente;
+  ANUNCIO: DadosAnuncio;
 }
 
 /** Um aviso de canal pronto para a caixa de saída. */

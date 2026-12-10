@@ -112,14 +112,15 @@ export class NotificacoesService {
 
   /**
    * Grava um aviso de canal na transação `tx`: sem destinatário, o nag4eyes publica no canal de
-   * anúncios dele. Devolve false com a integração desligada.
+   * anúncios dele. Devolve o id da notificação, ou null com a integração desligada.
    */
-  async registrarAvisoCanal(tx: Tx, aviso: AvisoCanal): Promise<boolean> {
-    if (!this.ativa) return false;
-    await tx.notificacao.create({
+  async registrarAvisoCanal(tx: Tx, aviso: AvisoCanal): Promise<string | null> {
+    if (!this.ativa) return null;
+    const { id } = await tx.notificacao.create({
       data: { discordId: null, tipo: aviso.tipo, dados: aviso.dados as unknown as Prisma.InputJsonObject },
+      select: { id: true },
     });
-    return true;
+    return id;
   }
 
   /** Avisa cada jogador que teve lançamentos na run recém-registrada (RUN_PONTOS). */

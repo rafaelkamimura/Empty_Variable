@@ -30,19 +30,31 @@ gera notificação. Movimentos de estoque não avisam ninguém.
 ## Avisos de canal
 
 Um aviso de canal não tem destinatário: sai no lote com `discordId: null` e o nag4eyes publica no canal
-de anúncios configurado nele (`EMPTYVARIABLE_ANNOUNCEMENT_CHANNEL_ID`), com menção a `@everyone`. Usa a
-mesma fila, as mesmas confirmações e a mesma retenção das DMs.
+de anúncios configurado nele (`EMPTYVARIABLE_ANNOUNCEMENT_CHANNEL_ID`). Usa a mesma fila, as mesmas
+confirmações e a mesma retenção das DMs.
 
 | Evento | Onde | Quando |
 |---|---|---|
 | `PATCH_CLIENTE` | publicação de um patch minerado (D63) | só na primeira publicação de cada chave; substituir o relatório não avisa de novo |
+| `ANUNCIO` | tela `/admin/anuncios` (`POST /api/admin/anuncios`, só admin) | a cada anúncio que o admin publica |
 
 O aviso é gravado na mesma transação que cria o patch. Os dados (`DadosPatchCliente` em `eventos.ts`)
 levam o título, o endereço da tela, as contagens e os nomes dos destaques, já normalizados a partir do
 resumo livre do rolatam-dm (`backend/src/datamine/aviso-patch.ts`).
+O patch sai sempre com `@everyone`.
+
+O `ANUNCIO` (`DadosAnuncio`) é o único evento com texto livre: leva o título (3 a 100 caracteres), a
+mensagem (até 2000, com as quebras de linha e o Markdown do Discord que o admin escreveu), o nome de quem
+publicou e `mencionarTodos`, que diz se o bot publica com `@everyone`. O nag4eyes mostra o título e a
+mensagem como vieram. Publicar grava `ANUNCIO_PUBLICADO` na auditoria, e com a integração desligada a
+API responde 409. `GET /api/admin/anuncios` devolve os 20 anúncios mais recentes da fila com o desfecho
+(`PENDENTE`, `ENTREGUE` ou `FALHOU` e o motivo); como a fila apaga os confirmados depois de 30 dias, a
+lista não é um histórico permanente.
 
 Um nag4eyes anterior a este tipo descarta itens sem `discordId` sem confirmar, e o aviso acaba como
 `FALHOU` por `sem confirmação`: o bot precisa ser atualizado antes de o Betel começar a gravar avisos de canal.
+Do mesmo jeito, um nag4eyes que não conhece o `ANUNCIO` o confirma como `FALHOU` (`unknown type`): o bot
+é publicado antes da tela.
 
 ## Protocolo
 

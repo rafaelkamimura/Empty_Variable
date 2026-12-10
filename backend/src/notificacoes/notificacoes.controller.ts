@@ -1,5 +1,6 @@
 import { BadRequestException, Body, Controller, Global, HttpCode, Module, Post } from "@nestjs/common";
 import { Integracao } from "../auth/decoradores.js";
+import { AnunciosController } from "./anuncios.controller.js";
 import { inteiro, objeto, textoOpcional, uuid } from "../comum/validacao.js";
 import {
   LOTE_MAXIMO,
@@ -59,7 +60,7 @@ export class NotificacoesController {
 /** Global: os serviços de negócio gravam notificações sem importar este módulo. */
 @Global()
 @Module({
-  controllers: [NotificacoesController],
+  controllers: [NotificacoesController, AnunciosController],
   providers: [NotificacoesService],
   exports: [NotificacoesService],
 })
