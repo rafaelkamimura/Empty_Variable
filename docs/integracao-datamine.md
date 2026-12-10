@@ -9,7 +9,7 @@ antes e depois de cada patch e publica o resultado aqui. O Betel guarda e mostra
 das rotas do nag4eyes). Pela internet a rota não existe (o nginx do host responde 404 para `/api/integracao`);
 a máquina que minera chega ao contêiner web por um túnel SSH (`docs/implantacao.md`, seção 8.5).
 
-Corpo JSON (até 24 MB; o parser padrão da API continua em 100 kB para as outras rotas):
+Corpo JSON (até 64 MB; o parser padrão da API continua em 100 kB para as outras rotas):
 
 | Campo           | Tipo       | Regra                                                                                   |
 | --------------- | ---------- | --------------------------------------------------------------------------------------- |
