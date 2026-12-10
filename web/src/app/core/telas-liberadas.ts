@@ -7,7 +7,8 @@
  * de fora. O Diário de farm (D48) é a tela pessoal de check-in das instâncias. O simulador de dano
  * (D61) abre a build de um personagem no simulador completo, e a estimativa à mão (D57) continua
  * em "simulador/estimativa". As instâncias (lista e detalhe) servem ao gestor e ao admin para criar
- * e versionar instâncias, e "admin/usuarios" é onde o admin define o papel de cada um (D38).
+ * e versionar instâncias, e "admin/usuarios" é onde o admin define o papel de cada um (D38). Em
+ * "admin/anuncios" o admin escreve um anúncio para o canal do Discord.
  * Os eventos são as páginas que a gestão monta (campeonatos e afins): a lista e a página são de todos
  * os membros, e o editor, do gestor.
  */
@@ -36,6 +37,7 @@ export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "gestao/eventos/:id",
   "admin/estoque",
   "admin/usuarios",
+  "admin/anuncios",
   "**",
 ]);
 

@@ -91,6 +91,7 @@ const TEMAS = [
         @if (ehAdmin()) {
           <a mat-menu-item routerLink="/admin/estoque"><app-icone nome="armazem" /> Estoque</a>
           <a mat-menu-item routerLink="/admin/usuarios"><app-icone nome="escudo" /> Usuários e papéis</a>
+          <a mat-menu-item routerLink="/admin/anuncios"><app-icone nome="carta" /> Anúncios no Discord</a>
         }
         <button mat-menu-item type="button" (click)="sair.emit()"><app-icone nome="sair" /> Sair</button>
       </mat-menu>

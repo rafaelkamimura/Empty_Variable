@@ -1,4 +1,4 @@
-// Rotas da Administração (diretrizes §3.1): início e usuários. Estoque e loja têm as suas nas próprias features.
+// Rotas da Administração (diretrizes §3.1): início, usuários e anúncios. Estoque e loja têm as suas nas próprias features.
 import type { Routes } from "@angular/router";
 import { adminGuard } from "../../core/guardas";
 
@@ -15,5 +15,11 @@ export const ROTAS_ADMIN: Routes = [
     canActivate: [adminGuard],
     title: "Usuários · Empty Variable",
     loadComponent: () => import("./paginas/usuarios.page").then((m) => m.UsuariosPage),
+  },
+  {
+    path: "admin/anuncios",
+    canActivate: [adminGuard],
+    title: "Anúncios · Empty Variable",
+    loadComponent: () => import("./paginas/anuncios.page").then((m) => m.AnunciosPage),
   },
 ];
