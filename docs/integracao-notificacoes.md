@@ -44,8 +44,8 @@ resumo livre do rolatam-dm (`backend/src/datamine/aviso-patch.ts`).
 O patch sai sempre com `@everyone`.
 
 O `ANUNCIO` (`DadosAnuncio`) é o único evento com texto livre: leva o título (3 a 100 caracteres), a
-mensagem (até 2000, com as quebras de linha e o Markdown do Discord que o admin escreveu), o nome de quem
-publicou e `mencionarTodos`, que diz se o bot publica com `@everyone`. O nag4eyes mostra o título e a
+mensagem (até 2000, com as quebras de linha e o Markdown do Discord que o admin escreveu), o nome e o
+Discord ID de quem publicou (o bot mostra o nome e o avatar dele no cabeçalho do anúncio) e `mencionarTodos`, que diz se o bot publica com `@everyone`. O nag4eyes mostra o título e a
 mensagem como vieram. Publicar grava `ANUNCIO_PUBLICADO` na auditoria, e com a integração desligada a
 API responde 409. `GET /api/admin/anuncios` devolve os 20 anúncios mais recentes da fila com o desfecho
 (`PENDENTE`, `ENTREGUE` ou `FALHOU` e o motivo); como a fila apaga os confirmados depois de 30 dias, a
