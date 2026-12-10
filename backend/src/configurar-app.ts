@@ -3,8 +3,13 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import cookieParser from "cookie-parser";
 import type { IncomingMessage } from "node:http";
 
-/** D63: a publicação de um patch minerado traz o relatório inteiro (HTML + JSON, alguns MB) no corpo. */
-export const LIMITE_CORPO_DATAMINE = "24mb";
+/**
+ * D63: a publicação de um patch minerado traz o relatório inteiro (HTML + JSON) no corpo. Cada arquivo
+ * pode ter até 16 MB (MAXIMO_ARQUIVO no controller) e cresce uns 20% ao virar string JSON, por causa
+ * das aspas e quebras de linha escapadas: o patch de 2026-12-10 tinha 13,4 MB em cada um e um corpo de
+ * 32 MB. O limite cobre os dois arquivos no tamanho máximo com essa folga.
+ */
+export const LIMITE_CORPO_DATAMINE = "64mb";
 const ROTA_DATAMINE = "/api/integracao/datamine/";
 
 /** Só a publicação do datamine aceita um JSON grande; o resto da API fica no limite padrão (100 kB). */
