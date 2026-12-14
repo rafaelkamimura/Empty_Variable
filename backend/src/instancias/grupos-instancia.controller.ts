@@ -9,6 +9,7 @@
   Param,
   Patch,
   Post,
+  Query,
 } from "@nestjs/common";
 import type { Usuario } from "@prisma/client";
 import { Papeis, UsuarioAtual } from "../auth/decoradores.js";
@@ -217,6 +218,114 @@ class GruposInstanciaController {
       fechadoEm: grupo.fechadoEm,
       canceladoEm: grupo.canceladoEm,
       escalados: ids.map((personagemId) => ({ personagemId, classeId: classes.get(personagemId) ?? null })),
+    };
+  }
+
+  /**
+   * Ponto de partida de um grupo novo: as 12 vagas de um grupo (`?grupo=`) ou a party de uma run
+   * (`?run=`) que já aconteceu, qualquer que tenha sido o desfecho. Nada é gravado: a tela mostra o
+   * que veio e cria o grupo pelo POST normal, com a data nova. De um grupo vêm a composição e os
+   * escalados; de uma run, cada participante numa vaga livre. Quem não pode mais ser escalado
+   * (personagem inativo, jogador sem conta ativa ou classe diferente da reservada) fica de fora e é
+   * listado em `fora`; reserva de classe desativada vira vaga livre.
+   */
+  @Get("modelo")
+  async modelo(@Query("grupo") grupo?: string, @Query("run") run?: string) {
+    if ((grupo === undefined) === (run === undefined)) {
+      throw new BadRequestException("Informe o grupo ou a run de origem.");
+    }
+    const base =
+      grupo !== undefined
+        ? await this.modeloDeGrupo(uuid(grupo, "Grupo"))
+        : await this.modeloDeRun(uuid(run, "Run"));
+    const reservadas = [...new Set(base.vagas.flatMap((vaga) => (vaga.classeId ? [vaga.classeId] : [])))];
+    const ocupantes = base.vagas.flatMap((vaga) => (vaga.personagemId ? [vaga.personagemId] : []));
+    const [classes, personagens] = await Promise.all([
+      this.prisma.classe.findMany({
+        where: { id: { in: reservadas }, ativa: true },
+        select: { id: true, nomeOficial: true },
+      }),
+      this.prisma.personagem.findMany({
+        where: { id: { in: ocupantes } },
+        select: {
+          id: true,
+          nome: true,
+          classeId: true,
+          ativo: true,
+          jogador: { select: { apelido: true, usuario: { select: { ativo: true } } } },
+        },
+      }),
+    ]);
+    const nomeClasse = new Map(classes.map((classe) => [classe.id, classe.nomeOficial]));
+    const porId = new Map(personagens.map((personagem) => [personagem.id, personagem]));
+    const fora: { nome: string; motivo: string }[] = [];
+    const vistos = new Set<string>();
+    const vagas = base.vagas.map((vaga) => {
+      const reserva: Vaga =
+        vaga.classeId && nomeClasse.has(vaga.classeId)
+          ? vaga
+          : { tipo: "LIVRE", classeId: null, importancia: null, personagemId: vaga.personagemId };
+      const classe = reserva.classeId ? (nomeClasse.get(reserva.classeId) ?? null) : null;
+      const vazia = { ...reserva, personagemId: null, classe, personagem: null };
+      if (reserva.personagemId === null || vistos.has(reserva.personagemId)) return vazia;
+      vistos.add(reserva.personagemId);
+      const personagem = porId.get(reserva.personagemId);
+      const motivo = !personagem
+        ? "o personagem não existe mais"
+        : !personagem.ativo
+          ? "o personagem está inativo"
+          : !personagem.jogador.usuario?.ativo
+            ? "o jogador está sem conta ativa"
+            : reserva.classeId && personagem.classeId !== reserva.classeId
+              ? "mudou de classe"
+              : null;
+      if (!personagem || motivo !== null) {
+        fora.push({ nome: personagem?.nome ?? "Personagem removido", motivo: motivo ?? "" });
+        return vazia;
+      }
+      return {
+        ...reserva,
+        classe,
+        personagem: { nome: personagem.nome, jogador: personagem.jogador.apelido },
+      };
+    });
+    return { origem: base.origem, instancia: base.instancia, vagas, fora };
+  }
+
+  private async modeloDeGrupo(id: string) {
+    const grupo = await this.prisma.grupoInstancia.findUnique({
+      where: { id },
+      include: { instancia: { select: { id: true, nome: true, ativa: true } } },
+    });
+    if (!grupo) throw new NotFoundException("Grupo não encontrado.");
+    return {
+      origem: { tipo: "GRUPO" as const, id, data: grupo.agendadoEm },
+      instancia: grupo.instancia,
+      vagas: lerVagas(grupo.vagas),
+    };
+  }
+
+  private async modeloDeRun(id: string) {
+    const run = await this.prisma.run.findUnique({
+      where: { id },
+      select: {
+        data: true,
+        versaoInstancia: { select: { instancia: { select: { id: true, nome: true, ativa: true } } } },
+        participacoes: { select: { personagemId: true }, orderBy: { personagem: { nome: "asc" } } },
+      },
+    });
+    if (!run) throw new NotFoundException("Run não encontrada.");
+    const livre = (personagemId: string | null): Vaga => ({
+      tipo: "LIVRE",
+      classeId: null,
+      importancia: null,
+      personagemId,
+    });
+    const party = run.participacoes.slice(0, 12).map((p) => livre(p.personagemId));
+    return {
+      origem: { tipo: "RUN" as const, id, data: run.data },
+      instancia: run.versaoInstancia.instancia,
+      vagas: [...party, ...Array.from({ length: 12 - party.length }, () => livre(null))],
     };
   }
 

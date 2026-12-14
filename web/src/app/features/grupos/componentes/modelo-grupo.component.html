@@ -1,0 +1,80 @@
+@let m = modelo();
+<p class="origem" data-testid="grupos-modelo-origem">
+  <strong>{{ m.instancia.nome }}</strong> ·
+  @if (m.origem.tipo === "GRUPO") {
+    a partir do grupo de {{ m.origem.data | date: "dd/MM/yyyy HH:mm" : "-0300" }}
+  } @else {
+    a partir da run de {{ m.origem.data | date: "dd/MM/yyyy" : "UTC" }}
+  }
+  · {{ escalados() }} de {{ totalVagas }} vagas já com personagem
+</p>
+
+@if (m.fora.length > 0) {
+  <ui-aviso tom="alerta" titulo="Ficaram de fora do grupo novo">
+    <ul>
+      @for (f of m.fora; track $index) {
+        <li>{{ f.nome }}: {{ f.motivo }}.</li>
+      }
+    </ul>
+  </ui-aviso>
+}
+
+<section aria-labelledby="titulo-vagas-modelo">
+  <h2 id="titulo-vagas-modelo">Vagas do grupo novo</h2>
+  <ol class="vagas" aria-labelledby="titulo-vagas-modelo" data-testid="grupos-modelo-vagas">
+    @for (v of m.vagas; track $index) {
+      <li>
+        <span class="pede">Vaga {{ $index + 1 }} · {{ pedido(v) }}</span>
+        @if (v.personagem; as p) {
+          <span class="quem">{{ p.nome }} ({{ p.jogador }})</span>
+        } @else {
+          <span class="quem aberta">Sem personagem</span>
+        }
+      </li>
+    }
+  </ol>
+</section>
+
+@if (m.instancia.ativa) {
+  <form
+    novalidate
+    aria-label="Data e hora do grupo novo"
+    (submit)="$event.preventDefault(); enviar()"
+    (focusout)="validacao.sair($event)"
+  >
+    <ui-campo
+      rotulo="Data e hora (São Paulo)"
+      dica="Depois de criar, você ainda troca personagens e composição na escala."
+      [erro]="validacao.erros().get(campo)"
+    >
+      <input
+        uiCampo
+        type="datetime-local"
+        required
+        data-testid="grupos-modelo-horario"
+        [attr.data-campo]="campo"
+        [value]="horario()"
+        [disabled]="salvando()"
+        (input)="horario.set(valor($event))"
+      />
+    </ui-campo>
+    @if (erroEnvio(); as msg) {
+      <ui-aviso tom="erro" titulo="O grupo não foi criado">{{ msg }}</ui-aviso>
+    }
+    <div class="acoes">
+      <button
+        uiBotao
+        variante="principal"
+        type="submit"
+        data-testid="grupos-modelo-criar"
+        [carregando]="salvando()"
+      >
+        Criar grupo
+      </button>
+    </div>
+  </form>
+} @else {
+  <ui-aviso tom="alerta" titulo="A instância está desativada">
+    Ative {{ m.instancia.nome }} nas instâncias para criar um grupo dela.
+  </ui-aviso>
+}

@@ -54,6 +54,17 @@
               (reagendar)="reagendar(g, $event)"
             />
           }
+          <div>
+            <a
+              uiBotao
+              tamanho="p"
+              routerLink="/gestao/grupos/repetir"
+              [queryParams]="{ grupo: g.id }"
+              data-testid="grupos-repetir"
+            >
+              Repetir grupo
+            </a>
+          </div>
           @if (g.fechadoEm !== null && g.canceladoEm === null) {
             <div>
               <a

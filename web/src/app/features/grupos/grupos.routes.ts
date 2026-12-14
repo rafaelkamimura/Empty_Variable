@@ -12,6 +12,12 @@ export const ROTAS_GRUPOS: Routes = [
       import("./paginas/instancias-programadas.page").then((m) => m.InstanciasProgramadasPage),
   },
   {
+    path: "gestao/grupos/repetir",
+    canActivate: [gestorGuard],
+    title: "Repetir grupo · Empty Variable",
+    loadComponent: () => import("./paginas/repetir-grupo.page").then((m) => m.RepetirGrupoPage),
+  },
+  {
     path: "gestao/grupos",
     canActivate: [gestorGuard],
     canDeactivate: [sairSemSalvarGuard],

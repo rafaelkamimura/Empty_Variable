@@ -2,6 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import type { Composicao, Grupo, GrupoSalvo, OpcoesGrupos, Vaga } from "./grupos.modelos";
+import type { ModeloGrupo, OrigemModelo } from "./modelo-grupo.modelos";
 import type { AgendaProgramada } from "./programadas.modelos";
 
 /** Chamadas HTTP dos grupos de instância (diretrizes §4.5): devolvem o que o servidor enviou. */
@@ -22,6 +23,10 @@ export class GruposApi {
     vagas: readonly Vaga[];
   }): Promise<GrupoSalvo> {
     return firstValueFrom(this.http.post<GrupoSalvo>("/api/gestao/grupos", corpo));
+  }
+  /** As vagas de um grupo ou a party de uma run que já aconteceu, prontas para um grupo novo. */
+  modelo(origem: OrigemModelo): Promise<ModeloGrupo> {
+    return firstValueFrom(this.http.get<ModeloGrupo>("/api/gestao/grupos/modelo", { params: { ...origem } }));
   }
   salvarEscala(
     id: string,

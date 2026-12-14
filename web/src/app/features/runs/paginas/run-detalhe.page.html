@@ -3,6 +3,13 @@
     @if (podeCorrigir()) {
       <a uiBotao variante="principal" [routerLink]="['/gestao/runs', id(), 'corrigir']">Corrigir</a>
     }
+    <a
+      uiBotao
+      routerLink="/gestao/grupos/repetir"
+      [queryParams]="{ run: id() }"
+      data-testid="runs-montar-grupo"
+      >Montar grupo com esta party</a
+    >
     <a uiBotao variante="fantasma" [routerLink]="voltarLista">Voltar à lista</a>
   </span>
 
