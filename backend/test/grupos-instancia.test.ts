@@ -1,6 +1,7 @@
 // Gestão dos grupos: PATCH /api/gestao/grupos/:id (a escala e, depois da criação, a composição: tipo,
 // classe e importância), POST /api/gestao/grupos/:id/cancelar, POST /api/gestao/grupos/:id/reagendar e
-// GET /api/gestao/grupos/:id/escalados.
+// GET /api/gestao/grupos/:id/escalados. GET /api/gestao/grupos/modelo monta um grupo novo a partir de
+// um grupo que já aconteceu (a partir de uma run, o teste está em runs.test.ts).
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ADMIN_DISCORD_ID, type Contexto, criarApp, ORIGEM } from "./suporte/app-de-teste.js";
 
@@ -259,6 +260,95 @@ describe("Gestão: composição e cancelamento de um grupo agendado", () => {
       .get("/api/gestao/grupos/0b8e6a1c-0000-4000-8000-000000000000/escalados")
       .set("Cookie", admin)
       .expect(404);
+  });
+
+  describe("modelo a partir de um grupo", () => {
+    type Modelo = {
+      origem: { tipo: string; id: string; data: string };
+      instancia: { nome: string; ativa: boolean };
+      vagas: (VagaTeste & { classe: string | null; personagem: { nome: string; jogador: string } | null })[];
+      fora: { nome: string; motivo: string }[];
+    };
+    const modelo = (consulta: string, cookie = admin) =>
+      ctx.http().get(`/api/gestao/grupos/modelo?${consulta}`).set("Cookie", cookie);
+    const simples = (vagas: Modelo["vagas"]): VagaTeste[] =>
+      vagas.map(({ tipo, classeId, importancia, personagemId }) => ({
+        tipo,
+        classeId,
+        importancia,
+        personagemId,
+      }));
+
+    it("traz a composição e os escalados de um grupo passado, fechado ou cancelado, prontos para criar outro", async () => {
+      const escaladas = vagasCom({ ...salvas[0]!, personagemId: personagemNinjaId });
+      escaladas[1] = { tipo: "SECUNDARIA", classeId: magusId, importancia: 3, personagemId: null };
+      await ctx.prisma.grupoInstancia.update({
+        where: { id: grupoId },
+        data: {
+          vagas: escaladas,
+          agendadoEm: new Date(Date.now() - HORA),
+          fechadoEm: new Date(),
+          canceladoEm: new Date(),
+        },
+      });
+
+      const corpo = (await modelo(`grupo=${grupoId}`).expect(200)).body as Modelo;
+
+      expect(corpo.origem).toEqual(expect.objectContaining({ tipo: "GRUPO", id: grupoId }));
+      expect(corpo.instancia).toEqual(expect.objectContaining({ nome: "Torre sem Fim", ativa: true }));
+      expect(simples(corpo.vagas)).toEqual(escaladas);
+      expect(corpo.vagas[0]).toEqual(
+        expect.objectContaining({ classe: "Ninja", personagem: { nome: "Admin-Ninja", jogador: "Admin" } }),
+      );
+      expect(corpo.vagas[1]).toEqual(expect.objectContaining({ classe: "Magus", personagem: null }));
+      expect(corpo.fora).toEqual([]);
+
+      const criado = await ctx
+        .http()
+        .post("/api/gestao/grupos")
+        .set("Cookie", admin)
+        .set("Origin", ORIGEM)
+        .send({
+          instanciaId: (await ctx.prisma.instancia.findFirstOrThrow()).id,
+          agendadoEm: new Date(Date.now() + 4 * HORA).toISOString(),
+          vagas: simples(corpo.vagas),
+        })
+        .expect(201);
+      expect((criado.body as { id: string; vagas: VagaTeste[] }).vagas).toEqual(escaladas);
+      expect((criado.body as { id: string }).id).not.toBe(grupoId);
+    });
+
+    it("deixa de fora quem não pode mais ser escalado e solta a reserva de classe desativada", async () => {
+      const escaladas = vagasCom({ ...salvas[0]!, personagemId: personagemNinjaId });
+      escaladas[1] = { tipo: "SECUNDARIA", classeId: magusId, importancia: 3, personagemId: null };
+      await ctx.prisma.grupoInstancia.update({ where: { id: grupoId }, data: { vagas: escaladas } });
+      await ctx.prisma.personagem.update({ where: { id: personagemNinjaId }, data: { ativo: false } });
+      await ctx.prisma.classe.update({ where: { id: magusId }, data: { ativa: false } });
+
+      const corpo = (await modelo(`grupo=${grupoId}`).expect(200)).body as Modelo;
+
+      expect(corpo.fora).toEqual([{ nome: "Admin-Ninja", motivo: "o personagem está inativo" }]);
+      expect(simples(corpo.vagas)[0]).toEqual({ ...salvas[0]!, personagemId: null });
+      expect(simples(corpo.vagas)[1]).toEqual(livre());
+
+      await ctx.prisma.personagem.update({
+        where: { id: personagemNinjaId },
+        data: { ativo: true, classeId: magusId },
+      });
+      const outra = (await modelo(`grupo=${grupoId}`).expect(200)).body as Modelo;
+      expect(outra.fora).toEqual([{ nome: "Admin-Ninja", motivo: "mudou de classe" }]);
+    });
+
+    it("só a gestão consulta; pede uma origem só; 404 para grupo que não existe", async () => {
+      const membro = await ctx.login("700000000000000205", "membro");
+
+      await modelo(`grupo=${grupoId}`, membro).expect(403);
+      await modelo("").expect(400);
+      await modelo(`grupo=${grupoId}&run=${grupoId}`).expect(400);
+      await modelo("grupo=abc").expect(400);
+      await modelo("grupo=0b8e6a1c-0000-4000-8000-000000000000").expect(404);
+      await modelo("run=0b8e6a1c-0000-4000-8000-000000000000").expect(404);
+    });
   });
 
   describe("reagendar", () => {

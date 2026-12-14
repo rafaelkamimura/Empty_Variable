@@ -128,6 +128,55 @@ describe("Runs e ledger (M4)", () => {
     item = Object.fromEntries((await ctx.prisma.itemCatalogo.findMany()).map((i) => [i.nome, i.id]));
   });
 
+  describe("grupo novo a partir de uma run", () => {
+    it("a party de uma run que falhou vira as vagas de um grupo novo; quem não tem conta fica de fora", async () => {
+      const usuario = await ctx.prisma.usuario.findUniqueOrThrow({ where: { discordId: ADMIN_DISCORD_ID } });
+      await ctx.prisma.jogador.update({ where: { id: jogador["Beto"]! }, data: { usuarioId: usuario.id } });
+      const { runId } = await registrar(
+        run([p("Beto-GX", "GX"), p("Ana-MTK", "MTK")], { status: "FALHA_CHEFE" }),
+      );
+
+      const corpo = (await get(`/api/gestao/grupos/modelo?run=${runId}`).expect(200)).body as {
+        origem: { tipo: string; id: string; data: string };
+        instancia: { id: string; ativa: boolean };
+        vagas: {
+          tipo: string;
+          personagemId: string | null;
+          personagem: { nome: string; jogador: string } | null;
+        }[];
+        fora: { nome: string; motivo: string }[];
+      };
+
+      expect(corpo.origem).toEqual({ tipo: "RUN", id: runId, data: "2026-11-14T00:00:00.000Z" });
+      expect(corpo.instancia.ativa).toBe(true);
+      expect(corpo.vagas).toHaveLength(12);
+      expect(corpo.vagas.every((vaga) => vaga.tipo === "LIVRE")).toBe(true);
+      expect(corpo.vagas.filter((vaga) => vaga.personagemId !== null)).toEqual([
+        expect.objectContaining({
+          personagemId: personagem["Beto-GX"]!.id,
+          personagem: { nome: "Beto-GX", jogador: "Beto" },
+        }),
+      ]);
+      expect(corpo.fora).toEqual([{ nome: "Ana-MTK", motivo: "o jogador está sem conta ativa" }]);
+
+      const criado = await post("/api/gestao/grupos", {
+        instanciaId: corpo.instancia.id,
+        agendadoEm: "2099-12-16T21:00:00-03:00",
+        vagas: corpo.vagas.map(({ tipo, personagemId }) => ({
+          tipo,
+          classeId: null,
+          importancia: null,
+          personagemId,
+        })),
+      }).expect(201);
+      expect(
+        (criado.body as { vagas: { personagemId: string | null }[] }).vagas.filter(
+          (vaga) => vaga.personagemId,
+        ),
+      ).toHaveLength(1);
+    });
+  });
+
   describe("registro e lançamentos imediatos", () => {
     it("CT-63 / CT-29: GX 200 com empréstimos de X (E) e Y (C) → GX 150, X 40, Y 10", async () => {
       await registrar(
