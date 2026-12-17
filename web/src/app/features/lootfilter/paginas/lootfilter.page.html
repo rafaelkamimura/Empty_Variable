@@ -1,0 +1,91 @@
+<ui-pagina
+  titulo="Loot filter"
+  subtitulo="Deixa os drops importantes grandes e brilhando no chão e esconde o que só serve para vender no NPC."
+>
+  <a uiBotao variante="principal" [href]="download" rel="noreferrer noopener" data-testid="lootfilter-baixar">
+    Baixar para Windows
+  </a>
+
+  <p class="versao">
+    O botão baixa sempre a versão mais recente.
+    <a [href]="release" target="_blank" rel="noreferrer noopener" data-testid="lootfilter-release"
+      >Ver o que mudou nela (abre o GitHub)</a
+    >
+  </p>
+
+  <ui-aviso tom="alerta" titulo="O programa altera arquivos do jogo">
+    Ele muda arquivos do cliente no seu computador, como o <code>data.grf</code>, e guarda o necessário para
+    desfazer. Não é uma ferramenta oficial da Gravity: o uso é por sua conta.
+  </ui-aviso>
+
+  <ui-cartao>
+    <h2 id="lootfilter-instalar">Como instalar</h2>
+    <ol aria-labelledby="lootfilter-instalar" data-testid="lootfilter-passos">
+      <li>Baixe o <strong>RO.Loot.Filter.exe</strong> no botão desta página.</li>
+      <li><strong>Feche o jogo.</strong> Com ele aberto, o programa não aplica nem desfaz o filtro.</li>
+      <li>
+        Abra o arquivo baixado. Se o Windows avisar que o editor é desconhecido, clique em
+        <strong>Mais informações</strong> e em <strong>Executar assim mesmo</strong>. O aviso aparece porque o
+        programa não tem assinatura digital.
+      </li>
+      <li>
+        Confira a pasta do jogo em <strong>Client folder</strong>. Se não for a sua, clique em
+        <strong>Browse…</strong> e escolha a pasta que tem o arquivo <code>data.grf</code>. O padrão é
+        <code>C:\Gravity\Ragnarok</code>.
+      </li>
+      <li>
+        Clique em <strong>APPLY</strong> e espere terminar. A primeira vez leva cerca de um minuto. Deu certo
+        quando o texto embaixo termina com <code>files read back identical</code>.
+      </li>
+      <li>Abra o jogo.</li>
+    </ol>
+  </ui-cartao>
+
+  <div class="grade">
+    <ui-cartao>
+      <h2>Depois de um patch</h2>
+      <p>
+        A atualização do jogo pode apagar o filtro. Feche o jogo, abra o programa e clique em
+        <strong>APPLY</strong> de novo.
+      </p>
+      <p>
+        Tem a versão 0.2.0 ou mais antiga? Baixe a nova antes: as antigas podiam deixar o jogo sem abrir
+        depois de um patch.
+      </p>
+    </ui-cartao>
+
+    <ui-cartao>
+      <h2>Voltar ao normal</h2>
+      <p>
+        Feche o jogo e clique em <strong>Revert</strong>. Os arquivos originais voltam como eram. Faça isso
+        antes de relatar um problema do jogo ao suporte.
+      </p>
+    </ui-cartao>
+
+    <ui-cartao>
+      <h2>Mudar as regras</h2>
+      <p>
+        As regras ficam na lista <strong>Rules</strong>. Escolha uma, mude o tamanho, o brilho ou se o item
+        some, clique em <strong>Update rule</strong> e em <strong>Save</strong>. Depois, com o jogo fechado,
+        clique em <strong>APPLY</strong>.
+      </p>
+      <p>
+        Para usar as regras de outra pessoa, coloque o arquivo <code>filter.toml</code> dela na mesma pasta do
+        programa.
+      </p>
+    </ui-cartao>
+
+    <ui-cartao>
+      <h2>Se algo der errado</h2>
+      <p>
+        Clique em <strong>Diagnose</strong>. Ele só confere os arquivos, sem mudar nada, e copia um relatório:
+        cole no Discord para pedir ajuda.
+      </p>
+      <p>
+        <a [href]="repositorio" target="_blank" rel="noreferrer noopener"
+          >Código e documentação completa (abre o GitHub)</a
+        >
+      </p>
+    </ui-cartao>
+  </div>
+</ui-pagina>
