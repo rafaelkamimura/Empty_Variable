@@ -8,6 +8,8 @@ import {
   type StatusRun,
 } from "@betel/scoring";
 import { paraCentesimos } from "../../../shared/dominio/cadastros";
+import { agruparContas, type ContaRun, type GanhoRun } from "./contas-run";
+import { calcularPreviaPo, type PreviaPo, type RegraPo, REGRA_PO_NOVA } from "./previa-po";
 import { type Catalogos, encontroDe, funcaoDe, indicePersonagens, type RascunhoRun } from "./runs.modelos";
 
 /**
@@ -24,6 +26,10 @@ export interface CorpoRegistroRun {
   readonly observacao?: string;
   readonly participantes: readonly CorpoParticipanteRun[];
   readonly drops: readonly { readonly itemId: string | null; readonly quantidade: number | null }[];
+  /** D64: total dos pós mostrado na revisão, para a API recusar se os preços mudaram. */
+  readonly totalPoPrevisto?: number;
+  readonly destinoDiferencaPo?: string;
+  readonly gerarCreditoPo?: boolean;
 }
 
 export interface CorpoParticipanteRun {
@@ -52,27 +58,36 @@ export interface LinhaPrevia {
   pontos: number;
   parcelas: { credor: string; percentualAplicadoBp: number; pontos: number }[];
   pontosTomador: number;
+  /** D64: crédito dos pós do personagem. */
+  creditoPo: number;
   reducao: boolean;
   erro: string | null;
 }
 
 export interface Previa {
   linhas: LinhaPrevia[];
-  /** Saldo que cada jogador ganha com a run (já com as parcelas). */
-  porJogador: { jogador: string; pontos: number }[];
+  /** O que cada conta ganha com a run: participação (já com as parcelas) e créditos dos pós. */
+  contas: ContaRun[];
+  /** Pontos de participação gerados. */
   total: number;
+  po: PreviaPo;
   erros: string[];
 }
 
 /** Mesmo cálculo da API, feito no navegador pelo motor compartilhado. */
-export function calcularPrevia(r: RascunhoRun, config: ConfigPontuacao, cat: Catalogos): Previa {
+export function calcularPrevia(
+  r: RascunhoRun,
+  config: ConfigPontuacao,
+  cat: Catalogos,
+  regraPo: RegraPo = REGRA_PO_NOVA,
+): Previa {
   const pessoas = indicePersonagens(cat.jogadores);
   const apelido = new Map(cat.jogadores.map((j) => [j.id, j.apelido]));
-  const ganhos = new Map<string, number>();
-  const somar = (j: string, v: number) => ganhos.set(j, (ganhos.get(j) ?? 0) + v);
+  const ganhos: GanhoRun[] = [];
+  const po = calcularPreviaPo(r, cat, regraPo);
   const erros: string[] = [];
   const encontro = encontroDe(r, cat);
-  if (encontro === null) return { linhas: [], porJogador: [], total: 0, erros: [] };
+  if (encontro === null) return { linhas: [], contas: [], total: 0, po, erros: [] };
 
   const linhas = r.participantes.flatMap((p): LinhaPrevia[] => {
     const pessoa = p.personagemId === null ? undefined : pessoas.get(p.personagemId);
@@ -83,6 +98,7 @@ export function calcularPrevia(r: RascunhoRun, config: ConfigPontuacao, cat: Cat
       jogador: pessoa.apelido,
       funcao: funcao.nome,
       rank: funcao.rank,
+      creditoPo: po.creditos.get(p.personagemId ?? "") ?? 0,
     };
     try {
       const calc = calcularParticipacao(
@@ -107,8 +123,22 @@ export function calcularPrevia(r: RascunhoRun, config: ConfigPontuacao, cat: Cat
         }),
         config,
       );
-      somar(pessoa.apelido, div.pontosTomador);
-      for (const parc of div.parcelas) somar(apelido.get(parc.credorJogadorId) ?? "?", parc.pontos);
+      ganhos.push({
+        jogadorId: pessoa.jogadorId,
+        jogador: pessoa.apelido,
+        personagem: pessoa.nome,
+        participacao: div.pontosTomador,
+        creditoPo: base.creditoPo,
+      });
+      for (const parc of div.parcelas) {
+        ganhos.push({
+          jogadorId: parc.credorJogadorId,
+          jogador: apelido.get(parc.credorJogadorId) ?? "?",
+          personagem: null,
+          participacao: parc.pontos,
+          creditoPo: 0,
+        });
+      }
       return [
         {
           ...base,
@@ -130,14 +160,12 @@ export function calcularPrevia(r: RascunhoRun, config: ConfigPontuacao, cat: Cat
     }
   });
 
-  const porJogador = [...ganhos.entries()]
-    .map(([jogador, pontos]) => ({ jogador, pontos }))
-    .sort((a, b) => b.pontos - a.pontos || a.jogador.localeCompare(b.jogador));
-  return { linhas, porJogador, total: linhas.reduce((a, l) => a + l.pontos, 0), erros };
+  const total = linhas.reduce((a, l) => a + l.pontos, 0);
+  return { linhas, contas: agruparContas(ganhos), total, po, erros };
 }
 
 /** Corpo de POST /api/runs (ou do campo `run` na correção). */
-export function montarCorpo(r: RascunhoRun, cat: Catalogos): CorpoRegistroRun {
+export function montarCorpo(r: RascunhoRun, cat: Catalogos, po: PreviaPo | null = null): CorpoRegistroRun {
   return {
     data: r.data,
     instanciaId: r.instanciaId,
@@ -162,5 +190,8 @@ export function montarCorpo(r: RascunhoRun, cat: Catalogos): CorpoRegistroRun {
       };
     }),
     drops: r.drops.map((d) => ({ itemId: d.itemId, quantidade: d.quantidade })),
+    ...(po === null || po.pos.length === 0 ? {} : { totalPoPrevisto: po.total }),
+    ...(po?.pedeDecisao === true && r.destinoDiferencaPo ? { destinoDiferencaPo: r.destinoDiferencaPo } : {}),
+    ...(po?.antesDaRegra === true && r.gerarCreditoPo ? { gerarCreditoPo: true } : {}),
   };
 }

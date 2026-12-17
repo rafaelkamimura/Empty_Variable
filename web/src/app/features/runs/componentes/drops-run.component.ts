@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { ImagemItemComponent } from "../../../shared/dominio/imagem-item.component";
+import { PontosPipe } from "../../../shared/pipes/pontos.pipe";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
 import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
@@ -10,7 +11,7 @@ import type { DetalheRun, ResultadoDropsRun } from "../data/detalhe-run.modelos"
 @Component({
   selector: "app-drops-run",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ImagemItemComponent, AvisoComponent, BadgeComponent, BotaoComponent, CartaoComponent],
+  imports: [PontosPipe, ImagemItemComponent, AvisoComponent, BadgeComponent, BotaoComponent, CartaoComponent],
   template: `
     <div class="grade" data-testid="runs-drops">
       @for (d of drops(); track d.id) {
@@ -25,6 +26,9 @@ import type { DetalheRun, ResultadoDropsRun } from "../data/detalhe-run.modelos"
             <strong>{{ d.item.nome }}</strong>
             <span class="qtd">{{ d.quantidade }}×</span>
           </div>
+          @if (d.precoUnitario !== null) {
+            <span class="preco">{{ d.precoUnitario | pontos }} cada</span>
+          }
         </ui-cartao>
       }
     </div>
@@ -64,6 +68,10 @@ import type { DetalheRun, ResultadoDropsRun } from "../data/detalhe-run.modelos"
     strong {
       color: var(--texto-forte);
       overflow-wrap: anywhere;
+    }
+    .preco {
+      font-size: var(--fs-s);
+      color: var(--texto-suave);
     }
     .qtd {
       font-weight: 700;

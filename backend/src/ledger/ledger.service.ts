@@ -149,6 +149,7 @@ export class LedgerService {
             data: true,
             status: true,
             corrigeRunId: true,
+            totalPo: true,
             encontro: { select: { nome: true, codigo: true } },
             versaoInstancia: { select: { instancia: { select: { id: true, nome: true } } } },
           },
@@ -167,6 +168,7 @@ export class LedgerService {
             multiplicadorStatusCentesimos: true,
             fracaoCentesimos: true,
             pontosGerados: true,
+            creditoPo: true,
           },
         },
         compra: {

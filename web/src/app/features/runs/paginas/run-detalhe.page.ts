@@ -14,7 +14,9 @@ import { PaginaComponent } from "../../../shared/ui/pagina/pagina.component";
 import { VazioComponent } from "../../../shared/ui/vazio/vazio.component";
 import { TabelaDirective } from "../../../shared/ui/tabela/tabela.directive";
 import { CartaoParticipacaoComponent } from "../componentes/cartao-participacao.component";
+import { ContasRunComponent } from "../componentes/contas-run.component";
 import { DropsRunComponent } from "../componentes/drops-run.component";
+import { contasDaRun } from "../data/contas-run";
 import type { DetalheRun, ResultadoDropsRun } from "../data/detalhe-run.modelos";
 import { ROTULO_TIPO_LANCAMENTO } from "../../../shared/dominio/lancamento";
 import { enderecoDaLista } from "../data/filtro-runs";
@@ -40,6 +42,7 @@ const DATA_RUN = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
     TabelaDirective,
     VazioComponent,
     CartaoParticipacaoComponent,
+    ContasRunComponent,
     DropsRunComponent,
   ],
   templateUrl: "./run-detalhe.page.html",
@@ -112,6 +115,7 @@ export class RunDetalhePage {
   protected readonly dropsPendentes = computed(
     () => (this.run()?.drops ?? []).filter((d) => !d.lancadoNoEstoque).length,
   );
+  protected readonly contas = computed(() => contasDaRun(this.run()?.participacoes ?? []));
   protected readonly somaLancamentos = computed(() =>
     (this.run()?.lancamentos ?? []).reduce((a, l) => a + l.valor, 0),
   );

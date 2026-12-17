@@ -116,10 +116,10 @@ describe("Rascunho de run", () => {
     const pv = calcularPrevia(r, CONFIG_V1, cat);
     expect(pv.erros).toEqual([]);
     expect(pv.linhas[0]).toEqual(jasmine.objectContaining({ pontos: 200, pontosTomador: 150 }));
-    expect(pv.porJogador).toEqual([
-      { jogador: "Beto", pontos: 150 },
-      { jogador: "X", pontos: 40 },
-      { jogador: "Y", pontos: 10 },
+    expect(pv.contas.map((c) => [c.jogador, c.personagens, c.participacao, c.creditoPo])).toEqual([
+      ["Beto", ["Beto-GX"], 150, 0],
+      ["X", [], 40, 0],
+      ["Y", [], 10, 0],
     ]);
   });
 

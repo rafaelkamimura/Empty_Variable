@@ -132,6 +132,7 @@ describe("Notificações para o nag4eyes", () => {
         participacao: 200,
         emprestimosPagos: 40,
         emprestimosRecebidos: 0,
+        creditoPo: 0,
         pontos: 160,
       });
       const ana = lista.find((n) => n.discordId === "9001")!.dados;
@@ -139,6 +140,7 @@ describe("Notificações para o nag4eyes", () => {
         participacao: 0,
         emprestimosPagos: 0,
         emprestimosRecebidos: 40,
+        creditoPo: 0,
         pontos: 40,
       });
     });

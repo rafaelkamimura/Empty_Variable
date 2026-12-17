@@ -7,9 +7,14 @@ import {
 } from "@nestjs/common";
 import {
   calcularParticipacao,
+  destinarDiferenca,
+  dividirCreditosPo,
   dividirEmprestimos,
+  PRECO_REFERENCIA_PO,
+  precoDoPo,
   type ResultadoDivisao,
   type ResultadoParticipacao,
+  totalDosPos,
 } from "@betel/scoring";
 import type { Prisma, StatusRun, Usuario } from "@prisma/client";
 import { AuditoriaService } from "../auditoria/auditoria.service.js";
@@ -24,6 +29,14 @@ export interface ResultadoRegistro {
   runId: string;
   /** D9a/C11: participações em que as sugestões passaram do teto e foram reduzidas (aviso informativo). */
   avisosReducao: { personagemId: string; somaPercentuaisBp: number; tetoCredoresBp: number }[];
+}
+
+/** Run que está sendo corrigida: a correção mantém os parâmetros (D17) e os preços dos pós dela (D64). */
+interface RunOriginal {
+  id: string;
+  /** Falso nas runs registradas antes da regra dos pós, a não ser que o gestor peça os créditos. */
+  comCreditoPo: boolean;
+  precosPo: ReadonlyMap<string, number>;
 }
 
 /** % efetivo com 6 casas, só para exibição (C2). O cálculo usa a fórmula inteira exata do motor. */
@@ -45,6 +58,7 @@ const SELECAO_DETALHE = {
   status: true,
   pontuacaoBetelgeuse: true,
   observacao: true,
+  totalPo: true,
   criadaEm: true,
   corrigeRunId: true,
   corrigidaPor: { select: { id: true } },
@@ -71,6 +85,7 @@ const SELECAO_DETALHE = {
       multiplicadorChefeCentesimos: true,
       multiplicadorStatusCentesimos: true,
       pontosGerados: true,
+      creditoPo: true,
       emprestimos: {
         select: {
           id: true,
@@ -90,6 +105,7 @@ const SELECAO_DETALHE = {
     select: {
       id: true,
       quantidade: true,
+      precoUnitario: true,
       item: { select: { id: true, nome: true, idJogo: true } },
       // Épico II (D18): o drop já foi lançado no estoque do grupo?
       movimentos: { where: { tipo: "ENTRADA" as const }, select: { id: true } },
@@ -210,7 +226,10 @@ export class RunsService {
       await tx.$queryRaw`SELECT id FROM run WHERE id = ${runId}::uuid FOR UPDATE`;
       const original = await tx.run.findUnique({
         where: { id: runId },
-        include: { versaoInstancia: { select: { instanciaId: true } } },
+        include: {
+          versaoInstancia: { select: { instanciaId: true } },
+          drops: { select: { itemId: true, precoUnitario: true } },
+        },
       });
       if (original === null) throw new NotFoundException("Run não encontrada.");
       if (original.status === "ESTORNADA")
@@ -223,7 +242,13 @@ export class RunsService {
         entrada.instanciaId === null && entrada.encontroId === null && entrada.chefe === null
           ? { ...entrada, instanciaId: original.versaoInstancia.instanciaId }
           : entrada;
-      const r = await this.gravar(tx, entradaCorrecao, admin, original.configId, runId);
+      const r = await this.gravar(tx, entradaCorrecao, admin, original.configId, {
+        id: runId,
+        comCreditoPo: original.totalPo !== null || entrada.gerarCreditoPo,
+        precosPo: new Map(
+          original.drops.flatMap((d) => (d.precoUnitario === null ? [] : [[d.itemId, d.precoUnitario]])),
+        ),
+      });
       await this.notificacoes.registrarCorrecao(tx, runId, r.runId);
       await this.auditoria.registrar(
         {
@@ -240,13 +265,68 @@ export class RunsService {
     });
   }
 
+  /**
+   * D64: preço em pontos de cada pó entre os drops, por item. Vale o preço gravado na run original (na
+   * correção), depois o vigente no catálogo (D21) e, sem nenhum, o de referência.
+   */
+  private async precosDosPos(
+    tx: Tx,
+    itens: readonly { id: string; idJogo: number | null }[],
+    original: RunOriginal | null,
+  ): Promise<Map<string, number>> {
+    if (original !== null && !original.comCreditoPo) return new Map();
+    const pos = itens.filter((i) => i.idJogo !== null && PRECO_REFERENCIA_PO.has(i.idJogo));
+    const vigentes = await tx.precoItem.findMany({
+      where: { itemId: { in: pos.map((i) => i.id) } },
+      orderBy: { versao: "desc" },
+      distinct: ["itemId"],
+      select: { itemId: true, precoPontos: true },
+    });
+    const vigente = new Map(vigentes.map((p) => [p.itemId, p.precoPontos]));
+    return new Map(
+      pos.flatMap((i): [string, number][] => {
+        const preco = original?.precosPo.get(i.id) ?? precoDoPo(i.idJogo, vigente.get(i.id) ?? null);
+        return preco === null ? [] : [[i.id, preco]];
+      }),
+    );
+  }
+
+  /**
+   * D64: recusa registrar de novo uma run com pós. É a mesma run quando outra, não estornada e também com
+   * pós, tem o mesmo dia, encontro e personagens. A trava faz dois envios simultâneos passarem um por vez.
+   */
+  private async recusarRepetida(
+    tx: Tx,
+    run: { data: Date; encontroId: string; personagemIds: readonly string[] },
+  ): Promise<void> {
+    const chave = `${run.data.toISOString().slice(0, 10)}:${run.encontroId}`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${chave}, 0))`;
+    const repetida = await tx.run.findFirst({
+      where: {
+        data: run.data,
+        encontroId: run.encontroId,
+        status: { not: "ESTORNADA" },
+        drops: { some: { item: { idJogo: { in: [...PRECO_REFERENCIA_PO.keys()] } } } },
+        participacoes: { every: { personagemId: { in: [...run.personagemIds] } } },
+        AND: run.personagemIds.map((personagemId) => ({ participacoes: { some: { personagemId } } })),
+      },
+      select: { id: true },
+    });
+    if (repetida !== null) {
+      throw new ConflictException(
+        "Esta run já foi registrada, com os mesmos personagens, encontro e dia. Para mudar algo, corrija a run existente.",
+      );
+    }
+  }
+
   private async gravar(
     tx: Tx,
     e: EntradaRun,
     admin: Usuario,
     configId: string,
-    corrigeRunId: string | null,
+    original: RunOriginal | null,
   ): Promise<ResultadoRegistro> {
+    const corrigeRunId = original?.id ?? null;
     const configRow = await tx.configPontuacao.findUniqueOrThrow({ where: { id: configId } });
     const config = paraConfigMotor(configRow);
     const { versao, encontro } = await this.resolverEncontro(tx, e);
@@ -279,7 +359,7 @@ export class RunsService {
     ];
     const itens = await tx.itemCatalogo.findMany({
       where: { id: { in: idsItem }, ativo: true },
-      select: { id: true },
+      select: { id: true, idJogo: true },
     });
     const itensValidos = new Set(itens.map((i) => i.id));
     for (const id of idsItem) {
@@ -339,6 +419,39 @@ export class RunsService {
       return { p, personagem, funcao, calc, div };
     });
 
+    // D64: o valor dos pós é dividido por personagem, com o rank desta run, à parte dos pontos da Torre.
+    const idsDrop = new Set(e.drops.map((d) => d.itemId));
+    const precosPo = await this.precosDosPos(
+      tx,
+      itens.filter((i) => idsDrop.has(i.id)),
+      original,
+    );
+    const totalPo = totalDosPos(
+      e.drops.flatMap((d) => {
+        const precoUnitario = precosPo.get(d.itemId);
+        return precoUnitario === undefined ? [] : [{ quantidade: d.quantidade, precoUnitario }];
+      }),
+    );
+    if (e.totalPoPrevisto !== null && e.totalPoPrevisto !== totalPo) {
+      throw new ConflictException(
+        `O valor dos pós mudou desde a revisão (de ${e.totalPoPrevisto} para ${totalPo}). Recarregue a página e confira de novo.`,
+      );
+    }
+    const participantesPo = calculos.map(({ personagem, calc }) => ({
+      id: personagem.id,
+      rank: calc.rank,
+      fracaoCentesimos: calc.fracaoCentesimos,
+    }));
+    const divisaoPo = dividirCreditosPo(totalPo, participantesPo);
+    const creditosPo = destinarDiferenca(divisaoPo, participantesPo, e.destinoDiferencaPo).creditos;
+    if (totalPo > 0) {
+      await this.recusarRepetida(tx, {
+        data: e.data,
+        encontroId: encontro.id,
+        personagemIds: calculos.map((c) => c.personagem.id),
+      });
+    }
+
     // --- Gravar ---
     const run = await tx.run.create({
       data: {
@@ -348,6 +461,7 @@ export class RunsService {
         status: e.status as StatusRun,
         pontuacaoBetelgeuse: e.pontuacaoBetelgeuse,
         observacao: e.observacao,
+        totalPo: original !== null && !original.comCreditoPo ? null : totalPo,
         configId,
         registradaPorId: admin.id,
         corrigeRunId,
@@ -355,6 +469,7 @@ export class RunsService {
     });
 
     for (const { p, personagem, funcao, calc, div } of calculos) {
+      const creditoPo = creditosPo.get(personagem.id) ?? 0;
       const part = await tx.participacao.create({
         data: {
           runId: run.id,
@@ -369,12 +484,21 @@ export class RunsService {
           multiplicadorChefeCentesimos: calc.multiplicadorEncontroCentesimos,
           multiplicadorStatusCentesimos: calc.multiplicadorStatusCentesimos,
           pontosGerados: calc.pontos,
+          creditoPo,
         },
       });
       await this.ledger.lancar(tx, {
         jogadorId: personagem.jogadorId,
         valor: calc.pontos,
         tipo: "PARTICIPACAO",
+        criadoPorId: admin.id,
+        runId: run.id,
+        participacaoId: part.id,
+      });
+      await this.ledger.lancar(tx, {
+        jogadorId: personagem.jogadorId,
+        valor: creditoPo,
+        tipo: "CREDITO_PO",
         criadoPorId: admin.id,
         runId: run.id,
         participacaoId: part.id,
@@ -419,7 +543,12 @@ export class RunsService {
 
     if (e.drops.length > 0) {
       await tx.dropRun.createMany({
-        data: e.drops.map((d) => ({ runId: run.id, itemId: d.itemId, quantidade: d.quantidade })),
+        data: e.drops.map((d) => ({
+          runId: run.id,
+          itemId: d.itemId,
+          quantidade: d.quantidade,
+          precoUnitario: precosPo.get(d.itemId) ?? null,
+        })),
       });
     }
 
@@ -436,6 +565,17 @@ export class RunsService {
           versaoInstancia: versao.versao,
           encontro: encontro.nome,
           pontos: calculos.map((c) => ({ personagem: c.personagem.nome, pontos: c.calc.pontos })),
+          ...(totalPo === 0
+            ? {}
+            : {
+                pos: {
+                  total: totalPo,
+                  escala: divisaoPo.escala,
+                  porRank: divisaoPo.porRank.map((r) => ({ ...r })),
+                  diferenca: divisaoPo.diferenca,
+                  destinoDiferenca: divisaoPo.diferenca === 0 ? null : e.destinoDiferencaPo,
+                },
+              }),
         },
       },
       tx,

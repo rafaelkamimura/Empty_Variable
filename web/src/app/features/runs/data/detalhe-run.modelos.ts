@@ -25,6 +25,8 @@ export interface DetalheRun {
   status: StatusRun | "ESTORNADA";
   pontuacaoBetelgeuse: number | null;
   observacao: string | null;
+  /** D64: valor dos pós dividido na run. Nulo = registrada antes da regra. */
+  totalPo: number | null;
   criadaEm: string;
   corrigeRunId: string | null;
   corrigidaPorRunId: string | null;
@@ -45,6 +47,8 @@ export interface DetalheRun {
     multiplicadorChefeCentesimos: number;
     multiplicadorStatusCentesimos: number;
     pontosGerados: number;
+    /** D64: crédito dos pós do personagem, à parte dos pontos da participação. */
+    creditoPo: number;
     emprestimos: {
       id: string;
       credor: { id: string; apelido: string };
@@ -60,6 +64,8 @@ export interface DetalheRun {
   drops: {
     id: string;
     quantidade: number;
+    /** D64: preço em pontos usado na divisão dos pós; nulo se o item não gera crédito. */
+    precoUnitario: number | null;
     item: { id: string; nome: string; idJogo?: number | null };
     lancadoNoEstoque: boolean;
   }[];

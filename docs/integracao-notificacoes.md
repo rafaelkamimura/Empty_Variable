@@ -80,6 +80,8 @@ Corpo opcional `{ "limite": 1..100 }` (padrão 50). Devolve as pendentes mais an
 }
 ```
 
+Em `RUN_PONTOS`, `dados.creditoPo` traz os créditos dos Pós de Meteorito (D64), já somados em `dados.pontos`.
+
 `discordId` é `null` nos avisos de canal. Enquanto reservada, a notificação não volta em outro lote. Sem confirmação até a reserva vencer, ela
 volta com `tentativa` maior.
 

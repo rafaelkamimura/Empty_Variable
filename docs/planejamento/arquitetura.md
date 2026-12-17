@@ -133,6 +133,7 @@ erDiagram
   - `EMPRESTIMO_DEBITO`: −parcela, lançado para quem pegou emprestado
   - `EMPRESTIMO_CREDITO`: +parcela, lançado para o credor
   - `ESTORNO`
+  - `CREDITO_PO`: +crédito dos Pós de Meteorito, um por participação (D64)
   - `AJUSTE_ADMIN`
   - Reservados para o futuro: `COMPRA` e `VENDA`
 

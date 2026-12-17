@@ -1,5 +1,8 @@
 @let e = erros();
-<ui-aviso tom="info">Os itens obtidos não alteram a pontuação.</ui-aviso>
+<ui-aviso tom="info"
+  >Os itens obtidos não mudam os pontos da participação. Os seis Pós de Meteorito com atributo geram créditos
+  de troca, divididos pelo rank; fragmentos não. A divisão aparece na revisão.</ui-aviso
+>
 @for (d of drops(); track d.chave; let i = $index) {
   <ui-grupo-campos [legenda]="'Item ' + (i + 1)" data-linha>
     <ui-campo rotulo="Item" [erro]="e.get(campo.drop(d.chave, 'itemId'))">

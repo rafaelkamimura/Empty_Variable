@@ -154,13 +154,16 @@ export class AssistenteRunPage implements OnInit, ComAlteracaoNaoSalva {
   );
   protected readonly validacao = new ValidacaoPassos(this.pend, PASSOS_RUN);
   protected readonly previa = computed(() => {
-    const c = this.config();
-    return c === null ? null : calcularPrevia(this.run(), paraConfigMotor(c), this.catalogos());
+    const c = this.ctx();
+    return c === null
+      ? null
+      : calcularPrevia(this.run(), paraConfigMotor(c.config), this.catalogos(), c.regraPo);
   });
   protected readonly podeEnviar = computed(() => {
     const p = this.pend();
     const pv = this.previa();
-    return PASSOS_RUN.every((passo) => p[passo].length === 0) && pv !== null && pv.erros.length === 0;
+    if (pv === null || pv.erros.length > 0 || pv.po.erro !== null || pv.po.diferenca > 0) return false;
+    return PASSOS_RUN.every((passo) => p[passo].length === 0);
   });
   protected readonly teto = computed(() => textoTeto(this.config()));
   protected readonly sugestoes = computed(() => sugestoesPorCategoria(this.config()));
@@ -280,7 +283,10 @@ export class AssistenteRunPage implements OnInit, ComAlteracaoNaoSalva {
     this.enviando.set(true);
     const destino = destinoDoRegistro(c.correcaoDe, this.motivo(), c.origem);
     try {
-      const resp = await this.api.registrar(destino, montarCorpo(this.run(), this.catalogos()));
+      const resp = await this.api.registrar(
+        destino,
+        montarCorpo(this.run(), this.catalogos(), this.previa()?.po),
+      );
       const aviso = resp.avisosReducao.length > 0 ? " Houve redução proporcional de empréstimos." : "";
       this.acao.avisar(`${c.correcaoDe === null ? "Run registrada" : "Correção registrada"}.${aviso}`);
       // Registrado: sair da tela não pede mais confirmação.

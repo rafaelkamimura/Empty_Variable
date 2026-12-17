@@ -66,7 +66,11 @@ export type CodigoErroDominio =
   | "CATEGORIA_INVALIDA"
   | "CREDOR_IGUAL_TOMADOR"
   | "TETO_EXCEDIDO_COM_OVERRIDE"
-  | "CONFIG_INVALIDA";
+  | "CONFIG_INVALIDA"
+  | "TOTAL_PO_INVALIDO"
+  | "PARTICIPANTE_REPETIDO"
+  | "PO_SEM_PARTICIPANTE"
+  | "DIFERENCA_PO_SEM_DESTINO";
 
 /** Violação de regra de negócio. O `codigo` é estável e pode ser mapeado para mensagens na API/UI. */
 export class ErroDominio extends Error {

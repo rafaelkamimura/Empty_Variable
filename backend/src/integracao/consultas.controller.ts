@@ -93,6 +93,7 @@ function limiteDe(bruto: string | undefined, padrao: number): number {
 export function detalheDoLancamento(l: LancamentoExtrato): string | null {
   switch (l.tipo) {
     case "PARTICIPACAO":
+    case "CREDITO_PO":
       return l.run === null ? null : `${l.run.versaoInstancia.instancia.nome} · ${l.run.encontro.nome}`;
     case "EMPRESTIMO_DEBITO":
     case "EMPRESTIMO_CREDITO":
