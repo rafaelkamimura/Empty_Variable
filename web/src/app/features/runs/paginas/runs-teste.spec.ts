@@ -78,6 +78,7 @@ export function detalhe(extra: Partial<DetalheRun> = {}): DetalheRun {
     status: "CONCLUIDA",
     pontuacaoBetelgeuse: null,
     observacao: null,
+    totalPo: 0,
     criadaEm: "2026-11-20T22:00:00.000Z",
     corrigeRunId: null,
     corrigidaPorRunId: null,
@@ -99,10 +100,19 @@ export function detalhe(extra: Partial<DetalheRun> = {}): DetalheRun {
         multiplicadorChefeCentesimos: 100,
         multiplicadorStatusCentesimos: 100,
         pontosGerados: 250,
+        creditoPo: 0,
         emprestimos: [],
       },
     ],
-    drops: [{ id: "d-1", quantidade: 1, item: { id: "it-1", nome: "Fragmento" }, lancadoNoEstoque: false }],
+    drops: [
+      {
+        id: "d-1",
+        quantidade: 1,
+        precoUnitario: null,
+        item: { id: "it-1", nome: "Fragmento" },
+        lancadoNoEstoque: false,
+      },
+    ],
     lancamentos: [
       {
         id: "l-1",

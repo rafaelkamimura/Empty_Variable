@@ -104,7 +104,7 @@ test("M15: cadastra, versiona e ativa uma instância; registra e corrige uma run
     await avancarAteRevisao(page);
 
     // CT-143: 100 × 2,5 × 1,2 = 300.
-    await expect(previa).toContainText(`${JOGADOR}: 300`);
+    await expect(previa).toContainText("300 pts");
     await page.getByRole("button", { name: "Registrar run", exact: true }).click();
     await expect(page).toHaveURL(/\/gestao\/runs\/[0-9a-f-]{36}$/);
     await expect(resumo).toContainText(`${INSTANCIA} (v2) · ${ENCONTRO}`);
@@ -142,7 +142,7 @@ test("M15: cadastra, versiona e ativa uma instância; registra e corrige uma run
     await avancarAteRevisao(page);
 
     // 100 × 1,5 × 1,23 = 184,5, arredondado para 185.
-    await expect(previa).toContainText(`${JOGADOR}: 185`);
+    await expect(previa).toContainText("185 pts");
     await page.getByRole("button", { name: "Registrar correção", exact: true }).click();
     await expect(page).toHaveURL(/\/gestao\/runs\/[0-9a-f-]{36}$/);
     await expect(resumo).toContainText(`${INSTANCIA} (v3) · ${ENCONTRO}`);

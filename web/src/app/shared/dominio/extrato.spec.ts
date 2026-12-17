@@ -54,6 +54,15 @@ describe("Extrato (US-06)", () => {
     expect(descreverLancamento(part)).toContain("rank 3, peso 2 × encontro 1 × status 1 × fração 1");
     expect(descreverLancamento(deb)).toBe("Parcela para X pelo empréstimo de Arma (Essencial, 20%)");
     expect(descreverLancamento(cred)).toContain("para Beto (Beto-GX)");
+    const po = {
+      ...part,
+      valor: 12_100,
+      tipo: "CREDITO_PO",
+      run: { totalPo: 144_600 },
+    } as LancamentoExtrato;
+    expect(descreverLancamento(po)).toBe(
+      "Beto-GX · rank 3 · parte dos 144.600 pontos em Pós de Meteorito da run",
+    );
   });
 
   it("transferências descrevem o outro lado; créditos e soma", () => {

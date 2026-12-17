@@ -19,6 +19,8 @@ export interface LancamentoExtrato {
     versaoInstancia: { instancia: { id: string; nome: string } };
     status: StatusRun | "ESTORNADA";
     corrigeRunId: string | null;
+    /** D64: valor dos pós dividido na run; nulo nas runs de antes da regra. */
+    totalPo?: number | null;
   } | null;
   participacao: {
     personagem: { nome: string };
@@ -81,6 +83,10 @@ export function descreverLancamento(l: LancamentoExtrato): string {
       return p === null
         ? "Participação"
         : `${p.personagem.nome} · ${classe} (${p.funcao.nome}) · rank ${p.rank}, peso ${fmt(p.pesoCentesimos)} × encontro ${fmt(p.multiplicadorChefeCentesimos)} × status ${fmt(p.multiplicadorStatusCentesimos)} × fração ${fmt(p.fracaoCentesimos)}`;
+    case "CREDITO_PO":
+      return p === null
+        ? "Créditos dos Pós de Meteorito"
+        : `${p.personagem.nome} · rank ${p.rank} · parte dos ${(l.run?.totalPo ?? l.valor).toLocaleString("pt-BR")} pontos em Pós de Meteorito da run`;
     case "EMPRESTIMO_DEBITO":
       return e === null
         ? "Parcela de empréstimo"

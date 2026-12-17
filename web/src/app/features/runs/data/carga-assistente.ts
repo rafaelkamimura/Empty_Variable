@@ -5,6 +5,7 @@ import { type Instancia, recebeRun } from "../../../shared/dominio/instancias";
 import { type GrupoEscalado, instanciaInicial, rascunhoDeGrupo } from "./assistente-run.modelos";
 import { rascunhoDeRun } from "./detalhe-run.modelos";
 import { type RascunhoNag4eyes, rascunhoDeNag4eyes } from "./nag4eyes.modelos";
+import { type RegraPo, REGRA_PO_NOVA, regraPoDaCorrecao } from "./previa-po";
 import type { RunsApi } from "./runs.api";
 import {
   ajustarAVersaoVigente,
@@ -23,6 +24,8 @@ export interface ContextoAssistente {
   readonly classes: readonly Classe[];
   /** Parâmetros da pontuação: os vigentes, ou os da run original na correção (D17). */
   readonly config: VersaoParametros;
+  /** D64: preços dos pós gravados na run original e se ela é de antes da regra. */
+  readonly regraPo: RegraPo;
   /** Id da run que está sendo corrigida (US-07), ou null. */
   readonly correcaoDe: string | null;
   /** Rascunho do nag4eyes que pré-preencheu a run, ou null. */
@@ -94,7 +97,7 @@ async function carregarNova(
   const classes = await api.classes(inicial.id);
   return {
     ok: true,
-    contexto: { ...base, classes, config, correcaoDe: null, origem, grupo },
+    contexto: { ...base, classes, config, regraPo: REGRA_PO_NOVA, correcaoDe: null, origem, grupo },
     run:
       origem !== null
         ? rascunhoDeNag4eyes(origem, vazio)
@@ -121,6 +124,7 @@ async function carregarCorrecao(
     ...base,
     classes,
     config,
+    regraPo: regraPoDaCorrecao(run),
     correcaoDe: id,
     origem: null,
     grupo: null,

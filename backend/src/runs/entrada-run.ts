@@ -6,10 +6,11 @@ import {
   CHEFES,
   type Chefe,
   FRACOES_PERMITIDAS,
+  PONTOS_MAXIMOS,
   STATUS_RUN,
   type StatusRun,
 } from "@betel/scoring";
-import { inteiro, objeto, texto, textoOpcional, uuid } from "../comum/validacao.js";
+import { booleano, inteiro, objeto, texto, textoOpcional, uuid } from "../comum/validacao.js";
 
 export interface EntradaEmprestimoRun {
   credorJogadorId: string;
@@ -40,6 +41,15 @@ export interface EntradaRun {
   observacao: string | null;
   participantes: EntradaParticipante[];
   drops: { itemId: string; quantidade: number }[];
+  /** D64: quem recebe a diferença quando a divisão dos pós não fecha com créditos iguais por rank. */
+  destinoDiferencaPo: string | null;
+  /** D64: total dos pós que a revisão mostrou. Se os preços mudaram desde então, o registro é recusado. */
+  totalPoPrevisto: number | null;
+  /**
+   * D64: só na correção de uma run registrada antes da regra dos pós. Sem isto, ela continua sem gerar
+   * crédito, para não pagar de novo o que já foi acertado à mão.
+   */
+  gerarCreditoPo: boolean;
 }
 
 const MAX_PARTICIPANTES = 50;
@@ -155,6 +165,13 @@ export function lerEntradaRun(corpo: unknown): EntradaRun {
     observacao: textoOpcional(b["observacao"], "observacao", 1, 500) ?? null,
     participantes,
     drops,
+    destinoDiferencaPo: uuidOuNulo(b["destinoDiferencaPo"], "destinoDiferencaPo"),
+    gerarCreditoPo:
+      b["gerarCreditoPo"] === undefined ? false : booleano(b["gerarCreditoPo"], "gerarCreditoPo"),
+    totalPoPrevisto:
+      b["totalPoPrevisto"] === undefined || b["totalPoPrevisto"] === null
+        ? null
+        : inteiro(b["totalPoPrevisto"], "totalPoPrevisto", 0, PONTOS_MAXIMOS),
   };
 }
 

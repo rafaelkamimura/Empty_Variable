@@ -41,11 +41,12 @@ interface PontosRun {
   participacao: number;
   emprestimosPagos: number;
   emprestimosRecebidos: number;
+  creditoPo: number;
 }
 
 /** Saldo líquido de uma run para o jogador. */
 function liquido(p: PontosRun): number {
-  return p.participacao - p.emprestimosPagos + p.emprestimosRecebidos;
+  return p.participacao - p.emprestimosPagos + p.emprestimosRecebidos + p.creditoPo;
 }
 
 /**
@@ -189,7 +190,10 @@ export class NotificacoesService {
   /** Lançamentos originais da run (sem os estornos), somados por jogador. */
   private async pontosDaRun(tx: Tx, runId: string): Promise<Map<string, PontosRun>> {
     const lancamentos = await tx.lancamentoPontos.findMany({
-      where: { runId, tipo: { in: ["PARTICIPACAO", "EMPRESTIMO_DEBITO", "EMPRESTIMO_CREDITO"] } },
+      where: {
+        runId,
+        tipo: { in: ["PARTICIPACAO", "EMPRESTIMO_DEBITO", "EMPRESTIMO_CREDITO", "CREDITO_PO"] },
+      },
       select: { jogadorId: true, tipo: true, valor: true },
       orderBy: { criadoEm: "asc" },
     });
@@ -199,9 +203,11 @@ export class NotificacoesService {
         participacao: 0,
         emprestimosPagos: 0,
         emprestimosRecebidos: 0,
+        creditoPo: 0,
       };
       if (l.tipo === "PARTICIPACAO") p.participacao += l.valor;
       else if (l.tipo === "EMPRESTIMO_DEBITO") p.emprestimosPagos += -l.valor;
+      else if (l.tipo === "CREDITO_PO") p.creditoPo += l.valor;
       else p.emprestimosRecebidos += l.valor;
       porJogador.set(l.jogadorId, p);
     }

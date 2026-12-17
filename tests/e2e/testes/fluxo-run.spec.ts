@@ -20,9 +20,15 @@ async function selecionar(page: Page, rotulo: string, opcao: string, n = 0): Pro
   await page.getByRole("combobox", { name: rotulo }).nth(n).selectOption({ label: opcao });
 }
 
-/** O stepper só mostra o passo atual: há um único "Próximo" visível por vez. */
+const PASSOS = ["Dados da run", "Participantes", "Empréstimos", "Itens obtidos", "Revisão"];
+
+/** Avança um passo: clica no "Próximo" do painel ativo e espera o seguinte abrir (a troca é animada). */
 async function proximo(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Próximo" }).click();
+  const ativo = page.getByRole("tab", { selected: true });
+  const titulo = (await ativo.textContent()) ?? "";
+  const i = PASSOS.findIndex((passo) => titulo.includes(passo));
+  await page.getByRole("tabpanel", { name: PASSOS[i]! }).getByRole("button", { name: "Próximo" }).click();
+  await expect(ativo).toContainText(PASSOS[i + 1]!);
 }
 
 test.describe.serial("Fluxo completo de uma run", () => {
@@ -100,15 +106,60 @@ test.describe.serial("Fluxo completo de uma run", () => {
 
     // 5. Revisão com a prévia calculada pelo motor
     const ganho = page.getByTestId("runs-ganho-por-jogador");
-    await expect(ganho).toContainText(`${ANA}: 300 pts`);
-    await expect(ganho).toContainText(`${BETO}: 160 pts`);
-    await expect(ganho).toContainText(`${XAVI}: 40 pts`);
+    await expect(ganho.getByRole("row").filter({ hasText: ANA })).toContainText("300 pts");
+    await expect(ganho.getByRole("row").filter({ hasText: BETO })).toContainText("160 pts");
+    await expect(ganho.getByRole("row").filter({ hasText: XAVI })).toContainText("40 pts");
     await page.getByRole("button", { name: "Registrar run" }).click();
 
     await expect(page).toHaveURL(/\/gestao\/runs\/[0-9a-f-]{36}$/);
     runId = page.url().split("/").pop() ?? "";
     await expect(page.getByTestId("runs-participacoes")).toContainText(`${ANA}-MTK`);
     await expect(page.getByText("Soma: 500 pts")).toBeVisible();
+  });
+
+  test("pós da run viram créditos em coluna própria, da revisão ao extrato (D64)", async ({ page }) => {
+    await entrar(page, ADMIN);
+    await page.goto("/gestao/runs/nova");
+    await proximo(page);
+    await selecionar(page, "Personagem", `${ANA}-MTK`, 0);
+    await selecionar(page, "Classe", "MTK", 0);
+    await page.getByRole("button", { name: "Adicionar participante" }).click();
+    await selecionar(page, "Personagem", `${BETO}-GX`, 1);
+    await selecionar(page, "Classe", "GX", 1);
+    await proximo(page);
+    await proximo(page);
+    await page.getByRole("button", { name: "Adicionar item" }).click();
+    await selecionar(page, "Item", "Pó de Meteorito do Feitiço");
+    await page.getByLabel("Quantidade").fill("2");
+    await proximo(page);
+
+    // 16.000 pelos ranks 5 e 3: 10.000 e 6.000.
+    const ganho = page.getByTestId("runs-ganho-por-jogador");
+    await expect(ganho.getByRole("row").filter({ hasText: ANA })).toContainText("10.000 pts");
+    await expect(ganho.getByRole("row").filter({ hasText: BETO })).toContainText("6.000 pts");
+    await page.setViewportSize({ width: 320, height: 800 });
+    const sobra = () =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(await sobra()).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 1280, height: 900 });
+
+    await page.getByRole("button", { name: "Registrar run" }).click();
+    await expect(page).toHaveURL(/\/gestao\/runs\/[0-9a-f-]{36}$/);
+    const id = page.url().split("/").pop() ?? "";
+    await expect(page.getByTestId("runs-total-contas")).toContainText("16.000 pts");
+    await expect(ganho.getByRole("row").filter({ hasText: ANA })).toContainText("10.000 pts");
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await sobra()).toBeLessThanOrEqual(0);
+
+    const run = (await (await page.request.get(`/api/runs/${id}`)).json()) as {
+      participacoes: { jogador: { id: string; apelido: string } }[];
+    };
+    const ana = run.participacoes.find((p) => p.jogador.apelido === ANA);
+    const extrato = (await (await page.request.get(`/api/extrato/${ana!.jogador.id}`)).json()) as {
+      lancamentos: { tipo: string; valor: number; run: { id: string } | null }[];
+    };
+    const credito = extrato.lancamentos.filter((l) => l.run?.id === id && l.tipo === "CREDITO_PO");
+    expect(credito.map((l) => l.valor)).toEqual([10_000]);
   });
 
   // A Minha área (/me) e a correção de run ainda não foram liberadas (core/telas-liberadas.ts):
@@ -139,7 +190,9 @@ test.describe.serial("Fluxo completo de uma run", () => {
     await proximo(page);
     await selecionar(page, "Classe", "Cardeal", 0);
     for (let i = 0; i < 3; i++) await proximo(page);
-    await expect(page.getByTestId("runs-ganho-por-jogador")).toContainText(`${ANA}: 200 pts`);
+    await expect(
+      page.getByTestId("runs-ganho-por-jogador").getByRole("row").filter({ hasText: ANA }),
+    ).toContainText("200 pts");
     await page.getByRole("button", { name: "Registrar correção" }).click();
 
     await expect(page).toHaveURL(/\/gestao\/runs\/[0-9a-f-]{36}$/);

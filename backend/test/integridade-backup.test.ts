@@ -42,6 +42,9 @@ describe("Verificação de integridade do backup (T-24)", () => {
     const mtk = await ctx.prisma.funcaoClasse.findFirstOrThrow({
       where: { classe: { apelidoGrupo: "MTK" } },
     });
+    const po = await ctx.prisma.itemCatalogo.findFirstOrThrow({
+      where: { nome: "Pó de Meteorito do Poder" },
+    });
     const corpo = (status: string) => ({
       data: "2026-11-14",
       chefe: "NAGHT_25",
@@ -53,6 +56,7 @@ describe("Verificação de integridade do backup (T-24)", () => {
           emprestimos: [{ credorJogadorId: x.id, categoria: "ESSENCIAL", itemDescricao: "Arma" }],
         },
       ],
+      drops: [{ itemId: po.id, quantidade: 2 }],
     });
     const r1 = await ctx
       .http()
@@ -83,6 +87,14 @@ describe("Verificação de integridade do backup (T-24)", () => {
       data: { jogadorId: j.id, valor: 7, tipo: "AJUSTE_ADMIN", criadoPorId: u.id, runId: run.id },
     });
     await expect(verificar()).rejects.toThrow(/não somam os pontos gerados/);
+  });
+
+  it("D64: acusa créditos dos pós diferentes do valor dos drops", async () => {
+    const drop = await ctx.prisma.dropRun.findFirstOrThrow({
+      where: { run: { status: { not: "ESTORNADA" } } },
+    });
+    await ctx.prisma.dropRun.update({ where: { id: drop.id }, data: { quantidade: 3 } });
+    await expect(verificar()).rejects.toThrow(/créditos dos pós diferentes/);
   });
 
   it("CT-128: acusa uma Nebula cancelada que não devolveu o material", async () => {

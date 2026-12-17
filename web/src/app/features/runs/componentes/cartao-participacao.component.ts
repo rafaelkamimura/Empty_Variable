@@ -35,6 +35,9 @@ export type Participacao = DetalheRun["participacoes"][number];
         <span class="valor">{{ p.pontosGerados | pontos }}</span>
         <span class="meta">{{ rotuloFracao[p.fracaoCentesimos] }}</span>
       </div>
+      @if (p.creditoPo > 0) {
+        <p class="meta">Créditos dos pós: {{ p.creditoPo | pontos }}</p>
+      }
     </ui-cartao>
   `,
   styles: `

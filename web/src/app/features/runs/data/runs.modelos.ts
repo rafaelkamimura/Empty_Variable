@@ -61,6 +61,10 @@ export interface RascunhoRun {
   readonly observacao: string;
   readonly participantes: readonly RascunhoParticipante[];
   readonly drops: readonly RascunhoDrop[];
+  /** D64: personagem que recebe a diferença, quando a divisão dos pós não fecha por rank. */
+  readonly destinoDiferencaPo?: string | null;
+  /** D64: na correção de uma run de antes dos créditos dos pós, pede que eles sejam gerados. */
+  readonly gerarCreditoPo?: boolean;
 }
 
 export interface RascunhoDrop {

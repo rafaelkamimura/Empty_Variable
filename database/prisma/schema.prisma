@@ -47,6 +47,7 @@ enum TipoLancamento {
   NEBULA // Épico III: débito da solicitação de Nebula
   TRANSFERENCIA_ENVIADA
   TRANSFERENCIA_RECEBIDA
+  CREDITO_PO // D64: crédito de troca dos Pós de Meteorito da run
 }
 
 enum StatusSolicitacao {
@@ -281,6 +282,8 @@ model Run {
   registradaPorId     String    @map("registrada_por") @db.Uuid
   corrigeRunId        String?   @unique @map("corrige_run_id") @db.Uuid
   observacao          String?
+  /// D64: valor dos pós dividido entre os participantes. Nulo = run registrada antes da regra.
+  totalPo             Int?      @map("total_po")
   criadaEm            DateTime  @default(now()) @map("criada_em") @db.Timestamptz(3)
 
   config          ConfigPontuacao    @relation(fields: [configId], references: [id])
@@ -314,6 +317,8 @@ model Participacao {
   multiplicadorChefeCentesimos  Int    @map("m_chefe_centesimos")
   multiplicadorStatusCentesimos Int    @map("s_status_centesimos")
   pontosGerados                 Int    @map("pontos_gerados")
+  /// D64: crédito dos pós deste personagem, à parte dos pontos da Torre.
+  creditoPo                     Int    @default(0) @map("credito_po")
 
   run         Run                @relation(fields: [runId], references: [id])
   personagem  Personagem         @relation(fields: [personagemId], references: [id])
@@ -354,10 +359,12 @@ model Emprestimo {
 
 /// CHECK (SQL): quantidade > 0.
 model DropRun {
-  id         String @id @default(uuid()) @db.Uuid
-  runId      String @map("run_id") @db.Uuid
-  itemId     String @map("item_id") @db.Uuid
-  quantidade Int
+  id            String @id @default(uuid()) @db.Uuid
+  runId         String @map("run_id") @db.Uuid
+  itemId        String @map("item_id") @db.Uuid
+  quantidade    Int
+  /// D64: preço em pontos usado na divisão dos pós. Nulo quando o item não gera crédito.
+  precoUnitario Int?   @map("preco_unitario")
 
   run        Run                @relation(fields: [runId], references: [id])
   item       ItemCatalogo       @relation(fields: [itemId], references: [id])
@@ -367,6 +374,7 @@ model DropRun {
 }
 
 /// Append-only: trigger (SQL) bloqueia UPDATE e DELETE. CHECK (SQL): valor ≠ 0 (C5).
+/// Índice parcial (SQL): no máximo um CREDITO_PO por participação (D64).
 model LancamentoPontos {
   id                  String         @id @default(uuid()) @db.Uuid
   jogadorId           String         @map("jogador_id") @db.Uuid

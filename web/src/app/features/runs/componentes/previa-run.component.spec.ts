@@ -1,5 +1,8 @@
 import { TestBed } from "@angular/core/testing";
+import { calcularPreviaPo, REGRA_PO_NOVA } from "../data/previa-po";
 import type { LinhaPrevia, Previa } from "../data/previa-run";
+import { novoRascunho } from "../data/runs.modelos";
+import { cat } from "../data/runs.modelos.spec";
 import { PreviaRunComponent } from "./previa-run.component";
 
 const linha: LinhaPrevia = {
@@ -10,6 +13,7 @@ const linha: LinhaPrevia = {
   pontos: 250,
   parcelas: [],
   pontosTomador: 250,
+  creditoPo: 0,
   reducao: false,
   erro: null,
 };
@@ -21,8 +25,11 @@ describe("PreviaRunComponent", () => {
     const f = TestBed.createComponent(PreviaRunComponent);
     const previa: Previa = {
       linhas: [linha, linha],
-      porJogador: [{ jogador: "Ana", pontos: 500 }],
+      contas: [
+        { jogadorId: "j-ana", jogador: "Ana", personagens: ["Ana-MTK"], participacao: 500, creditoPo: 0 },
+      ],
       total: 500,
+      po: calcularPreviaPo(novoRascunho(), cat, REGRA_PO_NOVA),
       erros: [],
     };
     f.componentRef.setInput("previa", { ...previa, linhas: [linha, { ...linha, personagem: "Beto-GX" }] });
@@ -31,7 +38,9 @@ describe("PreviaRunComponent", () => {
     // A prévia recalcula a cada edição: o personagem repetido aparece numa atualização.
     f.componentRef.setInput("previa", previa);
     f.detectChanges();
-    expect((f.nativeElement as HTMLElement).querySelectorAll("tbody tr").length).toBe(2);
+    expect(
+      (f.nativeElement as HTMLElement).querySelectorAll("[data-testid='runs-previa'] tbody tr").length,
+    ).toBe(2);
     expect(aviso).not.toHaveBeenCalled();
     expect(erro).not.toHaveBeenCalled();
   });

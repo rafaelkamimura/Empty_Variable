@@ -49,6 +49,11 @@
         </div>
       </section>
 
+      <section aria-labelledby="titulo-contas">
+        <h2 id="titulo-contas">Ganho por conta</h2>
+        <app-contas-run [contas]="contas()" />
+      </section>
+
       @if (r.drops.length > 0) {
         <section aria-labelledby="titulo-drops">
           <h2 id="titulo-drops">Itens obtidos</h2>

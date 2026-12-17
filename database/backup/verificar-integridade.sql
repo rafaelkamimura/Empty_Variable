@@ -42,12 +42,13 @@ BEGIN
     RAISE EXCEPTION 'Saldo da view (%) diferente da soma do ledger (%).', soma_view, soma_ledger;
   END IF;
 
-  -- 4. Em cada run não estornada, os lançamentos somam os pontos gerados (empréstimo só redistribui).
+  -- 4. Em cada run não estornada, os lançamentos somam os pontos gerados (empréstimo só redistribui)
+  --    mais os créditos dos pós (D64).
   SELECT count(*) INTO divergentes FROM (
     SELECT r.id
     FROM run r
     WHERE r.status <> 'ESTORNADA'
-      AND (SELECT coalesce(sum(p.pontos_gerados), 0) FROM participacao p WHERE p.run_id = r.id)
+      AND (SELECT coalesce(sum(p.pontos_gerados + p.credito_po), 0) FROM participacao p WHERE p.run_id = r.id)
        <> (SELECT coalesce(sum(l.valor), 0) FROM lancamento_pontos l WHERE l.run_id = r.id AND l.tipo <> 'ESTORNO')
   ) x;
   IF divergentes > 0 THEN
@@ -112,6 +113,15 @@ BEGIN
       WHERE tgname IN ('versao_instancia_somente_inclusao', 'encontro_somente_inclusao',
                        'funcao_classe_somente_inclusao')) <> 3 THEN
     RAISE EXCEPTION 'Triggers das versões de instância ausentes no banco restaurado.';
+  END IF;
+
+  -- 13. D64: os créditos dos pós somam o valor dividido, que é a soma de quantidade × preço gravado.
+  SELECT count(*) INTO divergentes FROM run r
+  WHERE coalesce(r.total_po, 0) <> (SELECT coalesce(sum(p.credito_po), 0) FROM participacao p WHERE p.run_id = r.id)
+     OR coalesce(r.total_po, 0) <> (SELECT coalesce(sum(d.quantidade::bigint * d.preco_unitario), 0)
+                                    FROM drop_run d WHERE d.run_id = r.id);
+  IF divergentes > 0 THEN
+    RAISE EXCEPTION '% run(s) com créditos dos pós diferentes do valor dos drops.', divergentes;
   END IF;
 
   RAISE NOTICE 'Integridade OK: migrations completas, triggers presentes, saldo = ledger (% pontos).', soma_ledger;

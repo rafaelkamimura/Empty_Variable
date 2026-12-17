@@ -10,7 +10,8 @@ export type TipoLancamento =
   | "VENDA"
   | "NEBULA"
   | "TRANSFERENCIA_ENVIADA"
-  | "TRANSFERENCIA_RECEBIDA";
+  | "TRANSFERENCIA_RECEBIDA"
+  | "CREDITO_PO";
 
 export const ROTULO_TIPO_LANCAMENTO: Record<TipoLancamento, string> = {
   PARTICIPACAO: "Participação",
@@ -23,4 +24,5 @@ export const ROTULO_TIPO_LANCAMENTO: Record<TipoLancamento, string> = {
   NEBULA: "Nebula",
   TRANSFERENCIA_ENVIADA: "Transferência enviada",
   TRANSFERENCIA_RECEBIDA: "Transferência recebida",
+  CREDITO_PO: "Créditos dos pós",
 };

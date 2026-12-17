@@ -26,9 +26,9 @@ export interface ResumoRun {
   status: "CONCLUIDA" | "FALHA_CHEFE" | "ABORTADA";
 }
 
-/** Pontos de uma run registrada, já somados por jogador (participação, empréstimos pagos e recebidos). */
+/** Pontos de uma run registrada, já somados por jogador (participação, empréstimos e créditos dos pós). */
 export interface DadosRunPontos extends ResumoRun {
-  /** Saldo líquido da run para o jogador: participacao − emprestimosPagos + emprestimosRecebidos. */
+  /** Saldo líquido da run para o jogador: participacao − emprestimosPagos + emprestimosRecebidos + creditoPo. */
   pontos: number;
   /** Pontos gerados pela participação dos personagens do jogador. */
   participacao: number;
@@ -36,6 +36,8 @@ export interface DadosRunPontos extends ResumoRun {
   emprestimosPagos: number;
   /** Recebido como credor de itens emprestados a outros participantes (≥ 0). */
   emprestimosRecebidos: number;
+  /** Créditos de troca dos Pós de Meteorito da run (D64, ≥ 0). */
+  creditoPo: number;
 }
 
 /**

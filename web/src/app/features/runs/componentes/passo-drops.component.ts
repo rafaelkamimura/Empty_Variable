@@ -22,7 +22,7 @@ import {
   primeiroControle,
 } from "../../../shared/ui/formulario/foco";
 
-/** Passo 4 do assistente: itens obtidos na run (não mudam a pontuação). */
+/** Passo 4 do assistente: itens obtidos na run (os pós geram créditos, D64). */
 @Component({
   selector: "app-passo-drops",
   changeDetection: ChangeDetectionStrategy.OnPush,
