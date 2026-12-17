@@ -1,0 +1,43 @@
+.versao {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--fs-l);
+  color: var(--texto-forte);
+}
+
+p {
+  margin: 0;
+  max-width: 80ch;
+}
+
+ol {
+  display: grid;
+  gap: var(--esp-3);
+  max-width: 80ch;
+  margin: 0;
+  padding-left: var(--esp-5);
+}
+
+li::marker {
+  color: var(--acento);
+  font-weight: 700;
+}
+
+strong {
+  color: var(--texto-forte);
+}
+
+code {
+  font-family: var(--fonte-mono);
+  overflow-wrap: anywhere;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: var(--esp-3);
+}

@@ -17,6 +17,7 @@ const ITENS_MENU: readonly ItemMenu[] = [
   { rota: "/farm", rotulo: "Diário de farm", icone: "ampulheta" },
   { rota: "/simulador", rotulo: "Simulação de dano", icone: "espadas" },
   { rota: "/datamine", rotulo: "Patches do cliente", icone: "caixa" },
+  { rota: "/lootfilter", rotulo: "Loot filter", icone: "filtro" },
 ];
 
 /**

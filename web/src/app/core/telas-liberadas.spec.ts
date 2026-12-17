@@ -29,6 +29,11 @@ describe("Telas liberadas", () => {
     expect(telaLiberada("/simulador/estimativa")).toBeTrue();
   });
 
+  it("libera o download do loot filter", () => {
+    expect(liberadas).toContain("lootfilter");
+    expect(telaLiberada("/lootfilter")).toBeTrue();
+  });
+
   it("libera as instâncias (lista e detalhe) e os usuários e papéis (D38)", () => {
     expect(liberadas).toEqual(
       jasmine.arrayContaining(["gestao/instancias", "gestao/instancias/:id", "admin/usuarios"]),

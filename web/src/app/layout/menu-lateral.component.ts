@@ -10,7 +10,7 @@ export interface ItemMenu {
 
 /**
  * Menu principal da casca (diretrizes §3, layout/), em trilho: cada item tem o ícone sobre o
- * rótulo, para sobrar largura ao conteúdo. No celular, os itens ficam lado a lado. O item ativo ganha o fundo do acento e o
+ * rótulo, para sobrar largura ao conteúdo. No celular, os itens ficam lado a lado e quebram linha. O item ativo ganha o fundo do acento e o
  * indicador lateral (`--acento-suave`), e anuncia `aria-current="page"`.
  */
 @Component({
@@ -75,12 +75,11 @@ export interface ItemMenu {
       color: var(--acento);
     }
 
-    /* No celular, uma faixa: os itens dividem a largura por igual e o indicador vai para baixo. */
+    /* No celular, em linhas: cabem quantos itens a largura permitir e o indicador vai para baixo. */
     @media (max-width: 760px) {
       nav {
         display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
       }
       .item.ativo {
         box-shadow: inset 0 -3px 0 var(--acento-suave);

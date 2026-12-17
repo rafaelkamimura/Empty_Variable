@@ -11,7 +11,7 @@
  * "admin/anuncios" o admin escreve um anúncio para o canal do Discord.
  * "gestao/grupos/repetir" cria um grupo a partir de um grupo ou de uma run que já aconteceu.
  * Os eventos são as páginas que a gestão monta (campeonatos e afins): a lista e a página são de todos
- * os membros, e o editor, do gestor.
+ * os membros, e o editor, do gestor. "lootfilter" tem o download e o tutorial do filtro de loot.
  */
 export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "",
@@ -31,6 +31,7 @@ export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "farm",
   "datamine",
   "datamine/:id",
+  "lootfilter",
   "simulador",
   "simulador/estimativa",
   "eventos",
