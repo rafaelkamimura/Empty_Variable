@@ -11,8 +11,13 @@ export interface RespostaImagem {
 export type BuscadorImagem = (url: string, init: RequestInit) => Promise<RespostaImagem>;
 export const BUSCADOR_IMAGEM = Symbol("BUSCADOR_IMAGEM");
 
-const BASE = "https://static.divine-pride.net/images/items";
-const CAMINHO: Record<TipoImagem, string> = { ICONE: "item", ILUSTRACAO: "collection" };
+const BASE = "https://static.divine-pride.net/images";
+const CAMINHO: Record<TipoImagem, string> = {
+  ICONE: "items/item",
+  ILUSTRACAO: "items/collection",
+  MONSTRO: "mobs/png",
+  HABILIDADE: "skill",
+};
 /** Tempo máximo esperando a Divine Pride; depois disso a tela usa o ícone desenhado. */
 const TIMEOUT_MS = 5_000;
 /** Imagens são pequenas (ícone ~0,5 KB, ilustração ~5 KB): acima disso, algo está errado. */

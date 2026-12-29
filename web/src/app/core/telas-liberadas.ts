@@ -31,6 +31,8 @@ export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "farm",
   "datamine",
   "datamine/:id",
+  "replays",
+  "replays/:replayId",
   "lootfilter",
   "simulador",
   "simulador/estimativa",

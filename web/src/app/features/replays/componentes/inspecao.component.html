@@ -1,0 +1,67 @@
+<div
+  class="grafico"
+  data-testid="replays-grafico"
+  role="slider"
+  tabindex="0"
+  aria-label="Inspecionar dano por segundo. Use as setas para consultar e Enter para navegar."
+  aria-valuemin="0"
+  [attr.aria-valuemax]="dados().n - 1"
+  [attr.aria-valuenow]="indice()"
+  [attr.aria-valuetext]="resumo()"
+  [attr.aria-describedby]="instante() !== null ? 'replay-dica' : null"
+  (pointermove)="mostrar($event)"
+  (pointerdown)="mostrar($event, true)"
+  (pointerup)="soltar($event)"
+  (pointercancel)="cancelar()"
+  (focus)="focar($event)"
+  (blur)="ocultar()"
+  (keydown)="tecla($event)"
+>
+  <ng-content />
+  @if (faixa(); as area) {
+    <div
+      class="recorte"
+      [style.left.%]="area.esquerda"
+      [style.width.%]="area.largura"
+      aria-hidden="true"
+    ></div>
+  }
+  @if (instante() !== null) {
+    @let p = ponto();
+    <div class="guia" aria-hidden="true" [style.left.%]="p.x">
+      @if (dados().curva !== 2 && p.causado) {
+        <i [style.top.%]="p.ySaida"></i>
+      }
+      @if (dados().curva !== 1 && p.recebido) {
+        <i class="recebido" [style.top.%]="p.yEntrada"></i>
+      }
+    </div>
+  }
+</div>
+@if (instante() !== null && !origem()) {
+  @let p = ponto();
+  <div
+    class="dica"
+    [class.abaixo]="abaixo()"
+    [style.--x]="p.x + '%'"
+    id="replay-dica"
+    role="tooltip"
+    data-testid="replays-dica"
+  >
+    <strong class="titulo">{{ tempo(p.de, true) }} – {{ tempo(p.ate, true) }}</strong>
+    @for (g of grupos(); track g.titulo) {
+      <section [class.recebido]="g.titulo === 'Dano recebido'">
+        <div class="soma">
+          <b>{{ g.titulo }}</b><strong>{{ numero(g.valor) }}</strong>
+        </div>
+        @for (e of g.golpes; track e) {
+          <div class="golpe">
+            <span>{{ habilidade(e) }}</span><b>{{ numero(e[5]) }}</b>
+          </div>
+          <small>{{ tempo(e[0], true) }} · {{ nomes(e) }}</small>
+        }
+      </section>
+    }
+    <small>Soma dos danos registrados no intervalo</small>
+  </div>
+}

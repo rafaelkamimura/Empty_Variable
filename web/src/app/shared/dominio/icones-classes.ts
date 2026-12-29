@@ -88,11 +88,15 @@ const ICONES: Readonly<Record<string, number>> = {
   animista: 4308,
 };
 
+const idsDisponiveis = new Set(Object.values(ICONES));
+export function iconeDaClassePorId(id: number | null | undefined): string | null {
+  return id != null && idsDisponiveis.has(id) ? `icones-classes/${id}.png` : null;
+}
 export function iconeDaClasse(nome: string): string | null {
   const chave = nome
     .normalize("NFD")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
   const id = Object.hasOwn(ICONES, chave) ? ICONES[chave] : undefined;
-  return id === undefined ? null : `icones-classes/${id}.png`;
+  return iconeDaClassePorId(id);
 }
