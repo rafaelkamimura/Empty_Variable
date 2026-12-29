@@ -19,6 +19,8 @@ O Angular inicia o login pelo backend. A camada `bot` fala com o Discord por OAu
 | Pasta              | Conteúdo                                                                                  |
 | ------------------ | ----------------------------------------------------------------------------------------- |
 | `packages/scoring` | Motor de cálculo puro (TypeScript, aritmética inteira). É a fonte da verdade da pontuação |
+| `packages/radar`   | Contrato dos dados do Radar RO LATAM: tipos, validação, motor de contas e exemplo         |
+| `radar`            | Submodule privado com os dados do Radar. Sem acesso, fica vazio e tudo compila igual      |
 | `backend`          | API NestJS + Prisma: login com Discord, sessões, papéis, jogadores e vínculo (M2)         |
 | `web`              | Frontend Angular + Material: login, vínculo, área do membro e fila de vínculos            |
 | `tests/e2e`        | Testes ponta a ponta (Playwright) do fluxo completo                                       |
