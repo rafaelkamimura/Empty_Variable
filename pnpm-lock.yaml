@@ -206,6 +206,9 @@ importers:
       '@fontsource/jetbrains-mono':
         specifier: ^5.3.0
         version: 5.3.0
+      rrfparser:
+        specifier: 1.5.0
+        version: 1.5.0
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
@@ -5460,6 +5463,10 @@ packages:
   router@2.2.0:
     resolution: {integrity: sha512-nLTrUKm2UyiL7rlhapu/Zl45FwNgkZGaCpZbIHajDYgwlJCOzLSk+cIPAnsEqV955GjILJnKbdQC1nVPz+gAYQ==}
     engines: {node: '>= 18'}
+
+  rrfparser@1.5.0:
+    resolution: {integrity: sha512-SkQNh2MVYFiTsKMzkb9CYvlFzX8B1lDnp/mQXHMjwoQhaAlgoGfQoxl+JyHnE6Lu+nz22BBA7nrIHw1XWPdUHw==}
+    engines: {node: '>=18'}
 
   run-applescript@7.1.0:
     resolution: {integrity: sha512-DPe5pVFaAsinSaV6QjQ6gdiedWDcRCbUuiQfQa2wmWV7+xC9bGulGI8+TdRmoFkAPaBXk8CrAbnlY2ISniJ47Q==}
@@ -11894,6 +11901,8 @@ snapshots:
       path-to-regexp: 8.4.2
     transitivePeerDependencies:
       - supports-color
+
+  rrfparser@1.5.0: {}
 
   run-applescript@7.1.0: {}
 

@@ -1,0 +1,467 @@
+@if (atual(); as r) {
+  <ui-pagina [class.torre]="r.chefe === 20994" [titulo]="r.titulo || titulo(r)" [subtitulo]="descricao(r)">
+    <div class="linha" slot="acao">
+      <button uiBotao [disabled]="enviando()" (click)="voltar()" data-testid="replays-voltar">
+        ‹ Replays
+      </button>
+      @if (salvo(); as acesso) {
+        <button
+          uiBotao
+          [disabled]="enviando()"
+          [attr.aria-pressed]="!!r.favorito"
+          (click)="preferir(acesso.id, { favorito: !r.favorito })"
+        >
+          {{ r.favorito ? "★ Favorito" : "☆ Favoritar" }}
+        </button>
+        @if (acesso.publico) {
+          <button uiBotao [disabled]="enviando()" (click)="copiar(acesso)" data-testid="replays-copiar">
+            Copiar link
+          </button>
+        }
+      } @else {
+        <button
+          uiBotao
+          variante="principal"
+          [carregando]="enviando()"
+          (click)="salvar(r)"
+          data-testid="replays-salvar"
+        >
+          Salvar replay
+        </button>
+      }
+    </div>
+    @if (erro()) {
+      <ui-aviso tom="erro">{{ erro() }}</ui-aviso>
+    }
+    @if (manual(); as link) {
+      @if (salvo()?.publico) {
+        <ui-aviso tom="info"
+          >Copie o endereço manualmente <span class="endereco">{{ link.url }}</span></ui-aviso
+        >
+      }
+    }
+    @let publico = salvo()?.publico ?? publicar();
+    <ui-cartao
+      ><div class="linha" data-testid="replays-visibilidade">
+        <strong>{{ publico ? "Público" : "Privado" }}</strong>
+        <span>{{
+          publico
+            ? "Todos os usuários de Replays podem ver a análise e os nomes dos personagens."
+            : "Só você pode ver esta análise."
+        }}</span>
+        @if (!salvo() || salvo()?.meu) {
+          <button uiBotao [disabled]="enviando()" (click)="alternar()" data-testid="replays-trava">
+            <span aria-hidden="true">{{ publico ? "🔒" : "🔓" }}</span>
+            {{ publico ? "Tornar privado" : "Tornar público" }}
+          </button>
+        }
+      </div>
+      @if (!salvo()) {
+        @if (publico) {
+          <div class="linha">
+            <strong>{{ liberarOriginal() ? "Download liberado" : "Download bloqueado" }}</strong>
+            <button
+              uiBotao
+              data-testid="replays-download-inicial"
+              [disabled]="enviando()"
+              (click)="liberarOriginal.set(!liberarOriginal())"
+            >
+              {{ liberarOriginal() ? "Bloquear download" : "Liberar download" }}
+            </button>
+          </div>
+        }
+        <small
+          >Ao salvar, o .rrf é anexado automaticamente e pode conter conversas e inventário.
+          {{
+            publico && liberarOriginal()
+              ? "Todos os usuários de Replays poderão baixá-lo."
+              : "Só você poderá baixá-lo."
+          }}
+          Bloqueios anteriores são mantidos.</small
+        >
+      }
+    </ui-cartao>
+    @if (salvo(); as acesso) {
+      @if (acesso.meu || r.original) {
+        <ui-cartao>
+          <div class="linha">
+            <strong>Replay original</strong>
+            @if (r.original; as arquivo) {
+              <small
+                >{{ (arquivo.tamanho / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) }} MB ·
+                {{ r.downloadPublico ? "Download liberado" : "Somente você" }}</small
+              >
+              <button
+                uiBotao
+                variante="principal"
+                [disabled]="enviando()"
+                data-testid="replays-baixar"
+                (click)="baixar(acesso.id, r)"
+              >
+                Baixar .rrf
+              </button>
+              @if (acesso.meu) {
+                @if (acesso.publico) {
+                  <button
+                    uiBotao
+                    [disabled]="enviando()"
+                    data-testid="replays-liberar"
+                    (click)="permitirDownload(acesso.id, !r.downloadPublico)"
+                  >
+                    {{ r.downloadPublico ? "Bloquear download" : "Liberar download" }}
+                  </button>
+                }
+                <button
+                  uiBotao
+                  variante="fantasma"
+                  [disabled]="enviando()"
+                  (click)="removerOriginal(acesso.id)"
+                >
+                  Remover original
+                </button>
+              }
+            } @else {
+              <input
+                #anexo
+                hidden
+                type="file"
+                accept=".rrf"
+                aria-label="Original desta análise"
+                data-testid="replays-anexo"
+                (change)="anexar(acesso.id, anexo)"
+              />
+              <button
+                uiBotao
+                data-testid="replays-anexar"
+                [disabled]="enviando()"
+                (click)="anexar(acesso.id, anexo)"
+              >
+                {{ enviando() ? "Enviando original…" : "Anexar original .rrf" }}
+              </button>
+            }
+          </div>
+          @if (!r.original) {
+            <small
+              >Até 32 MB.
+              {{
+                r.downloadPublico && publico
+                  ? "Todos os usuários de Replays poderão baixar o arquivo."
+                  : "Só você poderá baixar o arquivo."
+              }}
+              O arquivo pode conter conversas e inventário.</small
+            >
+          }
+        </ui-cartao>
+      }
+    }
+    @if (!r.identidade && salvo()?.meu) {
+      <ui-aviso tom="info"
+        >Esta análise foi salva sem nomes. Importe o mesmo arquivo e salve novamente para
+        identificá-los.</ui-aviso
+      >
+    }
+    @if (salvo(); as acesso) {
+      <div class="linha">
+        <strong>{{ titulo(r) }}</strong><span
+          class="desfecho"
+          [class.vitoria]="resultado(r) === 'Vitória'"
+          [class.derrota]="resultado(r) === 'Derrota'"
+          data-testid="replays-resultado"
+        >
+          @if (resultado(r) === "Vitória") {
+            ✓ Vitória{{ !r.resultado ? " · chefe abatido" : "" }}
+          } @else if (resultado(r) === "Derrota") {
+            ✕ Derrota
+          } @else {
+            Resultado indefinido
+          }</span
+        ><span>Publicado por {{ r.autor || "você" }}</span>
+      </div>
+      @if (r.descricao) {
+        <p class="texto">{{ r.descricao }}</p>
+      }
+      @if (acesso.meu) {
+        <details>
+          <summary data-testid="replays-editar">Editar título, descrição e resultado</summary>
+          <form
+            class="filtros"
+            (submit)="
+              $event.preventDefault();
+              editar(acesso.id, {
+                titulo: nome.value,
+                descricao: descricaoEditada.value,
+                instancia: inst.value,
+                resultado: resultado.value,
+              })
+            "
+          >
+            <ui-campo rotulo="Título"
+              ><input
+                uiCampo
+                #nome
+                maxlength="100"
+                [value]="r.titulo || ''"
+                [placeholder]="titulo(r)"
+                data-testid="replays-titulo"
+            /></ui-campo>
+            <ui-campo rotulo="Instância"
+              ><input uiCampo #inst maxlength="100" [value]="r.instancia || ''"
+            /></ui-campo>
+            <ui-campo rotulo="Resultado"
+              ><select uiCampo #resultado [value]="r.resultado || ''">
+                <option value="">Automático</option>
+                <option>Vitória</option>
+                <option>Derrota</option>
+              </select></ui-campo
+            >
+            <ui-campo rotulo="Descrição">
+              <textarea uiCampo #descricaoEditada maxlength="500" [value]="r.descricao || ''"></textarea>
+            </ui-campo>
+            <button uiBotao type="submit" data-testid="replays-gravar-detalhes" [disabled]="enviando()">
+              Salvar dados
+            </button>
+          </form>
+        </details>
+      }
+    }
+    <app-analise
+      [replay]="r"
+      [inicial]="inicio"
+      [salvo]="!!salvo()"
+      [publico]="!!salvo()?.publico"
+      [ocupado]="enviando()"
+      (compartilhar)="compartilhar($event)"
+      (anotar)="marcar($event)"
+    />
+  </ui-pagina>
+} @else if (direto) {
+  <ui-pagina titulo="Análise de replay">
+    @if (lendo()) {
+      <ui-skeleton /><span role="status">Abrindo replay…</span>
+    } @else {
+      <ui-aviso tom="erro" data-testid="replays-indisponivel"
+        >{{ erro() }} Confira se o link está correto e se o replay continua público.</ui-aviso
+      >
+      <button uiBotao (click)="voltar()">Ver replays</button>
+    }
+  </ui-pagina>
+} @else {
+  <ui-pagina
+    titulo="Replays"
+    subtitulo="Por padrão, todos os usuários de Replays podem ver novas análises e baixar o .rrf. Você pode bloquear o download ou tornar o replay privado."
+  >
+    <button
+      uiBotao
+      variante="principal"
+      slot="acao"
+      (click)="arquivo.click()"
+      [disabled]="lendo() || enviando()"
+      data-testid="replays-importar"
+    >
+      Importar replay
+    </button>
+    <input
+      hidden
+      #arquivo
+      type="file"
+      accept=".rrf"
+      aria-label="Gravação .rrf"
+      (change)="importar(arquivo)"
+      data-testid="replays-arquivo"
+    />
+    <form class="filtros" (submit)="$event.preventDefault(); filtrar(q.value, instancia.value, data.value)">
+      <ui-campo rotulo="Buscar replays"
+        ><input
+          uiCampo
+          #q
+          (input)="filtrar(q.value, instancia.value, data.value, true)"
+          [disabled]="emLeitura() || enviando() || abrindo()"
+          type="search"
+          maxlength="120"
+          [value]="filtros().q"
+          data-testid="replays-busca"
+          placeholder="Chefe, personagem, título, autor ou arquivo"
+      /></ui-campo>
+      <ui-campo rotulo="Instância"
+        ><input
+          uiCampo
+          #instancia
+          (input)="filtrar(q.value, instancia.value, data.value, true)"
+          [disabled]="emLeitura() || enviando() || abrindo()"
+          maxlength="100"
+          [value]="filtros().instancia"
+          placeholder="Todas"
+      /></ui-campo>
+      <ui-campo rotulo="Data da gravação"
+        ><input
+          uiCampo
+          #data
+          (change)="filtrar(q.value, instancia.value, data.value)"
+          [disabled]="emLeitura() || enviando() || abrindo()"
+          type="date"
+          [value]="dia()"
+      /></ui-campo>
+      <ui-campo rotulo="Ordenar por"
+        ><select
+          uiCampo
+          #ordenar
+          data-testid="replays-ordem"
+          [disabled]="emLeitura() || enviando() || abrindo()"
+          [value]="ordem()"
+          (change)="ordem.set(ordenar.value); carregar()"
+        >
+          <option value="recentes">Mais recentes</option>
+          <option value="antigos">Mais antigos</option>
+          <option value="curtos">Menor duração</option>
+          <option value="longos">Maior duração</option>
+          <option value="vitorias">Vitórias primeiro</option>
+          <option value="derrotas">Derrotas primeiro</option>
+        </select></ui-campo
+      >
+      <button
+        uiBotao
+        type="button"
+        variante="fantasma"
+        [disabled]="lendo() || enviando()"
+        (click)="q.value = ''; instancia.value = ''; data.value = ''; filtrar('', '', '')"
+      >
+        Limpar
+      </button>
+    </form>
+    <div class="linha" role="group" aria-label="Filtrar replays">
+      @for (m of [false, true]; track m) {
+        <button
+          uiBotao
+          [variante]="!favoritos() && meus() === m ? 'principal' : 'secundario'"
+          [attr.aria-pressed]="!favoritos() && meus() === m"
+          [disabled]="lendo() || enviando()"
+          (click)="favoritos.set(false); meus.set(m); carregar()"
+        >
+          {{ m ? "Meus replays" : "Todos" }}
+        </button>
+      }
+      <button
+        uiBotao
+        [attr.aria-pressed]="favoritos()"
+        [variante]="favoritos() ? 'principal' : 'secundario'"
+        [disabled]="lendo() || enviando()"
+        (click)="favoritos.set(true); meus.set(false); carregar()"
+        data-testid="replays-favoritos"
+      >
+        ★ Favoritos
+      </button>
+    </div>
+    @if (lendo()) {
+      <ui-skeleton /><span role="status">Abrindo replays…</span>
+      @if (emLeitura()) {
+        <button uiBotao (click)="cancelar()">Cancelar</button>
+      }
+    } @else {
+      @if (erro()) {
+        <ui-aviso tom="erro">{{ erro() }}</ui-aviso><button uiBotao (click)="carregar()">
+          Recarregar histórico
+        </button>
+      }
+      @for (r of lista().slice(0, 20); track r.id) {
+        <ui-cartao
+          ><div class="linha">
+            <div class="mini" [class.constelacao]="r.chefe === 20994 || r.chefe === 20996" aria-hidden="true">
+              {{ titulo(r).slice(0, 2).toUpperCase() }}
+              @if (r.chefe > 1) {
+                <img
+                  #miniatura
+                  loading="lazy"
+                  [src]="'api/imagens/monstro/' + r.chefe"
+                  (error)="miniatura.hidden = true"
+                  alt=""
+                />
+              }
+            </div>
+            <div class="ficha">
+              <strong>{{ r.titulo || titulo(r) }}</strong>
+              <small>{{ r.titulo ? titulo(r) + " · " : "" }}{{ descricao(r) }}</small>
+              <small>Publicado por {{ r.autor }}</small>
+              @if (r.descricao) {
+                <span class="texto">{{ r.descricao }}</span>
+              }
+            </div>
+            <span
+              class="desfecho"
+              [class.vitoria]="resultado(r) === 'Vitória'"
+              [class.derrota]="resultado(r) === 'Derrota'"
+              data-testid="replays-resultado"
+            >
+              @if (resultado(r) === "Vitória") {
+                ✓ Vitória{{ !r.resultado ? " · chefe abatido" : "" }}
+              } @else if (resultado(r) === "Derrota") {
+                ✕ Derrota
+              } @else {
+                Resultado indefinido
+              }
+            </span>
+            <span>{{ r.publico ? "Público" : "🔒 Privado" }}{{ r.meu ? " · Meu" : "" }}</span>
+            <button
+              uiBotao
+              variante="fantasma"
+              [disabled]="enviando()"
+              [attr.aria-label]="r.favorito ? 'Remover dos favoritos' : 'Favoritar'"
+              [attr.aria-pressed]="!!r.favorito"
+              data-testid="replays-favorito"
+              (click)="preferir(r.id, { favorito: !r.favorito })"
+            >
+              {{ r.favorito ? "★" : "☆" }}
+            </button>
+            <button
+              uiBotao
+              (click)="carregar(pagina(), r.id)"
+              [disabled]="enviando()"
+              data-testid="replays-abrir"
+            >
+              Abrir
+            </button>
+            @if (r.original) {
+              <button uiBotao [disabled]="enviando()" data-testid="replays-baixar" (click)="baixar(r.id, r)">
+                Baixar .rrf
+              </button>
+            }
+            @if (r.publico) {
+              <button uiBotao [disabled]="enviando()" (click)="copiar(r)" data-testid="replays-copiar">
+                Copiar link
+              </button>
+              @if (manual(); as link) {
+                @if (link.id === r.id) {
+                  <span class="endereco" role="status"
+                    >Copie o endereço manualmente <b>{{ link.url }}</b></span
+                  >
+                }
+              }
+            }
+            @if (r.meu) {
+              <button
+                uiBotao
+                variante="fantasma"
+                [disabled]="enviando()"
+                (click)="excluir(r)"
+                data-testid="replays-excluir"
+              >
+                Excluir
+              </button>
+            }
+          </div></ui-cartao
+        >
+      } @empty {
+        @if (!erro()) {
+          <ui-vazio mensagem="Nenhum replay encontrado. Confira os filtros ou importe uma gravação .rrf." />
+        }
+      }
+      <div class="linha">
+        @if (pagina()) {
+          <button uiBotao (click)="carregar(pagina() - 1)">Anterior</button>
+        }
+        @if (lista().length > 20) {
+          <button uiBotao (click)="carregar(pagina() + 1)">Próxima</button>
+        }
+      </div>
+    }
+  </ui-pagina>
+}

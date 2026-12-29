@@ -1,0 +1,528 @@
+<div class="barra">
+  <div class="linha" role="group" aria-label="Abas da análise">
+    @for (nome of abas; track nome) {
+      <button
+        uiBotao
+        [variante]="aba() === $index ? 'secundario' : 'fantasma'"
+        [attr.aria-pressed]="aba() === $index"
+        [attr.data-testid]="'replays-aba-' + $index"
+        (click)="aba.set($index)"
+      >
+        {{ nome }}
+      </button>
+    }
+  </div>
+  <div class="linha">
+    <button uiBotao [attr.aria-pressed]="!foco()" (click)="ajustar(false)">Replay completo</button>
+    <button
+      uiBotao
+      [disabled]="!luta()"
+      [attr.aria-pressed]="foco()"
+      (click)="ajustar(true)"
+      data-testid="replays-combate"
+    >
+      Só combate
+    </button>
+  </div>
+</div>
+<app-danos
+  [replay]="replay()"
+  [eventos]="intervalo()"
+  [alvo]="selecionado()"
+  [resumo]="aba() === 0"
+  [(selecionado)]="jogador"
+  [de]="janela().de"
+  [ate]="janela().ate"
+  (filtrar)="selecionarAlvo($event)"
+  (detalhes)="detalhar($event)"
+/>
+<ui-cartao>
+  @if (aba() !== 2) {
+    <div class="barra">
+      <h2>{{ aba() === 0 ? "Dano ao longo do tempo" : "Atividade por personagem" }}</h2>
+      <small>{{
+        aba() === 0
+          ? "Passe o mouse para ver os golpes. Arraste para analisar um trecho."
+          : "Selecione um nome para ver os eventos do personagem."
+      }}</small>
+      <div class="linha">
+        @if (aba() === 0) {
+          <button
+            uiBotao
+            variante="fantasma"
+            [attr.aria-pressed]="curva() !== 2"
+            (click)="curva.set(curva() === 1 ? 0 : 1)"
+          >
+            <span class="saida">━ Dano causado</span>
+          </button>
+          <button
+            uiBotao
+            variante="fantasma"
+            [attr.aria-pressed]="curva() !== 1"
+            (click)="curva.set(curva() === 2 ? 0 : 2)"
+            data-testid="replays-recebido"
+          >
+            <span class="entrada">┄ Dano recebido</span>
+          </button>
+        } @else {
+          <span class="saida">━ Dano causado</span><span class="entrada">┄ Dano recebido</span>
+        }
+        @if (aba() === 1) {
+          <span class="apoio">╵ Suporte</span>
+        }
+      </div>
+    </div>
+  }
+  @if (filtroGrafico(); as id) {
+    <div class="linha filtro" data-testid="replays-filtro-grafico">
+      <strong>{{ id === -1 ? "Invocações" : ator(id) }}</strong>
+      <button uiBotao tamanho="p" variante="fantasma" data-testid="replays-grupo" (click)="jogador.set(null)">
+        Ver grupo inteiro
+      </button>
+    </div>
+  }
+  <div [class.comTrilha]="aba() === 1">
+    <div class="eixo">
+      <div class="barra">
+        <span>{{ tempo(janela().de) }}</span><strong>{{ tempo(cursor(), true) }}</strong
+        ><span>{{ tempo(janela().ate) }}</span>
+      </div>
+      @if (luta()) {
+        <div class="fase">
+          <span [style.width.%]="inicioLuta()">
+            @if (inicioLuta() > 25) {
+              Preparação
+            }</span
+          ><strong>
+            @if (inicioLuta() < 75) {
+              Combate
+            }
+          </strong>
+        </div>
+      }
+    </div>
+    @if (aba() === 1) {
+      @for (l of trilhas(); track l.id) {
+        <div class="trilha">
+          <button uiBotao variante="fantasma" (click)="pessoa.set(l.id); tipo.set(''); aba.set(2)">
+            {{ ator(l.id) }}
+          </button>
+          <div (pointerdown)="selecionar($event)" class="area">
+            <svg viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true">
+              @for (d of l.acoes; track $index) {
+                <path
+                  [attr.d]="d"
+                  [class]="['saida', 'entrada', 'apoio'][$index]"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+              }
+            </svg>
+            @for (x of l.mortes; track $index) {
+              <span class="marca" [style.left.%]="x">☠</span>
+            }
+            <i [style.left.%]="tempoAtual()"></i>
+          </div>
+        </div>
+      }
+    } @else {
+      <ng-template #desenho
+        ><div class="area" [class.grande]="aba() === 0">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            @if (curva() !== 2) {
+              <polygon [attr.points]="'0,100 ' + grafico().saida + ' 100,100'" fill="var(--acento-fundo)" />
+              <polyline
+                [attr.points]="grafico().saida"
+                class="saida"
+                fill="none"
+                stroke="currentColor"
+                vector-effect="non-scaling-stroke"
+                stroke-width="2"
+              />
+            }
+            @if (curva() !== 1) {
+              <polyline
+                [attr.points]="grafico().entrada"
+                class="entrada"
+                fill="none"
+                stroke="currentColor"
+                stroke-dasharray="5 2"
+                vector-effect="non-scaling-stroke"
+                stroke-width="2"
+              />
+            }
+          </svg>
+          @for (e of marcas(); track $index) {
+            <span class="marca" [style.left.%]="posicao(e[0])">{{ e[2] > 0 ? "☠" : "♛" }}</span>
+          }
+          <i [style.left.%]="tempoAtual()"></i></div
+      ></ng-template>
+      @if (aba() === 0) {
+        <app-inspecao
+          [dados]="grafico()"
+          [identidade]="replay().identidade"
+          [cursor]="cursor()"
+          (navegar)="ir($event)"
+          (recorte)="selecionarTrecho($event)"
+          ><ng-container [ngTemplateOutlet]="desenho"
+        /></app-inspecao>
+      } @else {
+        <div (pointerdown)="selecionar($event)"><ng-container [ngTemplateOutlet]="desenho" /></div>
+      }
+    }
+  </div>
+  <div class="barra escala" [class.recuo]="aba() === 1" aria-hidden="true">
+    @for (t of escala(); track $index) {
+      <span>{{ t }}</span>
+    }
+  </div>
+  @if (trecho(); as faixa) {
+    <div class="barra filtro">
+      <strong>Trecho · {{ tempo(faixa.inicio, true) }} – {{ tempo(faixa.fim, true) }}</strong
+      ><button uiBotao data-testid="replays-limpar-trecho" (click)="selecionarTrecho(null)">
+        Sair do trecho
+      </button>
+    </div>
+  }
+  <div class="controles">
+    <div class="linha">
+      <button uiBotao aria-label="Voltar cinco segundos" (click)="ir(cursor() - 5000)">−5 s</button>
+      <button
+        uiBotao
+        [attr.aria-label]="tocando() ? 'Pausar' : 'Reproduzir'"
+        data-testid="replays-play"
+        (click)="tocar()"
+      >
+        {{ tocando() ? "Ⅱ" : "▶" }}
+      </button>
+      <button uiBotao aria-label="Avançar cinco segundos" (click)="ir(cursor() + 5000)">+5 s</button>
+    </div>
+    <div class="linha">
+      <span>Velocidade</span>
+      <ui-campo rotulo="Velocidade de reprodução" rotuloOculto>
+        <select uiCampo #ritmo data-testid="replays-velocidade" (change)="alterarVelocidade(+ritmo.value)">
+          @for (v of velocidades; track v) {
+            <option [value]="v" [selected]="v === velocidade()">{{ numero(v) }}×</option>
+          }
+        </select>
+      </ui-campo>
+    </div>
+    <ui-campo rotulo="Posição no replay" rotuloOculto
+      ><input
+        uiCampo
+        type="range"
+        [min]="janela().de"
+        [max]="janela().ate"
+        step="1"
+        [value]="cursor()"
+        [attr.aria-valuetext]="tempo(cursor(), true)"
+        #busca
+        (input)="ir(+busca.value)"
+        data-testid="replays-tempo"
+    /></ui-campo>
+    <div class="linha">
+      <span>Zoom</span
+      ><button uiBotao aria-label="Diminuir zoom" [disabled]="zoom() === 1" (click)="ampliar(zoom() / 2)">
+        −</button
+      >{{ zoom() }}×<button
+        uiBotao
+        aria-label="Aumentar zoom"
+        [disabled]="zoom() >= 64 || janela().largura < 1000"
+        (click)="ampliar(zoom() * 2)"
+      >
+        +
+      </button>
+    </div>
+  </div>
+  <div class="barra ferramentas">
+    <div class="linha">
+      <button
+        uiBotao
+        tamanho="p"
+        [disabled]="!anterior()"
+        (click)="saltar(anterior())"
+        data-testid="replays-anterior"
+      >
+        ‹ Ação anterior
+      </button>
+      <button
+        uiBotao
+        tamanho="p"
+        [disabled]="!seguinte()"
+        (click)="saltar(seguinte())"
+        data-testid="replays-seguinte"
+      >
+        Próxima ação ›
+      </button>
+      <button
+        uiBotao
+        tamanho="p"
+        [attr.aria-pressed]="ignorar()"
+        data-testid="replays-pular"
+        (click)="ignorar.set(!ignorar())"
+      >
+        {{ ignorar() ? "✓ " : "" }}Pular pausas longas
+      </button>
+    </div>
+    @if (publico()) {
+      <button
+        uiBotao
+        tamanho="p"
+        variante="fantasma"
+        data-testid="replays-momento"
+        (click)="compartilhar.emit(cursor())"
+      >
+        Copiar link em {{ tempo(cursor()) }}
+      </button>
+    }
+  </div>
+  <div class="barra status" data-testid="replays-status">
+    <div class="linha">
+      <strong>{{ tocando() ? "Reproduzindo" : "Pausado" }}</strong><span
+        >{{ tempo(cursor(), true) }} / {{ tempo(limites().fim, true) }}</span
+      ><span>{{ fase() }}</span>
+    </div>
+    @if (aba() === 0) {
+      @let s = segundo();
+      <div class="linha">
+        <small>{{ tempo(s.de, true) }} – {{ tempo(s.ate, true) }}</small>
+        @if (s.eventos.length) {
+          <span class="saida">Causado · {{ numero(s.causado) }}</span
+          ><span class="entrada">Recebido · {{ numero(s.recebido) }}</span>
+        } @else {
+          <span>Sem dano registrado</span>
+        }
+      </div>
+    }
+  </div>
+  @if (aba() === 0) {
+    <section class="acoes" aria-label="Ações recentes" data-testid="replays-acoes">
+      <div class="barra">
+        <strong>Ações recentes</strong
+        ><small>Últimos {{ segundosRecentes }} s · Mais recentes primeiro</small>
+      </div>
+      <ul tabindex="0" aria-label="Habilidades e golpes em ordem cronológica inversa">
+        @for (e of recentes(); track e) {
+          @let tipo = categoria(e);
+          <li [attr.data-tipo]="tipo">
+            <small>{{ tempo(e[0], true) }}</small>
+            <strong class="habilidade"
+              ><i aria-hidden="true">
+                {{ tipo === "Morte" ? "☠" : tipo === "Suporte" ? "✚" : tipo === "Dano recebido" ? "◆" : "⚔" }}
+                @if (e[4] && tipo !== "Morte") {
+                  <img #icone [src]="'api/imagens/habilidade/' + e[4]" (error)="icone.hidden = true" alt="" />
+                }</i
+              >{{ tipo === "Morte" ? "Morte" : nomeAcao(e) }}</strong
+            >
+            @if (tipo === "Morte") {
+              <span>{{ ator(e[2]) }} caiu</span><span class="resultado">Personagem derrotado</span>
+            } @else {
+              <span>{{ ator(e[2]) }} → {{ e[3] ? ator(e[3]) : "Alvo não identificado" }}</span>
+              <span
+                class="resultado"
+                [class.saida]="tipo === 'Dano causado'"
+                [class.entrada]="tipo === 'Dano recebido'"
+                [class.apoio]="tipo === 'Suporte'"
+              >
+                @if (tipo === "Suporte") {
+                  {{ filtroGrafico() === e[3] && e[2] !== e[3] ? "Suporte recebido" : "Suporte" }}
+                } @else {
+                  {{ tipo }} <b>{{ numero(e[5]) }}</b>
+                }
+              </span>
+            }
+          </li>
+        } @empty {
+          <li class="vazia">Nenhuma ação neste intervalo.</li>
+        }
+      </ul>
+    </section>
+    <div class="barra" data-testid="replays-totais">
+      <span>Total causado · {{ numero(grafico().causado) }}</span
+      ><span>Total recebido · {{ numero(grafico().recebido) }}</span
+      ><span>Pico visível / s · {{ numero(grafico().max) }}</span>
+    </div>
+  }
+  <details>
+    <summary data-testid="replays-marcadores">Meus marcadores · {{ marcasPessoais().length }}</summary>
+    @if (salvo()) {
+      <form class="linha" (submit)="$event.preventDefault(); adicionar(nota)">
+        <ui-campo rotulo="Nome do marcador"
+          ><input
+            uiCampo
+            #nota
+            required
+            maxlength="80"
+            (focus)="pausar()"
+            placeholder="Ex. Início da segunda fase"
+            data-testid="replays-nota"
+        /></ui-campo>
+        <button type="submit" uiBotao [disabled]="ocupado() || marcasPessoais().length >= 100">
+          Marcar {{ tempo(cursor(), true) }}
+        </button>
+        <small>Só você vê estes marcadores.</small>
+      </form>
+      @for (m of marcasPessoais(); track $index) {
+        <div class="linha">
+          <button uiBotao variante="fantasma" (click)="irMarca(m.tempo)" data-testid="replays-ir-marca">
+            {{ tempo(m.tempo, true) }} · {{ m.nome }}
+          </button>
+          <button
+            uiBotao
+            variante="fantasma"
+            [disabled]="ocupado()"
+            [attr.aria-label]="'Remover marcador ' + m.nome"
+            (click)="remover($index)"
+          >
+            ×
+          </button>
+        </div>
+      }
+    } @else {
+      <small>Salve a análise para criar marcadores pessoais.</small>
+    }
+  </details>
+  <details>
+    <summary>Atalhos e reprodução</summary>
+    <small
+      >Espaço ou K para reproduzir e pausar · ← e → para voltar e avançar 5 s · J e L para a ação anterior e a
+      próxima. Pular pausas longas avança até a próxima ação quando faltam mais de 4 s para ela.</small
+    >
+  </details>
+  <details>
+    <summary>
+      Ajustar combate · {{ tempo(luta()?.inicio ?? 0, true) }} –
+      {{ tempo(luta()?.fim ?? replay().duracao, true) }}
+    </summary>
+    <p>Posicione o cursor no replay completo para marcar cada limite do combate.</p>
+    <div class="linha">
+      <button uiBotao [disabled]="cursor() >= (luta()?.fim ?? replay().duracao)" (click)="recortar(true)">
+        Marcar início aqui
+      </button>
+      <button uiBotao [disabled]="cursor() <= (luta()?.inicio ?? 0)" (click)="recortar(false)">
+        Marcar fim aqui
+      </button>
+      <button uiBotao (click)="restaurar()">Restaurar automático</button>
+    </div>
+  </details>
+</ui-cartao>
+@if (aba() === 2) {
+  <div class="grade">
+    <ui-cartao
+      ><h2>Registro de eventos</h2>
+      <div class="linha">
+        <ui-campo rotulo="Evento"
+          ><select uiCampo #f (change)="tipo.set(f.value)" data-testid="replays-filtro">
+            <option [selected]="!tipo()" value="">Todos os tipos</option>
+            @for (t of tipos(); track t) {
+              <option [selected]="tipo() === t" [value]="t">{{ t }}</option>
+            }
+          </select></ui-campo
+        >
+        <ui-campo rotulo="Personagem"
+          ><select uiCampo #p data-testid="replays-ator" (change)="pessoa.set(+p.value)">
+            <option [selected]="!pessoa()" value="0">Todos</option>
+            <option [selected]="pessoa() === -1" value="-1">Invocações</option>
+            @for (id of personagens(); track id) {
+              <option [selected]="pessoa() === id" [value]="id">{{ ator(id) }}</option>
+            }
+          </select></ui-campo
+        >
+      </div>
+      <div class="barra">
+        <span role="status">{{ numero(filtrados().length) }} eventos no intervalo</span>
+        @if (pessoa() || tipo()) {
+          <button uiBotao variante="fantasma" (click)="pessoa.set(0); tipo.set('')">Limpar filtros</button>
+        }
+      </div>
+      @if (proximos().length) {
+        <table uiTabela padrao aria-label="Eventos próximos ao cursor">
+          <thead>
+            <tr>
+              <th scope="col">Tempo</th>
+              <th scope="col">Evento</th>
+              <th scope="col">Detalhes</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of proximos(); track e) {
+              <tr [class.morte]="categoria(e) === 'Morte'">
+                <td>
+                  <button uiBotao variante="fantasma" (click)="ir(e[0])">{{ tempo(e[0], true) }}</button>
+                </td>
+                <td>{{ categoria(e) }}</td>
+                <td>{{ descricao(e) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="barra">
+          <button uiBotao (click)="pagina(-10)" [disabled]="!primeiro()">Anteriores</button
+          ><button uiBotao [disabled]="primeiro() + 10 >= filtrados().length" (click)="pagina(10)">
+            Próximos
+          </button>
+        </div>
+      } @else {
+        <ui-vazio mensagem="Nenhum evento para estes filtros." />
+      }
+    </ui-cartao>
+    <ui-cartao
+      ><h2>{{ perto().length ? "Momento crítico" : "No cursor" }}</h2>
+      @if (perto().length) {
+        <strong class="entrada">{{ perto().length }} {{ perto().length === 1 ? "morte" : "mortes" }}</strong>
+        @if (perto().length > 1) {
+          <span>Intervalo de {{ perto()[perto().length - 1][0] - perto()[0][0] }} ms</span>
+        }
+        @for (e of perto(); track e) {
+          <span>{{ tempo(e[0], true) }} · {{ ator(e[2]) }}</span>
+        }
+      }
+      @if (!perto().length && filtrados()[indice()]; as e) {
+        <span>{{ tempo(e[0], true) }} · {{ descricao(e) }}</span>
+      }
+      <button uiBotao variante="principal" (click)="aba.set(1)">Ver na linha do tempo</button>
+    </ui-cartao>
+  </div>
+} @else if (aba() === 0) {
+  <div class="grade">
+    <ui-cartao
+      ><div class="barra">
+        <h2>Momentos do combate</h2>
+        <button uiBotao variante="fantasma" (click)="aba.set(2)">Ver eventos →</button>
+      </div>
+      @for (e of marcas().slice(0, 8); track e) {
+        <button uiBotao (click)="mostrar(e[0])" data-testid="replays-marco">
+          {{ tempo(e[0], true) }} · {{ descricao(e) }}
+        </button>
+      } @empty {
+        <ui-vazio mensagem="Sem mortes ou abates do chefe neste intervalo." />
+      }
+    </ui-cartao>
+    <ui-cartao
+      ><h2>Ações de suporte</h2>
+      <span>Conjurações identificadas no intervalo</span>
+      @for (s of suporte().slice(0, 4); track s.id) {
+        <div class="barra">
+          <span>✧ {{ s.nome }}</span
+          ><strong class="apoio">{{ s.n }}</strong>
+        </div>
+      } @empty {
+        <ui-vazio mensagem="Nenhuma ação reconhecida." />
+      }
+      @if (suporte().length > 4) {
+        <details>
+          <summary>Mais habilidades</summary>
+          @for (s of suporte().slice(4); track s.id) {
+            <div class="barra">
+              {{ s.nome }}<strong>{{ s.n }}</strong>
+            </div>
+          }
+        </details>
+      }
+    </ui-cartao>
+  </div>
+}
+<small
+  >Perspectiva da gravação · O recorte automático usa o primeiro e o último evento de combate observado. O
+  dano inclui invocações sem atribuí-las aos personagens.</small
+>

@@ -27,6 +27,11 @@ export function configurarApp(app: INestApplication): void {
   // urlencoded) entram aqui explicitamente, logo depois: um corpo já lido pelo primeiro é pulado por eles.
   const express = app as NestExpressApplication;
   express.useBodyParser("json", { limit: LIMITE_CORPO_DATAMINE, type: corpoGrandeDoDatamine });
+  express.useBodyParser("json", {
+    limit: "4mb",
+    type: (req: IncomingMessage) =>
+      req.method === "POST" && req.url === "/api/replays" && /json/i.test(req.headers["content-type"] ?? ""),
+  });
   express.useBodyParser("json");
   express.useBodyParser("urlencoded", { extended: true });
   // A API roda atrás do nginx/Caddy; confia no primeiro proxy para IP e protocolo.

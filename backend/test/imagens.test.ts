@@ -37,6 +37,22 @@ describe("Imagens dos itens (M14)", () => {
     expect(ctx.imagens.chamadas).toEqual([ICONE(1000397)]);
   });
 
+  it("mantém o ícone da habilidade no cache e rejeita IDs fora do replay", async () => {
+    const url = "https://static.divine-pride.net/images/skill/78.png";
+    ctx.imagens.respostas.set(url, { status: 200, tipo: "image/png", corpo: PNG });
+    await get("/api/imagens/habilidade/78").expect(200);
+    await get("/api/imagens/habilidade/78").expect(200);
+    await get("/api/imagens/habilidade/65536").expect(400);
+    expect(ctx.imagens.chamadas).toEqual([url]);
+  });
+  it("separa a miniatura do chefe do cache de itens", async () => {
+    const url = "https://static.divine-pride.net/images/mobs/png/20994.png";
+    ctx.imagens.respostas.set(url, { status: 200, tipo: "image/png", corpo: PNG });
+    await get("/api/imagens/monstro/20994").expect(200);
+    await get("/api/imagens/monstro/20994").expect(200);
+    await get("/api/imagens/monstro/0").expect(400);
+    expect(ctx.imagens.chamadas).toEqual([url]);
+  });
   it("a ilustração é outra imagem, com cache próprio", async () => {
     ctx.imagens.respostas.set(ILUSTRACAO(501), { status: 200, tipo: "image/png", corpo: PNG });
     await get("/api/imagens/item/501?tipo=ilustracao").expect(200);

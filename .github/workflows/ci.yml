@@ -85,8 +85,16 @@ jobs:
             -e POSTGRES_USER=betel -e POSTGRES_PASSWORD="$senha" -e POSTGRES_DB=betel_test \
             -p 127.0.0.1::5432 postgres:16-alpine
           echo "nome=$nome" >> "$GITHUB_OUTPUT"
-          for _ in $(seq 1 30); do
-            docker exec "$nome" psql -U betel -d betel_test -qc "select 1" > /dev/null 2>&1 && break
+          # O Postgres temporário da imagem responde pelo socket durante o initdb.
+          # Só o servidor definitivo aceita conexões TCP.
+          for tentativa in $(seq 1 60); do
+            if docker exec "$nome" pg_isready -q -h 127.0.0.1 -p 5432 -U betel -d betel_test -t 1; then
+              break
+            fi
+            if [ "$tentativa" -eq 60 ]; then
+              echo "::error::Postgres não aceitou conexões TCP após 60 tentativas."
+              exit 1
+            fi
             sleep 1
           done
           docker exec "$nome" psql -U betel -d betel_test -v ON_ERROR_STOP=1 -qc "create database betel_e2e"

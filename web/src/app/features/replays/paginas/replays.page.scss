@@ -1,0 +1,102 @@
+@container conteudo (min-width: 960px) {
+  .torre {
+    background:
+      linear-gradient(to right, var(--fundo) 39%, transparent 52%, transparent 62%, var(--fundo) 72%) center
+        top / 100% 4rem no-repeat,
+      url("./torre.webp") 48% top / 48% 4rem no-repeat;
+  }
+}
+.linha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  flex-wrap: wrap;
+}
+.linha span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.endereco {
+  overflow-wrap: anywhere;
+}
+span.endereco:not([role]),
+.endereco b {
+  user-select: all;
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--esp-3);
+  margin-block: var(--esp-2);
+}
+.filtros ui-campo {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.filtros ui-campo:first-child {
+  flex: 2 1 17rem;
+}
+.ficha {
+  display: grid;
+  gap: var(--esp-1);
+  flex: 1 1 18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.desfecho {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--fs-s);
+  padding: var(--esp-1) var(--esp-2);
+  border-radius: var(--raio-total);
+  color: var(--texto-suave);
+  font-weight: 700;
+}
+.vitoria {
+  background: var(--sucesso-fundo);
+  color: var(--sucesso);
+}
+.derrota {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+.ficha small {
+  color: var(--texto-suave);
+}
+.texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+summary {
+  cursor: pointer;
+  color: var(--acento);
+}
+.mini img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--superficie);
+}
+.mini {
+  position: relative;
+  overflow: hidden;
+  width: 4rem;
+  aspect-ratio: 1;
+  border-radius: var(--raio-m);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--acento);
+  background: var(--acento-fundo);
+}
+.constelacao {
+  background: url("./torre.webp") 80% center/cover;
+  font-size: 0;
+}
+.linha strong {
+  flex: 1;
+  min-width: min(100%, 12rem);
+}

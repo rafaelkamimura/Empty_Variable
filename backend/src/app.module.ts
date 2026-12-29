@@ -24,6 +24,8 @@ import { LedgerModule } from "./ledger/ledger.module.js";
 import { RunsModule } from "./runs/runs.module.js";
 import { FiltroErroDominio } from "./comum/filtro-dominio.js";
 import { PrismaModule } from "./prisma/prisma.service.js";
+import { ArquivosReplayController } from "./replays/arquivos.controller.js";
+import { ReplaysController } from "./replays/replays.controller.js";
 import { SaudeController } from "./saude/saude.controller.js";
 import { SimuladorModule } from "./simulador/simulador.controller.js";
 
@@ -60,7 +62,7 @@ export class ConfiguracaoModule {}
     FarmModule,
     DatamineModule,
   ],
-  controllers: [SaudeController],
+  controllers: [SaudeController, ReplaysController, ArquivosReplayController],
   providers: [
     { provide: APP_FILTER, useClass: FiltroErrosPrisma },
     { provide: APP_FILTER, useClass: FiltroErroDominio },

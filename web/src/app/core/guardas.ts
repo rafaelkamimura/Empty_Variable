@@ -5,11 +5,24 @@ import { type CanActivateFn, Router } from "@angular/router";
 import { catchError, throwError } from "rxjs";
 import { AuthService } from "./auth.service";
 
+// O callback do Discord retorna à raiz. Guardar o UUID e a posição validada na aba que abriu o link.
+const chaveReplay = "empty-variable.replay-pendente";
+const idReplay = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 /** Exige sessão; sem ela, vai para /login. */
-export const autenticadoGuard: CanActivateFn = async () => {
+export const autenticadoGuard: CanActivateFn = async (rota) => {
   const router = inject(Router);
   const usuario = await inject(AuthService).carregar();
-  return usuario !== null || router.parseUrl("/login");
+  if (usuario !== null) return true;
+  const id = rota.paramMap?.get("replayId");
+  if (id && idReplay.test(id)) {
+    try {
+      const ms = rota.queryParamMap?.get("ms") ?? "";
+      sessionStorage.setItem(chaveReplay, /^\d{1,8}$/.test(ms) ? id + ":" + ms : id);
+    } catch {
+      /* O login funciona mesmo se o navegador bloquear o armazenamento. */
+    }
+  }
+  return router.parseUrl("/login");
 };
 
 /** Exige papel ADMIN. A API também recusa (403); isto só evita mostrar a tela. */
@@ -49,6 +62,16 @@ export const inicioGuard: CanActivateFn = async () => {
   const router = inject(Router);
   const usuario = await inject(AuthService).carregar();
   if (usuario === null) return router.parseUrl("/login");
+  try {
+    const [id, ms] = (sessionStorage.getItem(chaveReplay) ?? "").split(":");
+    sessionStorage.removeItem(chaveReplay);
+    if (id && idReplay.test(id))
+      return router.createUrlTree(["/replays", id], {
+        queryParams: ms && /^\d{1,8}$/.test(ms) ? { ms } : undefined,
+      });
+  } catch {
+    /* Sem armazenamento, seguir para o início padrão. */
+  }
   return usuario.papel === "ADMIN" ? router.parseUrl("/admin/estoque") : router.parseUrl("/loja");
 };
 

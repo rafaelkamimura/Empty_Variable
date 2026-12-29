@@ -57,6 +57,8 @@ enum StatusSolicitacao {
 }
 
 model Usuario {
+  replays Replay[]
+  preferenciasReplay ReplayPreferencia[]
   id              String    @id @default(uuid()) @db.Uuid
   discordId       String    @unique @map("discord_id")
   discordUsername String    @map("discord_username")
@@ -750,6 +752,8 @@ model SolicitacaoNebula {
 // ---------------------------------------------------------------------------
 
 enum TipoImagem {
+  HABILIDADE
+  MONSTRO
   ICONE
   ILUSTRACAO
 }
@@ -1193,4 +1197,52 @@ model Evento {
 
   @@index([publicadoEm])
   @@map("evento")
+}
+
+model ReplayPreferencia {
+ usuarioId String @map("usuario_id") @db.Uuid
+ replayId String @map("replay_id") @db.Uuid
+ favorito Boolean @default(false)
+ marcadores Json @default("[]")
+ usuario Usuario @relation(fields:[usuarioId], references:[id], onDelete:Cascade)
+ replay Replay @relation(fields:[replayId], references:[id], onDelete:Cascade)
+ @@id([usuarioId,replayId])
+ @@index([replayId])
+ @@map("replay_preferencia")
+}
+model ReplayArquivo {
+ replayId String @id @map("replay_id") @db.Uuid
+ conteudo Bytes
+ tamanho Int
+ replay Replay @relation(fields:[replayId],references:[id],onDelete:Cascade)
+ @@map("replay_arquivo")
+}
+model Replay {
+ original ReplayArquivo?
+ downloadPublico Boolean @default(false) @map("download_publico")
+ titulo String @default("")
+ descricao String @default("")
+ instancia String @default("")
+ resultado String @default("")
+ abatido Boolean @default(false)
+ busca String @default("")
+ preferencias ReplayPreferencia[]
+ @@index([gravado])
+  publico Boolean @default(true)
+  identidade Json?
+  id String @id @default(uuid()) @db.Uuid
+  usuarioId String @map("usuario_id") @db.Uuid
+  hash String
+  gravado DateTime @db.Timestamptz(3)
+  duracao Int
+  personagens Int
+  chefe Int
+  eventos Json
+  versao Int @default(1)
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  usuario Usuario @relation(fields:[usuarioId], references:[id], onDelete:Cascade)
+  @@unique([usuarioId,hash])
+  @@index([usuarioId,criadoEm])
+  @@index([publico,criadoEm])
+  @@map("replay")
 }

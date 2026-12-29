@@ -1,0 +1,204 @@
+@let quadro = dados();
+<div class="filtros">
+  <ui-campo rotulo="Chefe ou alvo"
+    ><select uiCampo #selecao data-testid="replays-chefe" (change)="filtrar.emit(+selecao.value)">
+      @for (op of quadro.opcoes; track op.id) {
+        <option [value]="op.id" [selected]="op.id === alvo()">{{ op.nome }}</option>
+      }
+    </select></ui-campo
+  >
+  <div class="metrica">
+    <span>{{ alvo() ? "Dano recebido pelo chefe" : "Dano causado pelo grupo" }}</span><strong
+      class="causado"
+      data-testid="replays-dano-chefe"
+      >{{ numero(quadro.total.causado) }}</strong
+    >
+  </div>
+  <div class="metrica">
+    <span>{{ alvo() ? "Dano do chefe nos jogadores" : "Dano recebido pelos jogadores" }}</span><strong
+      class="recebido"
+      data-testid="replays-dano-grupo"
+      >{{ numero(quadro.total.recebido) }}</strong
+    >
+  </div>
+  <div class="metrica">
+    <span>Intervalo analisado</span><b>{{ tempo(de()) }} – {{ tempo(ate()) }}</b>
+  </div>
+</div>
+@if (resumo()) {
+  <div class="distribuicao" [class.dividida]="jogador() && !estreito()">
+    <ui-cartao>
+      <div class="cabecalho">
+        <h2>Dano por personagem</h2>
+        <span>Clique na linha para ver as habilidades e filtrar o gráfico.</span>
+      </div>
+      <div class="ordenacao" aria-label="Ordenar por" role="group">
+        @for (c of colunas; track c) {
+          <button
+            uiBotao
+            tamanho="p"
+            [attr.aria-pressed]="ordem().campo === c"
+            (click)="ordenar(c)"
+            [attr.data-testid]="'replays-mobile-' + c"
+          >
+            Dano {{ c }} {{ ordem().campo === c ? (ordem().desc ? "↓" : "↑") : "↕" }}
+          </button>
+        }
+      </div>
+      <table uiTabela padrao aria-label="Dano por personagem" data-testid="replays-jogadores">
+        <thead>
+          <tr>
+            <th scope="col">Personagem</th>
+            @for (c of colunas; track c) {
+              <th
+                scope="col"
+                class="numero"
+                [attr.aria-sort]="ordem().campo === c ? (ordem().desc ? 'descending' : 'ascending') : 'none'"
+              >
+                <button
+                  uiBotao
+                  variante="fantasma"
+                  tamanho="p"
+                  [attr.data-testid]="'replays-ordenar-' + c"
+                  (click)="ordenar(c)"
+                >
+                  <span [class.ativo]="ordem().campo === c"
+                    >Dano {{ c }}
+                    <span
+                      class="seta"
+                      aria-hidden="true"
+                      [attr.data-seta]="ordem().campo === c ? (ordem().desc ? '↓' : '↑') : '↕'"
+                    ></span
+                  ></span>
+                </button>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (j of linhas(); track j.id) {
+            <tr
+              [class.selecionado]="selecionado() === j.id"
+              [attr.data-testid]="'replays-linha-' + j.id"
+              (click)="selecionar(j.id, $event)"
+              (keydown.enter)="$event.preventDefault(); selecionar(j.id, $event)"
+            >
+              <td>
+                <button
+                  uiBotao
+                  variante="fantasma"
+                  tamanho="p"
+                  [attr.aria-expanded]="aberto() && selecionado() === j.id"
+                  [attr.aria-label]="j.nome + ' · Ver habilidades e filtrar gráfico'"
+                  [attr.data-testid]="'replays-nome-' + j.id"
+                >
+                  @if (j.id > 0) {
+                    @if (iconeClasse(j.id); as url) {
+                      <img class="classe" [src]="url" alt="" />
+                    } @else {
+                      <span class="arte classe" aria-hidden="true">?</span>
+                    }
+                  }
+                  <strong>
+                    @if (selecionado() === j.id) {
+                      ›
+                    }
+                    {{ j.nome }}</strong
+                  >
+                </button>
+                @if (j.id === replay().identidade?.gravador) {
+                  <small>Gravou o replay</small>
+                }
+              </td>
+              <td class="numero" [attr.data-testid]="'replays-causado-' + j.id">
+                <span class="valor" [class.causado]="j.causado > 0">{{ numero(j.causado) }}</span>
+              </td>
+              <td class="numero" [attr.data-testid]="'replays-recebido-' + j.id">
+                <span class="valor" [class.recebido]="j.recebido > 0">{{
+                  j.id === -1 ? "—" : numero(j.recebido)
+                }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <small
+        >Valores observados na gravação. Invocações ficam separadas dos donos. O dano recebido considera
+        apenas personagens.</small
+      >
+    </ui-cartao>
+    @if (aberto() && jogador(); as j) {
+      <ng-template #conteudo>
+        <div class="perfil" data-testid="replays-painel">
+          <span class="arte retrato" aria-hidden="true">
+            @if (iconeClasse(j.id); as url) {
+              <img [src]="url" alt="" data-testid="replays-classe" />
+            } @else {
+              {{ j.id > 0 ? "?" : "✦" }}
+            }
+          </span>
+          <div>
+            <h2>{{ j.nome }}</h2>
+            <small>{{ quadro.total.nome }} · {{ tempo(de()) }} – {{ tempo(ate()) }}</small>
+            <div class="legenda">Dano causado</div>
+            <strong class="total causado" data-testid="replays-total-habilidades">{{
+              numero(j.causado)
+            }}</strong>
+          </div>
+          @if (!estreito()) {
+            <button
+              uiBotao
+              variante="fantasma"
+              aria-label="Fechar habilidades"
+              data-testid="replays-fechar"
+              (click)="fechar()"
+            >
+              ✕
+            </button>
+          }
+        </div>
+        <h3>Dano por habilidade</h3>
+        <div class="lista" data-testid="replays-habilidades" aria-live="polite">
+          @for (h of habilidades(); track h.id) {
+            <div class="habilidade" [attr.data-testid]="'replays-habilidade-' + h.id">
+              <span class="arte golpe" aria-hidden="true">
+                @if (h.id) {
+                  <img #icone [src]="'api/imagens/habilidade/' + h.id" (error)="icone.hidden = true" alt="" />
+                }
+              </span>
+              <div>
+                <div class="valores">
+                  <span>{{ h.nome }}</span><strong>{{ numero(h.dano) }}</strong>
+                </div>
+                <div class="fundo" aria-hidden="true">
+                  <div [style.width.%]="(100 * h.dano) / j.causado"></div>
+                </div>
+              </div>
+            </div>
+          } @empty {
+            <p>Nenhum dano registrado para este personagem no alvo e intervalo selecionados.</p>
+          }
+        </div>
+        @if (j.causado) {
+          <button uiBotao data-testid="replays-ver-golpes" (click)="verGolpes(j.id)">
+            Ver dano causado em Eventos →
+          </button>
+        }
+        @if (j.recebido) {
+          <button uiBotao data-testid="replays-ver-recebido" (click)="verGolpes(j.id, 'Dano recebido')">
+            Ver dano recebido em Eventos →
+          </button>
+        }
+      </ng-template>
+      @if (estreito()) {
+        <ui-painel-lateral [aberto]="true" titulo="Detalhes do personagem" (fechar)="fechar()"
+          ><ng-container [ngTemplateOutlet]="conteudo"
+        /></ui-painel-lateral>
+      } @else {
+        <aside aria-label="Habilidades do personagem">
+          <ui-cartao><ng-container [ngTemplateOutlet]="conteudo" /></ui-cartao>
+        </aside>
+      }
+    }
+  </div>
+}

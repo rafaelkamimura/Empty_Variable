@@ -38,7 +38,21 @@ export class ImagensController {
     const tipo = TIPOS.get(tipoBruto ?? "icone");
     if (tipo === undefined) throw new BadRequestException("Tipo de imagem inválido (icone ou ilustracao).");
 
-    const imagem = await this.imagens.obter(Number(idBruto), tipo);
+    return this.enviar(Number(idBruto), tipo, res);
+  }
+  @Get("habilidade/:id")
+  habilidade(@Param("id") id: string, @Res() res: Response) {
+    if (!/^[1-9]\d{0,4}$/.test(id) || Number(id) > 65535)
+      throw new BadRequestException("Habilidade inválida.");
+    return this.enviar(Number(id), "HABILIDADE", res);
+  }
+  @Get("monstro/:id")
+  monstro(@Param("id") id: string, @Res() res: Response) {
+    if (!/^[1-9]\d{0,8}$/.test(id)) throw new BadRequestException("Monstro inválido.");
+    return this.enviar(Number(id), "MONSTRO", res);
+  }
+  private async enviar(id: number, tipo: TipoImagem, res: Response) {
+    const imagem = await this.imagens.obter(id, tipo);
     if (imagem === null) throw new NotFoundException("Imagem não encontrada.");
     res.setHeader("Content-Type", imagem.mime);
     res.setHeader("Cache-Control", "private, max-age=604800");
