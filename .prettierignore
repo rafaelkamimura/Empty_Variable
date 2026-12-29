@@ -6,4 +6,8 @@ docs
 .angular
 web/public/equipamentos-latam.json
 packages/motor-latam/vendor
+# D66: motor e exemplo gerados pelos scripts do pacote; `radar` é o submodule.
+packages/radar/vendor/motor.mjs
+packages/radar/exemplo
+/radar
 web/public/simulador-latam

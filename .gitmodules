@@ -1,0 +1,4 @@
+[submodule "radar"]
+	path = radar
+	url = https://github.com/rafaelkamimura/LATAMGraph.git
+	branch = main

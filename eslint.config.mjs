@@ -77,6 +77,9 @@ export default tseslint.config(
       "web/tools/**",
       // Código de terceiros copiado sem alteração (D59).
       "packages/motor-latam/vendor/**",
+      // Motor copiado do Radar sem alteração, e o submodule com o repositório dele (D66).
+      "packages/radar/vendor/**",
+      "radar/**",
     ],
   },
   {
