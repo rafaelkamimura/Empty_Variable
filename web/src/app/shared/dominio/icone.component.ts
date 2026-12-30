@@ -105,6 +105,13 @@ export const ICONES = {
   ],
   bandeira: [{ d: "M5 21V4" }, { d: "M5 4.5h13l-3 4.5 3 4.5H5" }],
   megafone: [{ d: "M4 10v4h4l8 5V5l-8 5z" }, { d: "M19 9.5a4 4 0 0 1 0 5" }, { d: "M8 14v5h3v-3.2" }],
+  // Confiança das pesquisas do Radar
+  aproximado: [{ d: "M4 10c2.7-3 5.3-3 8 0s5.3 3 8 0" }, { d: "M4 16c2.7-3 5.3-3 8 0s5.3 3 8 0" }],
+  interrogacao: [
+    { c: [12, 12, 9] },
+    { d: "M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3" },
+    { d: "M12 16.5v.01" },
+  ],
 } as const satisfies Record<string, readonly Forma[]>;
 
 export type NomeIcone = keyof typeof ICONES;

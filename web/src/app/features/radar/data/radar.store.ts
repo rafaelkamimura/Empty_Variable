@@ -1,38 +1,43 @@
-import { computed, inject, Injectable, signal } from "@angular/core";
-import { mensagemDeErro } from "../../../core/erro";
-import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
-import { montarRadar, type Radar } from "./conteudos";
+import { computed, inject, Injectable } from "@angular/core";
+import { type Carregavel, pronto } from "../../../shared/utils/carregavel";
+import { montarPesquisas, montarRadar, type PesquisaDoRadar } from "./conteudos";
 import { RadarApi } from "./radar.api";
+import { recurso } from "./recurso";
 
 /**
- * O índice do Radar, comum a todas as abas (diretrizes §4.5): é pedido na primeira que abrir e fica
- * guardado enquanto a pessoa navega entre elas.
+ * Os dados do Radar, comuns a todas as abas (diretrizes §4.5): cada parte é pedida pela primeira
+ * tela que precisar e fica guardada enquanto a pessoa navega.
  */
 @Injectable({ providedIn: "root" })
 export class RadarStore {
   private readonly api = inject(RadarApi);
-  private readonly _radar = signal<Carregavel<Radar>>(carregando());
-  private pedindo = false;
 
-  readonly radar = this._radar.asReadonly();
+  private readonly indice = recurso(async () => {
+    const [indice, resumo] = await Promise.all([this.api.indice(), this.api.resumo()]);
+    return montarRadar(indice, resumo);
+  });
+  private readonly perguntas = recurso(() => this.api.pesquisas());
+
+  readonly radar = this.indice.valor;
   /** De quando são os dados e quantos são; null enquanto não chegam. */
   readonly resumo = computed(() => {
-    const r = this._radar();
+    const r = this.radar();
     return r.estado === "pronto" ? r.dados.resumo : null;
   });
+  /** As pesquisas, já com os conteúdos que citam: depende também do índice. */
+  readonly pesquisas = computed((): Carregavel<PesquisaDoRadar[]> => {
+    const r = this.radar();
+    const p = this.perguntas.valor();
+    if (r.estado !== "pronto") return r;
+    return p.estado === "pronto" ? pronto(montarPesquisas(p.dados, r.dados)) : p;
+  });
 
-  /** Carrega o índice. Se já está guardado ou a caminho, não pede de novo, a menos que `forcar`. */
-  async carregar(forcar = false): Promise<void> {
-    if (this.pedindo || (!forcar && this._radar().estado === "pronto")) return;
-    this.pedindo = true;
-    this._radar.set(carregando());
-    try {
-      const [indice, resumo] = await Promise.all([this.api.indice(), this.api.resumo()]);
-      this._radar.set(pronto(montarRadar(indice, resumo)));
-    } catch (erro) {
-      this._radar.set(comErro(mensagemDeErro(erro)));
-    } finally {
-      this.pedindo = false;
-    }
+  carregar(forcar = false): Promise<void> {
+    return this.indice.carregar(forcar);
+  }
+
+  /** Carrega as pesquisas e, se ainda não veio, o índice. Ao tentar de novo, só pede o que faltou. */
+  async carregarPesquisas(): Promise<void> {
+    await Promise.all([this.indice.carregar(), this.perguntas.carregar()]);
   }
 }

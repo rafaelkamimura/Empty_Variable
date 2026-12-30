@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
-import type { Indice, ResumoDoRadar } from "@betel/radar";
+import type { Indice, Pesquisa, ResumoDoRadar } from "@betel/radar";
 import { firstValueFrom } from "rxjs";
 
 /**
@@ -19,5 +19,10 @@ export class RadarApi {
   /** Servidores, conteúdos, roadmap, mudanças, divergências e as listas de guias e de sistemas. */
   indice(): Promise<Indice> {
     return firstValueFrom(this.http.get<Indice>("/api/radar/indice"));
+  }
+
+  /** As perguntas investigadas, com resposta, confiança, verificação e fontes. */
+  pesquisas(): Promise<Pesquisa[]> {
+    return firstValueFrom(this.http.get<Pesquisa[]>("/api/radar/pesquisas"));
   }
 }

@@ -1,15 +1,19 @@
 // O índice do Radar pronto para as telas: situação, datas por extenso e os vínculos entre conteúdos.
 // Funções puras, sem Angular. O que o Radar afirma (textos, datas, fontes) passa como veio.
 import {
+  type Confianca,
   type Conteudo,
   type Fonte,
   type Indice,
   type Mudanca,
+  type Pesquisa,
   type ResumoDoRadar,
   type Servidor,
   type ServidorId,
+  type TipoDeMudanca,
   SERVIDORES,
 } from "@betel/radar";
+import { normalizarBusca } from "../../../shared/utils/filtro-lista";
 import { formatarData, instanteDe, mesesEntre } from "./formato";
 
 /** Onde o conteúdo está, do ponto de vista de quem joga no LATAM. */
@@ -57,8 +61,40 @@ export interface ConteudoDoRadar extends Conteudo {
   readonly antes: readonly LinkDeConteudo[];
   /** Conteúdos que dependem deste. */
   readonly depois: readonly LinkDeConteudo[];
-  readonly mudancas: readonly Mudanca[];
+  readonly mudancas: readonly MudancaDoRadar[];
 }
+
+export interface MudancaDoRadar extends Mudanca {
+  /** Data por extenso. */
+  readonly quando: string;
+  readonly conteudos: readonly LinkDeConteudo[];
+  /** Todo o texto, já normalizado, para a busca. */
+  readonly busca: string;
+}
+
+export interface PesquisaDoRadar extends Pesquisa {
+  /** Data por extenso. */
+  readonly quando: string;
+  readonly conteudos: readonly LinkDeConteudo[];
+  /** Todo o texto, já normalizado, para a busca. */
+  readonly busca: string;
+}
+
+export const ROTULO_MUDANCA: Readonly<Record<TipoDeMudanca, string>> = {
+  lancamento: "Lançamento",
+  roadmap: "Roadmap",
+  sistema: "Sistema",
+  cliente: "Cliente",
+  correcao: "Correção",
+  pagina: "Radar",
+};
+
+export const ROTULO_CONFIANCA: Readonly<Record<Confianca, string>> = {
+  oficial: "Fonte oficial",
+  cruzada: "Fontes cruzadas",
+  estimativa: "Estimativa",
+  aberta: "Em aberto",
+};
 
 export interface ItemDoTrimestre {
   readonly texto: string;
@@ -91,6 +127,8 @@ export interface Radar {
   readonly servidores: readonly Servidor[];
   readonly conteudos: readonly ConteudoDoRadar[];
   readonly roadmap: RoadmapDoRadar;
+  /** Da mais nova para a mais antiga. */
+  readonly mudancas: readonly MudancaDoRadar[];
   readonly divergencias: readonly DivergenciaDoRadar[];
 }
 
@@ -153,6 +191,16 @@ export function montarRadar(indice: Indice, resumo: ResumoDoRadar): Radar {
   const linksDe = (ids: readonly string[]): LinkDeConteudo[] =>
     ids.map((id) => links.get(id)).filter((l) => l !== undefined);
 
+  const mudancas = indice.mudancas.map((m): MudancaDoRadar => {
+    const citados = linksDe(m.nos);
+    return {
+      ...m,
+      quando: formatarData(m.data) ?? m.data,
+      conteudos: citados,
+      busca: textoDeBusca([m.titulo, m.texto, ROTULO_MUDANCA[m.tipo]], citados, m.fontes),
+    };
+  });
+
   const conteudos = indice.conteudos.map((c): ConteudoDoRadar => {
     const trimestre = c.previsao_latam ? (trimestres.get(c.previsao_latam) ?? c.previsao_latam) : undefined;
     return {
@@ -162,7 +210,7 @@ export function montarRadar(indice: Indice, resumo: ResumoDoRadar): Radar {
       chegadas: chegadasDe(c, trimestre, resumo.gerado),
       antes: linksDe(c.depende_de),
       depois: linksDe(indice.conteudos.filter((o) => o.depende_de.includes(c.id)).map((o) => o.id)),
-      mudancas: indice.mudancas.filter((m) => m.nos.includes(c.id)),
+      mudancas: mudancas.filter((m) => m.nos.includes(c.id)),
     };
   });
   const porId = new Map(conteudos.map((c) => [c.id, c]));
@@ -186,12 +234,42 @@ export function montarRadar(indice: Indice, resumo: ResumoDoRadar): Radar {
         return conteudo ? [{ conteudo, nota }] : [];
       }),
     },
+    mudancas,
     divergencias: indice.divergencias.map((d) => ({
       grupo: d.grupo,
       texto: d.texto,
       conteudos: linksDe(d.nos),
     })),
   };
+}
+
+function textoDeBusca(
+  textos: readonly string[],
+  conteudos: readonly LinkDeConteudo[],
+  fontes: readonly Fonte[],
+): string {
+  return normalizarBusca([...textos, ...conteudos.map((c) => c.titulo), ...fontes.map((f) => f.t)].join(" "));
+}
+
+/** As pesquisas com a data por extenso, os conteúdos citados e o texto da busca. */
+export function montarPesquisas(pesquisas: readonly Pesquisa[], radar: Radar): PesquisaDoRadar[] {
+  const porId = new Map(radar.conteudos.map((c) => [c.id, c]));
+  return pesquisas.map((p) => {
+    const conteudos = p.nos.flatMap((id) => {
+      const c = porId.get(id);
+      return c ? [{ id, titulo: c.titulo, curto: c.titulo_curto }] : [];
+    });
+    return {
+      ...p,
+      quando: formatarData(p.data) ?? p.data,
+      conteudos,
+      busca: textoDeBusca(
+        [p.id, p.pergunta, p.resposta, p.como, ...p.aberto, ROTULO_CONFIANCA[p.confianca]],
+        conteudos,
+        p.fontes,
+      ),
+    };
+  });
 }
 
 /** Os conteúdos pela estreia no kRO, da mais antiga para a mais nova; sem data, primeiro. */

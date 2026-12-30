@@ -82,11 +82,11 @@
       <app-fontes [fontes]="c.fontes" />
     </section>
 
-    @if (mudancas().length > 0) {
+    @if (c.mudancas.length > 0) {
       <section aria-labelledby="ficha-mudancas" data-testid="ficha-mudancas">
         <h2 id="ficha-mudancas">O que mudou</h2>
         <ul class="historico">
-          @for (m of mudancas(); track $index) {
+          @for (m of c.mudancas; track $index) {
             <li>
               <span class="data">{{ m.quando }}</span>
               <strong>{{ m.titulo }}</strong>
