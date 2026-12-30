@@ -1,3 +1,4 @@
+import { PASTA_DO_EXEMPLO } from "@betel/radar/node";
 import { resolve } from "node:path";
 
 /** Configuração lida do ambiente (ver .env.example). Injetada pelo token CONFIGURACAO. */
@@ -33,6 +34,12 @@ export interface Configuracao {
    * patch. Padrão: `datamine/` na pasta de trabalho da API. Criada quando o primeiro patch chega.
    */
   datamineDir: string;
+  /**
+   * D66: pasta com os dados exportados do Radar (RADAR_DIR). A imagem de produção já define a dela.
+   * Sem a variável, vale o exemplo com dados inventados, menos em produção: lá é null e a API
+   * responde que o Radar não está disponível.
+   */
+  radarDir: string | null;
 }
 
 export const CONFIGURACAO = Symbol("CONFIGURACAO");
@@ -73,6 +80,9 @@ export function carregarConfiguracao(env: NodeJS.ProcessEnv = process.env): Conf
     throw new Error(`INTEGRACAO_TOKEN precisa ter pelo menos ${MIN_SEGREDO} caracteres.`);
   }
 
+  const radarDir = (env["RADAR_DIR"] ?? "").trim();
+  const semRadar = env["NODE_ENV"] === "production" ? null : PASTA_DO_EXEMPLO;
+
   return {
     appOrigin,
     caminhoBase,
@@ -90,5 +100,6 @@ export function carregarConfiguracao(env: NodeJS.ProcessEnv = process.env): Conf
     guildId: guildId === "" ? null : guildId,
     divinePride: chaveDivinePride === "" ? null : { chave: chaveDivinePride, servidor: servidorDivinePride },
     datamineDir: resolve((env["DATAMINE_DIR"] ?? "").trim() || "datamine"),
+    radarDir: radarDir === "" ? semRadar : resolve(radarDir),
   };
 }

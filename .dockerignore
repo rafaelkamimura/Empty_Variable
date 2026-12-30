@@ -10,3 +10,6 @@ backups
 !.env.example
 !.env.producao.example
 **/test-results
+# Do submodule do Radar, a imagem da API só usa o exportador e o que ele lê.
+radar/*
+!radar/conteudo-futuro

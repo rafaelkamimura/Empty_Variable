@@ -41,6 +41,9 @@ importers:
       '@betel/motor-latam':
         specifier: workspace:*
         version: link:../packages/motor-latam
+      '@betel/radar':
+        specifier: workspace:*
+        version: link:../packages/radar
       '@betel/scoring':
         specifier: workspace:*
         version: link:../packages/scoring

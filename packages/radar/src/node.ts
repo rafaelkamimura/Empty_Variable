@@ -2,11 +2,15 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { FORMATO, type Exportacao, type Manifesto } from "./tipos.js";
 import { validarExportacao, validarManifesto } from "./validar.js";
 
 const FIXOS = ["busca-guias.json", "icones.png", "indice.json", "pesquisas.json", "simulador.json"];
 const GUIA = /^guias\/([a-z0-9-]+)\.json$/;
+
+/** Exportação pequena com dados inventados, para testes e para quem não tem acesso ao Radar. */
+export const PASTA_DO_EXEMPLO = fileURLToPath(new URL("../exemplo/", import.meta.url));
 
 /** A pasta não tem uma exportação que este site saiba usar. */
 export class ErroDaExportacao extends Error {

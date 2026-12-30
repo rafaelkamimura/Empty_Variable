@@ -204,6 +204,8 @@ jobs:
           curl -fsSkI "$base/simulador-latam/index.html" | grep -i "frame-ancestors 'self'"
           curl -fsSk "$base/simulador-latam/index.html" | grep 'Carregando o simulador'
           curl -sSk -o /dev/null -w '%{http_code}' "$base/api/auth/me" | grep 401
+          # D66: sem o submodule do Radar, a imagem monta e a API sobe avisando.
+          "${caddy[@]}" logs api | grep 'Sem os dados do Radar'
           "${caddy[@]}" exec -T backup sh /scripts/backup.sh
           "${caddy[@]}" exec -T backup sh /scripts/testar-restauracao.sh
       - name: Logs da stack com Caddy em caso de falha
@@ -240,6 +242,11 @@ jobs:
           ADMIN_DISCORD_IDS=1
           BACKUP_DIR=$PASTA_BACKUP
           EOF
+          # D66: o submodule do Radar é privado e não existe aqui. No lugar dele entra um exportador com
+          # dados inventados, que faz o mesmo caminho do deploy até a API.
+          mkdir -p radar/conteudo-futuro/grafo
+          cp packages/radar/scripts/exportar-exemplo.mjs radar/conteudo-futuro/grafo/exportar.mjs
+          export RADAR_COMMIT="$GITHUB_SHA"
           vps=(docker compose -p "$PROJETO-vps" -f docker-compose.vps.yml --env-file .env.vps)
           "${vps[@]}" up -d --build --wait
           base="http://127.0.0.1:$PORTA_WEB"
@@ -247,6 +254,8 @@ jobs:
           curl -fsS "$base/" | grep '<base href="/emptyvariable/"'
           curl -fsS "$base/simulador-latam/index.html" | grep 'Carregando o simulador'
           curl -sS -o /dev/null -w '%{http_code}' "$base/api/auth/me" | grep 401
+          "${vps[@]}" logs emptyvariable-api | grep "Dados carregados.*commit ${GITHUB_SHA:0:7}"
+          curl -sS -o /dev/null -w '%{http_code}' "$base/api/radar/indice" | grep 401
           # O login precisa voltar para a sub-rota, e o cookie de state ficar restrito a ela.
           curl -sS -o /dev/null -D - "$base/api/auth/discord" | grep -i 'set-cookie:.*Path=/emptyvariable/api/auth'
           "${vps[@]}" exec -T emptyvariable-backup sh /scripts/backup.sh
@@ -262,6 +271,7 @@ jobs:
           "${vps[@]}" down -v --rmi local --remove-orphans || true
           docker rm -f "$PROJETO-pg" > /dev/null 2>&1 || true
           docker network rm "$PROJETO-banco" > /dev/null 2>&1 || true
+          rm -rf radar/conteudo-futuro
           docker compose -p "$PROJETO-dev" down --rmi local > /dev/null 2>&1 || true
           # As imagens do ambiente local não têm container, e o "down" não as remove: tira pelo nome.
           docker images --format '{{.Repository}}:{{.Tag}}' | grep "^$PROJETO-" | xargs -r docker rmi > /dev/null 2>&1 || true

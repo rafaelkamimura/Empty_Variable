@@ -20,11 +20,12 @@ COMPOSE=(docker compose -f docker-compose.vps.yml)
 valor_env() { sed -n "s/^$1=//p" .env | tail -n 1; }
 
 sincronizar() {
-  [ -z "$(git status --porcelain --untracked-files=no)" ] || {
+  # O submodule do Radar fica de fora: um download interrompido não pode travar os próximos deploys.
+  [ -z "$(git status --porcelain --untracked-files=no --ignore-submodules=all)" ] || {
     echo "erro: o clone tem alterações locais; não vou sobrescrevê-las" >&2
     exit 1
   }
-  git fetch --tags --prune origin
+  git fetch --no-recurse-submodules --tags --prune origin
   local ref="${DEPLOY_REF:-origin/main}" sha
   sha=$(git rev-parse --verify --quiet "${ref}^{commit}") || {
     echo "erro: referência desconhecida: $ref" >&2
@@ -37,6 +38,26 @@ sincronizar() {
   git checkout -q main
   git reset -q --hard "$sha"
   echo "Código em $ref ($(git rev-parse --short HEAD))"
+}
+
+# D66: os dados do Radar vêm do submodule radar/, que é privado. O clone só o baixa depois de receber o
+# endereço que usa a chave de deploy (docs/implantacao.md, seção 8.6); até lá, a stack sobe sem o Radar.
+# Com o endereço configurado, não conseguir baixar interrompe o deploy, e nenhum contêiner é trocado.
+baixar_radar() {
+  export RADAR_COMMIT=""
+  local commit
+  # Um commit anterior ao submodule não tem o que baixar.
+  commit=$(git rev-parse --verify --quiet HEAD:radar) || return 0
+  if ! git config --get submodule.radar.url > /dev/null; then
+    echo "Radar: sem acesso configurado neste clone; a API sobe sem os dados dele" >&2
+    return 0
+  fi
+  git submodule update --init --force --depth 1 radar || {
+    echo "erro: não consegui baixar o commit ${commit:0:7} do Radar; nada foi trocado" >&2
+    exit 1
+  }
+  RADAR_COMMIT="$commit"
+  echo "Radar em ${commit:0:7}"
 }
 
 status() {
@@ -57,6 +78,7 @@ deploy() {
     exit 1
   }
   sincronizar
+  baixar_radar
   # As migrations novas rodam quando a API sobe: guarda o estado atual antes (pula no primeiro deploy).
   if [ -n "$("${COMPOSE[@]}" ps -q --status running emptyvariable-backup)" ]; then
     "${COMPOSE[@]}" exec -T emptyvariable-backup sh /scripts/backup.sh
