@@ -68,6 +68,8 @@ export interface ConteudoDoRadar extends Conteudo {
   readonly guias: readonly ResumoDoGuia[];
   /** Sistemas de encantamento deste conteúdo, que dá para simular. */
   readonly sistemas: readonly ResumoDoSistema[];
+  /** Todo o texto da ficha, já normalizado, para a busca. */
+  readonly busca: string;
 }
 
 export interface MudancaDoRadar extends Mudanca {
@@ -218,6 +220,7 @@ export function montarRadar(indice: Indice, resumo: ResumoDoRadar): Radar {
       antes: linksDe(c.depende_de),
       depois: linksDe(indice.conteudos.filter((o) => o.depende_de.includes(c.id)).map((o) => o.id)),
       mudancas: mudancas.filter((m) => m.nos.includes(c.id)),
+      busca: textoDoConteudo(c),
       sistemas: indice.sistemas.filter((s) => s.no === c.id),
       guias: indice.guias
         .filter((g) => g.no === c.id)
@@ -253,6 +256,23 @@ export function montarRadar(indice: Indice, resumo: ResumoDoRadar): Radar {
       conteudos: linksDe(d.nos),
     })),
   };
+}
+
+function textoDoConteudo(c: Conteudo): string {
+  const tabelas = (c.tabelas ?? []).flatMap((t) => [
+    t.titulo,
+    ...t.colunas,
+    ...t.linhas.flat(),
+    t.nota ?? "",
+  ]);
+  return textoDeBusca(
+    [
+      ...[c.titulo, c.titulo_curto, c.resumo, c.requisitos, c.situacao_latam],
+      ...[...c.destaques, ...c.divergencias, ...c.pendencias, ...(c.nomes_latam ?? []), ...tabelas],
+    ],
+    [],
+    c.fontes,
+  );
 }
 
 function textoDeBusca(

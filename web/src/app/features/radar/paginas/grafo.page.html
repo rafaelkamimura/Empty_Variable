@@ -1,0 +1,67 @@
+<app-moldura-radar
+  titulo="Radar RO LATAM"
+  subtitulo="O que já chegou ao LATAM, o que o Roadmap 2027 prevê e o que ainda só existe em outros servidores."
+  [resumo]="store.resumo()"
+>
+  <ui-estado
+    [valor]="store.radar()"
+    formatoCarregando="cartoes"
+    [quantidadeCarregando]="6"
+    (tentarNovamente)="store.carregar(true)"
+  >
+    <ng-template uiEstadoPronto [tipo]="store.radar()" let-radar>
+      @let disposicao = this.disposicao();
+      <div class="conteudo">
+        <app-situacao-servidores [servidores]="radar.servidores" />
+        <app-modos
+          rotulo="Como mostrar os conteúdos"
+          [modos]="modos"
+          [atual]="modoAtual()"
+          data-testid="radar-modos"
+        />
+        <div class="filtros">
+          <ui-campo class="busca" rotulo="Buscar conteúdo, mapa ou item">
+            <input
+              uiCampo
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="100"
+              [value]="q() ?? ''"
+              (input)="digitar($event)"
+              data-testid="radar-busca"
+            />
+          </ui-campo>
+          <ui-chips-filtro rotulo="Filtrar por situação" [opcoes]="situacoes()" [(selecionado)]="situacao" />
+        </div>
+        <p class="contagem">
+          <span role="status" data-testid="radar-contagem">{{ contagem() }}</span>
+          @for (l of outrosLugares(); track l.rota) {
+            <a [routerLink]="l.rota" [queryParams]="{ q: q() }" data-testid="radar-outros"
+              >Ver {{ l.frase }}</a
+            >
+          }
+        </p>
+        @if (filtrados().length === 0) {
+          <ui-vazio mensagem="Nenhum conteúdo encontrado. Tente outra busca ou outra situação." />
+        } @else if (disposicao) {
+          <div class="grafo" [class.com-ficha]="aberto() !== null">
+            <app-grafo
+              [disposicao]="disposicao"
+              [visiveis]="visiveis()"
+              [selecionado]="aberto()?.id ?? null"
+              [abreAoLado]="larga()"
+            />
+            @if (aberto(); as c) {
+              <app-painel-conteudo [conteudo]="c" (fechar)="fechar()" />
+            }
+          </div>
+          <app-legenda-grafo [modo]="modoAtual()" [abreAoLado]="larga()" />
+        } @else {
+          <app-lista-conteudos [epocas]="epocas()" />
+        }
+        <app-destaques-radar [radar]="radar" />
+      </div>
+    </ng-template>
+  </ui-estado>
+</app-moldura-radar>

@@ -1,80 +1,28 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
-import { RouterLink } from "@angular/router";
+import { type ModoDaTela, ModosComponent } from "../modos.component";
 
-interface ModoDaTela {
-  readonly nome: string;
-  readonly rota: string;
-  /** Encantar e Meta e custo dividem a página, com o mesmo sistema e a mesma peça. */
-  readonly modo?: string | null;
-}
+/** Encantar e Meta e custo dividem a página, com o mesmo sistema e a mesma peça. */
+const PAGINA = "/radar/encantamentos";
 const MODOS = {
-  encantar: { nome: "Encantar", rota: "/radar/encantamentos", modo: null },
-  custo: { nome: "Meta e custo", rota: "/radar/encantamentos", modo: "custo" },
-  crafts: { nome: "Crafts e materiais", rota: "/radar/encantamentos/crafts" },
-  grau: { nome: "Grau", rota: "/radar/encantamentos/grau" },
-} satisfies Record<string, ModoDaTela>;
+  encantar: { nome: "Encantar", rota: PAGINA, parametros: { modo: null, item: null } },
+  custo: { nome: "Meta e custo", rota: PAGINA, parametros: { modo: "custo", item: null } },
+  crafts: { nome: "Crafts e materiais", rota: `${PAGINA}/crafts` },
+  grau: { nome: "Grau", rota: `${PAGINA}/grau` },
+} satisfies Record<string, Omit<ModoDaTela, "id">>;
 
 export type ModoDosEncantamentos = keyof typeof MODOS;
 
-/** Os modos dos encantamentos. São links: cada um tem endereço próprio. */
+/** Os modos dos encantamentos, cada um com endereço próprio. */
 @Component({
   selector: "app-modos-encantamentos",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [ModosComponent],
   template: `
-    <nav aria-label="O que fazer" data-testid="encantos-modos">
-      <ul>
-        @for (m of modos; track m.id) {
-          <li>
-            <a
-              [routerLink]="m.rota"
-              [queryParams]="m.parametros"
-              [queryParamsHandling]="m.parametros ? 'merge' : ''"
-              [attr.aria-current]="m.id === atual() ? 'page' : null"
-              >{{ m.nome }}</a
-            >
-          </li>
-        }
-      </ul>
-    </nav>
-  `,
-  styles: `
-    ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--esp-2);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 40px;
-      padding: 0 var(--esp-4);
-      border: 1px solid var(--borda-campo);
-      border-radius: var(--raio-total);
-      color: var(--texto);
-      font-size: var(--fs-s);
-      font-weight: 600;
-      text-decoration: none;
-    }
-    a:hover {
-      background: var(--acento-fundo);
-    }
-    a[aria-current] {
-      border-color: var(--acento);
-      background: var(--acento-fundo);
-      color: var(--texto-forte);
-    }
+    <app-modos rotulo="O que fazer" [modos]="modos" [atual]="atual()" data-testid="encantos-modos" />
   `,
 })
 export class ModosEncantamentosComponent {
   readonly atual = input.required<ModoDosEncantamentos>();
 
-  protected readonly modos = Object.entries<ModoDaTela>(MODOS).map(([id, m]) => ({
-    ...m,
-    id,
-    parametros: m.modo === undefined ? null : { modo: m.modo, item: null },
-  }));
+  protected readonly modos = Object.entries(MODOS).map(([id, m]) => ({ ...m, id }));
 }

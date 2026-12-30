@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { CONFIANCAS } from "@betel/radar";
 import { EstadoComponent, EstadoProntoDirective } from "../../../shared/ui/estado/estado.component";
 import {
@@ -41,6 +41,7 @@ import { RadarStore } from "../data/radar.store";
             [textoDe]="textoDe"
             [filtros]="filtros"
             rotuloBusca="Buscar nas pesquisas"
+            [buscaInicial]="q() ?? ''"
           >
             <ng-template uiLinhaDaLista [tipo]="pesquisas" let-pesquisa>
               <app-pesquisa [pesquisa]="pesquisa" />
@@ -52,6 +53,9 @@ import { RadarStore } from "../data/radar.store";
   `,
 })
 export class PesquisasPage {
+  /** A busca com que a tela abre, quando se chega por um link de outra. */
+  readonly q = input<string>();
+
   protected readonly store = inject(RadarStore);
   protected readonly filtros: readonly FiltroLista<PesquisaDoRadar>[] = [
     {

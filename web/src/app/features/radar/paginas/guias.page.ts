@@ -2,28 +2,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   inject,
   input,
-  signal,
   untracked,
 } from "@angular/core";
-import { Router } from "@angular/router";
-import type { ResultadoDaBusca } from "@betel/radar";
-import { mensagemDeErro } from "../../../core/erro";
-import { type Carregavel, carregando, comErro, pronto } from "../../../shared/utils/carregavel";
 import { CampoComponent, CampoControleDirective } from "../../../shared/ui/campo/campo.component";
 import { EstadoComponent, EstadoProntoDirective } from "../../../shared/ui/estado/estado.component";
 import { AchadosGuiasComponent } from "../componentes/achados-guias.component";
 import { IndiceGuiasComponent } from "../componentes/indice-guias.component";
 import { MolduraRadarComponent } from "../componentes/moldura-radar.component";
+import { BuscaNosGuias, buscaNoEndereco, MINIMO_DA_BUSCA } from "../data/busca-guias";
 import { agruparGuias } from "../data/guias";
-import { RadarApi } from "../data/radar.api";
 import { RadarStore } from "../data/radar.store";
-
-const MINIMO_DA_BUSCA = 2;
-const ESPERA_AO_DIGITAR = 300;
 
 /**
  * Índice dos guias e a busca no texto deles. A busca fica no endereço (`?q=`), para dar para voltar
@@ -32,6 +23,7 @@ const ESPERA_AO_DIGITAR = 300;
 @Component({
   selector: "app-guias-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [BuscaNosGuias],
   imports: [
     AchadosGuiasComponent,
     CampoComponent,
@@ -69,12 +61,12 @@ const ESPERA_AO_DIGITAR = 300;
             </ui-campo>
             @if (buscando()) {
               <ui-estado
-                [valor]="resultado()"
+                [valor]="busca.resultado()"
                 [quantidadeCarregando]="6"
                 textoCarregando="Buscando nos guias"
-                (tentarNovamente)="buscar(termo())"
+                (tentarNovamente)="busca.buscar(termo())"
               >
-                <ng-template uiEstadoPronto [tipo]="resultado()" let-achados>
+                <ng-template uiEstadoPronto [tipo]="busca.resultado()" let-achados>
                   <app-achados-guias [resultado]="achados" [busca]="termo()" [guias]="radar.guias" />
                 </ng-template>
               </ui-estado>
@@ -101,46 +93,21 @@ export class GuiasPage {
   readonly q = input<string>();
 
   protected readonly store = inject(RadarStore);
-  private readonly api = inject(RadarApi);
-  private readonly router = inject(Router);
+  protected readonly busca = inject(BuscaNosGuias);
+  protected readonly digitar = buscaNoEndereco();
 
   protected readonly termo = computed(() => (this.q() ?? "").trim());
   protected readonly buscando = computed(() => this.termo().length >= MINIMO_DA_BUSCA);
-  protected readonly resultado = signal<Carregavel<ResultadoDaBusca>>(carregando());
   protected readonly grupos = computed(() => {
     const r = this.store.radar();
     return r.estado === "pronto" ? agruparGuias(r.dados) : [];
   });
 
-  private espera: ReturnType<typeof setTimeout> | undefined;
-  /** Só a resposta da última busca vale: uma mais lenta não pode cobrir a nova. */
-  private ultima = 0;
-
   constructor() {
     void this.store.carregar();
     effect(() => {
       const termo = this.termo();
-      if (this.buscando()) untracked(() => void this.buscar(termo));
+      if (this.buscando()) untracked(() => void this.busca.buscar(termo));
     });
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.espera));
-  }
-
-  protected digitar(evento: Event): void {
-    const q = (evento.target as HTMLInputElement).value;
-    clearTimeout(this.espera);
-    this.espera = setTimeout(() => {
-      void this.router.navigate(["/radar/guias"], { queryParams: { q: q || null }, replaceUrl: true });
-    }, ESPERA_AO_DIGITAR);
-  }
-
-  protected async buscar(termo: string): Promise<void> {
-    const vez = ++this.ultima;
-    this.resultado.set(carregando());
-    try {
-      const achados = await this.api.buscar(termo);
-      if (vez === this.ultima) this.resultado.set(pronto(achados));
-    } catch (erro) {
-      if (vez === this.ultima) this.resultado.set(comErro(mensagemDeErro(erro)));
-    }
   }
 }

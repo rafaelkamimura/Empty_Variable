@@ -1,0 +1,40 @@
+.conteudo {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.filtros {
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.busca {
+  max-width: 480px;
+}
+
+.contagem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--esp-4);
+  margin: 0;
+  font-size: var(--fs-s);
+  color: var(--texto-suave);
+}
+
+.contagem a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.grafo {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.grafo.com-ficha {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 34%, 480px);
+}

@@ -53,7 +53,9 @@ import { RadarStore } from "../data/radar.store";
         </ng-template>
       </ui-estado>
       @if (naoAchou()) {
-        <a uiBotao class="voltar" routerLink="/radar/servidores">Ver todos os conteúdos</a>
+        <a uiBotao class="voltar" routerLink="/radar" [queryParams]="{ modo: 'lista' }"
+          >Ver todos os conteúdos</a
+        >
       }
     </app-moldura-radar>
   `,

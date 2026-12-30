@@ -1,6 +1,7 @@
 // Índice, seções e busca dos guias. Funções puras, sem Angular.
 import type { Bloco, ResumoDoGuia, Trecho } from "@betel/radar";
 import { type ConteudoDoRadar, ordenarPorEstreia, type Radar } from "./conteudos";
+import { epocaDe, JA_NO_LATAM, SEM_PREVISAO } from "./epocas";
 
 /** Os guias dos conteúdos que chegam na mesma época. */
 export interface GrupoDeGuias {
@@ -20,17 +21,15 @@ export function agruparGuias(radar: Radar): GrupoDeGuias[] {
     const i = noRoadmap.findIndex((l) => l.id === c.id);
     return i < 0 ? noRoadmap.length : i;
   };
-  const epoca = (c: ConteudoDoRadar): string =>
-    c.situacao === "latam" || c.situacao === "parcial" ? "latam" : (c.previsao_latam ?? "sem-previsao");
   const grupo = (id: string, nome: string): GrupoDeGuias => ({
     id,
     nome,
-    conteudos: comGuia.filter((c) => epoca(c) === id).sort((a, b) => posicao(a) - posicao(b)),
+    conteudos: comGuia.filter((c) => epocaDe(c) === id).sort((a, b) => posicao(a) - posicao(b)),
   });
   return [
     ...radar.roadmap.trimestres.map((t) => grupo(t.id, t.nome)),
-    grupo("sem-previsao", "Sem previsão no LATAM"),
-    grupo("latam", "Já no LATAM, completo ou em parte"),
+    grupo(SEM_PREVISAO, "Sem previsão no LATAM"),
+    grupo(JA_NO_LATAM, "Já no LATAM, completo ou em parte"),
   ].filter((g) => g.conteudos.length > 0);
 }
 

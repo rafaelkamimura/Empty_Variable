@@ -59,6 +59,7 @@ describe("Páginas do Radar", () => {
   it("mostram as abas, a data da conferência e o aviso de página de fã", async () => {
     const el = await montarPronta(DivergenciasPage);
     expect(enderecos(area(el, "radar-abas"))).toEqual([
+      "/radar",
       "/radar/roadmap",
       "/radar/encantamentos",
       "/radar/guias",
@@ -68,6 +69,7 @@ describe("Páginas do Radar", () => {
       "/radar/divergencias",
     ]);
     expect(textos(area(el, "radar-abas"), "a")).toEqual([
+      "Grafo 6",
       "Roadmap",
       "Encantamentos",
       "Guias 2",
