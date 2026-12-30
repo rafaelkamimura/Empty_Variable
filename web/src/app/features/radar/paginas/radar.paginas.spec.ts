@@ -60,6 +60,7 @@ describe("Páginas do Radar", () => {
     const el = await montarPronta(DivergenciasPage);
     expect(enderecos(area(el, "radar-abas"))).toEqual([
       "/radar/roadmap",
+      "/radar/encantamentos",
       "/radar/guias",
       "/radar/mudancas",
       "/radar/pesquisas",
@@ -68,6 +69,7 @@ describe("Páginas do Radar", () => {
     ]);
     expect(textos(area(el, "radar-abas"), "a")).toEqual([
       "Roadmap",
+      "Encantamentos",
       "Guias 2",
       "Mudanças 6",
       "Pesquisas 4",
@@ -235,8 +237,11 @@ describe("Páginas do Radar", () => {
 
   it("ficha: abre o guia completo", async () => {
     const el = await montarPronta(ConteudoPage, { id: "aneis-de-exemplo" });
-    expect(textos(area(el, "ficha-guias"), "a")).toEqual(["Abrir o guia completo"]);
-    expect(enderecos(area(el, "ficha-guias"))).toEqual(["/radar/guias/aneis-de-exemplo"]);
+    expect(textos(area(el, "ficha-guias"), "a")).toEqual(["Abrir o guia completo", "Simular: Anéis"]);
+    expect(enderecos(area(el, "ficha-guias"))).toEqual([
+      "/radar/guias/aneis-de-exemplo",
+      "/radar/encantamentos?sistema=aneis-de-exemplo",
+    ]);
   });
 
   it("guias: separa pela época de chegada, com o que já está no LATAM no fim", async () => {
@@ -309,7 +314,10 @@ describe("Páginas do Radar", () => {
     expect(corpo.querySelector("table")?.getAttribute("aria-label")).toBe("Chances");
     expect(textos(corpo, "th.numero, td.numero")).toEqual(["Chance", "60%", "40%"]);
     expect(texto(corpo.querySelector("p.fonte"))).toContain("Fontes:");
-    expect(enderecos(area(el, "guia-relacionados"))).toEqual(["/radar/conteudos/aneis-de-exemplo"]);
+    expect(enderecos(area(el, "guia-relacionados"))).toEqual([
+      "/radar/conteudos/aneis-de-exemplo",
+      "/radar/encantamentos?sistema=aneis-de-exemplo",
+    ]);
     expect(textos(area(el, "guia-secoes"), "a")).toEqual(["Como conseguir", "Chances"]);
   });
 

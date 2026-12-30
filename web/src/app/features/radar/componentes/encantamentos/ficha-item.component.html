@@ -1,0 +1,85 @@
+@let f = ficha();
+<div #topo class="topo" tabindex="-1" [attr.aria-label]="f.nome">
+  <app-icone-item [icones]="oficina().icones" [item]="f.item" ampliado />
+  <p data-testid="ficha-item-descricao">{{ f.descricao }}</p>
+</div>
+@if (anterior(); as a) {
+  <a [routerLink]="[]" [queryParams]="{ item: a.item }" queryParamsHandling="merge">Voltar a {{ a.nome }}</a>
+}
+@if (f.efeitos.length > 0) {
+  <section>
+    <h3>O que faz</h3>
+    @if (f.tipo) {
+      <p class="nota">{{ f.tipo }}</p>
+    }
+    <app-efeitos [efeitos]="f.efeitos" />
+    @if (f.nota) {
+      <p class="nota">{{ f.nota }}</p>
+    }
+  </section>
+}
+@if (f.receita; as r) {
+  <section data-testid="ficha-item-receita">
+    <h3>Como fabricar 1</h3>
+    <app-materiais [oficina]="oficina()" [custo]="r.custo" coluna />
+    <p class="nota">{{ r.onde }}</p>
+    @for (n of r.notas; track $index) {
+      <p class="nota">{{ n }}</p>
+    }
+    <a [routerLink]="['/radar/guias', r.guia[0]]" [fragment]="secao(r.guia[1])">Ler no guia</a>
+  </section>
+}
+@if (f.origens.length > 0) {
+  <section data-testid="ficha-item-origens">
+    <h3>{{ f.receita ? "Outras formas de conseguir" : "De onde vem" }}</h3>
+    <app-origens [origens]="f.origens" />
+    <p class="nota">As chances são do kRO, salvo quando o texto cita outro servidor. No LATAM podem mudar.</p>
+  </section>
+} @else if (f.semOrigem) {
+  <ui-aviso tom="alerta" titulo="Origem não encontrada">{{ f.semOrigem }}</ui-aviso>
+}
+@if (f.fabrica.length > 0 || f.sistemas.length > 0 || f.grau) {
+  <section data-testid="ficha-item-usos">
+    <h3>Para que serve</h3>
+    @if (f.fabrica.length > 0) {
+      <h4>Fabricar</h4>
+      <ul>
+        @for (u of f.fabrica; track u.item) {
+          <li>
+            <a [routerLink]="[]" [queryParams]="{ item: u.item }" queryParamsHandling="merge">
+              <app-icone-item [icones]="oficina().icones" [item]="u.item" />
+              {{ u.nome }}
+            </a>
+          </li>
+        }
+      </ul>
+    }
+    @if (f.sistemas.length > 0 || f.grau) {
+      <h4>Usado em</h4>
+      <ul>
+        @for (u of f.sistemas; track u.id) {
+          <li>
+            <a
+              [routerLink]="[]"
+              [queryParams]="{ sistema: u.id, peca: null, item: null }"
+              queryParamsHandling="merge"
+              >{{ u.nome }}</a
+            >
+          </li>
+        }
+        @if (f.grau) {
+          <li>
+            <a
+              [routerLink]="['/radar/guias', oficina().grau.guia[0]]"
+              [fragment]="secao(oficina().grau.guia[1])"
+              >Aumento de grau</a
+            >
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
+<a [href]="f.url" target="_blank" rel="noopener noreferrer"
+  >Ver na Divine Pride<span class="sr-only"> (abre em outra aba)</span></a
+>

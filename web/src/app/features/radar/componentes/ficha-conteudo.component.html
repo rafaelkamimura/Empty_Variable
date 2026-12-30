@@ -4,13 +4,20 @@
   <ui-badge>{{ categoria() }}</ui-badge>
 </div>
 <p class="resumo">{{ c.resumo }}</p>
-@if (c.guias.length > 0) {
-  <ul class="guias" aria-label="Guias" data-testid="ficha-guias">
+@if (c.guias.length + c.sistemas.length > 0) {
+  <ul class="guias" aria-label="Guias e simulação" data-testid="ficha-guias">
     @for (g of c.guias; track g.id) {
       <li>
         <a uiBotao [routerLink]="['/radar/guias', g.id]">{{
           g.id === c.id ? "Abrir o guia completo" : g.curto
         }}</a>
+      </li>
+    }
+    @for (s of c.sistemas; track s.id) {
+      <li>
+        <a uiBotao routerLink="/radar/encantamentos" [queryParams]="{ sistema: s.id }"
+          ><app-icone nome="cristal" [tamanho]="16" /> Simular: {{ s.curto }}</a
+        >
       </li>
     }
   </ul>

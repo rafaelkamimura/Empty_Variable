@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
-import type { Guia, Indice, Pesquisa, ResultadoDaBusca, ResumoDoRadar } from "@betel/radar";
+import type { Guia, Indice, Pesquisa, ResultadoDaBusca, ResumoDoRadar, Simulador } from "@betel/radar";
 import { firstValueFrom } from "rxjs";
 
 /**
@@ -34,5 +34,10 @@ export class RadarApi {
   /** Seções dos guias com todas as palavras da busca (de 2 a 100 letras). */
   buscar(q: string): Promise<ResultadoDaBusca> {
     return firstValueFrom(this.http.get<ResultadoDaBusca>("/api/radar/busca", { params: { q } }));
+  }
+
+  /** Sistemas de encantamento, receitas, origens e efeitos. */
+  simulador(): Promise<Simulador> {
+    return firstValueFrom(this.http.get<Simulador>("/api/radar/simulador"));
   }
 }

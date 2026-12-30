@@ -52,6 +52,13 @@ import { RadarStore } from "../data/radar.store";
                 <a uiBotao tamanho="p" [routerLink]="['/radar/guias', g.id]">{{ g.curto }}</a>
               </li>
             }
+            @for (s of c.sistemas; track s.id) {
+              <li>
+                <a uiBotao tamanho="p" routerLink="/radar/encantamentos" [queryParams]="{ sistema: s.id }"
+                  >Simular: {{ s.curto }}</a
+                >
+              </li>
+            }
           </ul>
         </div>
       }
