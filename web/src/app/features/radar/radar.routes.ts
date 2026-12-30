@@ -11,6 +11,12 @@ export const ROTAS_RADAR: Routes = [
     loadComponent: () => import("./paginas/roadmap.page").then((m) => m.RoadmapPage),
   },
   {
+    path: "radar/encantamentos",
+    canActivate: [autenticadoGuard],
+    title: "Radar: encantamentos e crafts · Empty Variable",
+    loadComponent: () => import("./paginas/encantamentos.page").then((m) => m.EncantamentosPage),
+  },
+  {
     path: "radar/guias",
     canActivate: [autenticadoGuard],
     title: "Radar: guias · Empty Variable",

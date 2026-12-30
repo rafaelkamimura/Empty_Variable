@@ -1,0 +1,84 @@
+@let s = sistema();
+<div class="nome">
+  <app-icone-item [icones]="oficina().icones" [item]="peca().item" ampliado />
+  <div>
+    <h2>{{ s.nome }}</h2>
+    <div class="selos">
+      @switch (epoca().id) {
+        @case ("hoje") {
+          <ui-badge tom="sucesso"
+            ><app-icone nome="confere" [tamanho]="14" [traco]="2" />{{ epoca().nome }}</ui-badge
+          >
+        }
+        @case ("fora") {
+          <ui-badge><app-icone nome="globo" [tamanho]="14" [traco]="2" />{{ epoca().nome }}</ui-badge>
+        }
+        @default {
+          <ui-badge tom="acento"
+            ><app-icone nome="calendario" [tamanho]="14" [traco]="2" />{{ epoca().nome }}</ui-badge
+          >
+        }
+      }
+      @if (s.talvez) {
+        <ui-badge tom="alerta" data-testid="encantos-nao-confirmado"
+          ><app-icone nome="interrogacao" [tamanho]="14" [traco]="2" />Não confirmado</ui-badge
+        >
+      }
+      <a [routerLink]="['/radar/guias', s.guia[0]]" [fragment]="secao(s.guia[1])">Ler no guia</a>
+      <a [routerLink]="['/radar/conteudos', s.no]">Ver a ficha</a>
+    </div>
+  </div>
+</div>
+<p class="resumo">{{ s.resumo }}</p>
+<ui-aviso tom="alerta" titulo="Antes de contar com isso" data-testid="encantos-ressalvas">
+  <ul>
+    @if (s.talvez) {
+      <li>A chegada ao LATAM não está confirmada: {{ epoca().nome }}, {{ s.talvez }}.</li>
+    }
+    @for (a of s.avisos; track $index) {
+      <li>{{ a }}</li>
+    }
+    <li>
+      Os dados vêm do kRO e de outros servidores, salvo quando o texto cita o LATAM. A versão daqui pode
+      mudar.
+    </li>
+  </ul>
+</ui-aviso>
+@if (pecas().length > 1) {
+  <nav aria-label="Peças do sistema" class="pecas" data-testid="encantos-pecas">
+    <ul>
+      @for (p of pecas(); track p.item) {
+        <li>
+          <a
+            [routerLink]="[]"
+            [queryParams]="{ sistema: s.id, peca: p.item, item: null }"
+            queryParamsHandling="merge"
+            [attr.aria-current]="p.item === peca().item ? 'true' : null"
+          >
+            <app-icone-item [icones]="oficina().icones" [item]="p.item" />
+            <span>
+              @if (mesmoNome()) {
+                {{ p.detalhe }}
+              } @else {
+                {{ p.nome }}
+                @if (p.detalhe) {
+                  <small>{{ p.detalhe }}</small>
+                }
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+}
+@if (efeito(); as e) {
+  <details open>
+    <summary>O que faz: {{ nomeDaPeca() }}</summary>
+    <p class="nota">{{ e.d }}</p>
+    <app-efeitos [efeitos]="e.l" colunas />
+    @if (e.n) {
+      <p class="nota">{{ e.n }}</p>
+    }
+  </details>
+}

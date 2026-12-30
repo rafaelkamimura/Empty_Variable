@@ -8,6 +8,7 @@ import {
   type Mudanca,
   type Pesquisa,
   type ResumoDoGuia,
+  type ResumoDoSistema,
   type ResumoDoRadar,
   type Servidor,
   type ServidorId,
@@ -65,6 +66,8 @@ export interface ConteudoDoRadar extends Conteudo {
   readonly mudancas: readonly MudancaDoRadar[];
   /** O guia principal, quando existe, vem primeiro. */
   readonly guias: readonly ResumoDoGuia[];
+  /** Sistemas de encantamento deste conteúdo, que dá para simular. */
+  readonly sistemas: readonly ResumoDoSistema[];
 }
 
 export interface MudancaDoRadar extends Mudanca {
@@ -215,6 +218,7 @@ export function montarRadar(indice: Indice, resumo: ResumoDoRadar): Radar {
       antes: linksDe(c.depende_de),
       depois: linksDe(indice.conteudos.filter((o) => o.depende_de.includes(c.id)).map((o) => o.id)),
       mudancas: mudancas.filter((m) => m.nos.includes(c.id)),
+      sistemas: indice.sistemas.filter((s) => s.no === c.id),
       guias: indice.guias
         .filter((g) => g.no === c.id)
         .sort((a, b) => Number(b.id === c.id) - Number(a.id === c.id)),
