@@ -48,6 +48,7 @@ test("estoque registra as entradas e a Loja mostra o saldo do catálogo", async 
     "Patches do cliente",
     "Replays",
     "Loot filter",
+    "Radar LATAM",
   ]);
   await page.getByRole("button", { name: "Menu do perfil" }).click();
   await page.getByRole("menuitem", { name: "Estoque" }).click();
@@ -126,6 +127,7 @@ test("estoque registra as entradas e a Loja mostra o saldo do catálogo", async 
     "Patches do cliente",
     "Replays",
     "Loot filter",
+    "Radar LATAM",
   ]);
   await page.getByRole("button", { name: "Menu do perfil" }).click();
   await expect(page.getByRole("menuitem", { name: "Estoque" })).toHaveCount(0);

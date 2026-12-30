@@ -32,3 +32,8 @@
 | US-25 | Importar o backup do artefato Diário de Instâncias | V | Implementada (Diário de farm) | — |
 | US-26 | Ver o que cada patch do cliente trouxe (itens, caixas, monstros, mapas, quests) | VI | Implementada, fase 1 (D63): publicação pelo rolatam-dm e telas /datamine | — |
 | US-27 | Minerar o patch na própria VPS, sem a máquina do dono | VI | Planejada (D63, fase 2) | Formato `.gpf` 0x200 não verificado; rebase de cliente completo |
+| US-28 | Ver o que já chegou ao LATAM, o que o roadmap prevê e o que só existe em outros servidores, com a fonte e o que falta confirmar | VII | Implementada (D65): fichas, roadmap, mudanças, pesquisas, servidores e divergências | — |
+| US-29 | Ler os guias do Radar e buscar no texto deles | VII | Implementada (D65) | — |
+| US-30 | Simular encantamentos, custo de uma meta, crafts e aumento de grau | VII | Implementada (D65, D66) | — |
+| US-31 | Ver como os conteúdos se ligam, em grafo ou em lista | VII | Implementada (D65) | — |
+| US-32 | Receber cada atualização do Radar sem passo manual | VII | Implementada e desligada (D66): workflow no repositório do Radar | Primeiro deploy com o Radar; token do GitHub criado pelo dono |

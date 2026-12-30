@@ -7,8 +7,6 @@ import { routes } from "../app.routes";
 import { AuthService } from "./auth.service";
 import type { UsuarioMe } from "./usuario";
 import { SaldoService } from "./saldo.service";
-import { MENU_DEV } from "../dev/dev.routes";
-import { MENU_DEV as MENU_PUBLICADO } from "../dev/dev.routes.producao";
 import { telaLiberada } from "./telas-liberadas";
 
 describe("Telas liberadas", () => {
@@ -29,6 +27,12 @@ describe("Telas liberadas", () => {
     expect(liberadas).toContain("simulador");
     expect(telaLiberada("/simulador?personagem=abc")).toBeTrue();
     expect(telaLiberada("/simulador/estimativa")).toBeTrue();
+  });
+
+  it("libera todas as telas do Radar (D65)", () => {
+    expect(liberadas.filter((path) => path?.startsWith("radar"))).toHaveSize(12);
+    expect(telaLiberada("/radar?modo=lista")).toBeTrue();
+    expect(telaLiberada("/radar/conteudos/episodio-20-o-imortal")).toBeTrue();
   });
 
   it("libera o download do loot filter", () => {
@@ -138,9 +142,9 @@ describe("Menu do perfil", () => {
     expect(corpo.querySelector('a[href="/admin/usuarios"]')).toBeNull();
   });
 
-  it("o Radar fica no menu só em desenvolvimento, até ser liberado", () => {
-    expect(MENU_DEV.map((m) => m.rota)).toEqual(["/radar"]);
-    expect(MENU_PUBLICADO).toEqual([]);
-    expect(telaLiberada("/radar")).toBeFalse();
+  it("o membro chega ao Radar pelo menu principal", () => {
+    montar("MEMBRO");
+    const menu = document.querySelector('nav[aria-label="Menu principal"]');
+    expect(menu?.querySelector('a[href="/radar"]')?.textContent).toContain("Radar LATAM");
   });
 });

@@ -10,6 +10,8 @@ import {
   manifestoDeExemplo,
   pesquisasDeExemplo,
 } from "../data/radar.exemplo";
+import { telaLiberada } from "../../../core/telas-liberadas";
+import { ROTAS_RADAR } from "../radar.routes";
 import { ConteudoPage } from "./conteudo.page";
 import { DivergenciasPage } from "./divergencias.page";
 import { GuiaPage } from "./guia.page";
@@ -56,6 +58,15 @@ async function montarPronta(pagina: Type<unknown>, entradas: Record<string, unkn
 }
 
 describe("Páginas do Radar", () => {
+  it("estão todas liberadas e pedem sessão", () => {
+    for (const { path, canActivate } of ROTAS_RADAR) {
+      expect(telaLiberada(`/${path}`))
+        .withContext(String(path))
+        .toBeTrue();
+      expect(canActivate).withContext(String(path)).toHaveSize(1);
+    }
+  });
+
   it("mostram as abas, a data da conferência e o aviso de página de fã", async () => {
     const el = await montarPronta(DivergenciasPage);
     expect(enderecos(area(el, "radar-abas"))).toEqual([
