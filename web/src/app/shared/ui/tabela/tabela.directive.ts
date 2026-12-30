@@ -22,7 +22,11 @@ import {
  */
 @Directive({
   selector: "table[uiTabela]",
-  host: { class: "ui-tabela", "[class.ui-tabela-padrao]": "padrao()" },
+  host: {
+    "[class.ui-tabela]": "!larga()",
+    "[class.ui-tabela-larga]": "larga()",
+    "[class.ui-tabela-padrao]": "padrao()",
+  },
 })
 export class TabelaDirective implements AfterViewInit, OnDestroy {
   /**
@@ -30,6 +34,12 @@ export class TabelaDirective implements AfterViewInit, OnDestroy {
    * não mudar as tabelas antigas, que têm estilo próprio; toda tabela nova usa.
    */
   readonly padrao = input(false, { transform: booleanAttribute });
+
+  /**
+   * Tabela com colunas demais para virar cartão. Continua tabela em qualquer largura e vai sempre
+   * dentro de `ui-area-rolavel` (diretrizes §6.6).
+   */
+  readonly larga = input(false, { transform: booleanAttribute });
 
   private readonly tabela = inject<ElementRef<HTMLTableElement>>(ElementRef).nativeElement;
   private observador: MutationObserver | null = null;

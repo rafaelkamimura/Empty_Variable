@@ -7,6 +7,7 @@ import {
   type Indice,
   type Mudanca,
   type Pesquisa,
+  type ResumoDoGuia,
   type ResumoDoRadar,
   type Servidor,
   type ServidorId,
@@ -62,6 +63,8 @@ export interface ConteudoDoRadar extends Conteudo {
   /** Conteúdos que dependem deste. */
   readonly depois: readonly LinkDeConteudo[];
   readonly mudancas: readonly MudancaDoRadar[];
+  /** O guia principal, quando existe, vem primeiro. */
+  readonly guias: readonly ResumoDoGuia[];
 }
 
 export interface MudancaDoRadar extends Mudanca {
@@ -129,6 +132,7 @@ export interface Radar {
   readonly roadmap: RoadmapDoRadar;
   /** Da mais nova para a mais antiga. */
   readonly mudancas: readonly MudancaDoRadar[];
+  readonly guias: readonly ResumoDoGuia[];
   readonly divergencias: readonly DivergenciaDoRadar[];
 }
 
@@ -211,6 +215,9 @@ export function montarRadar(indice: Indice, resumo: ResumoDoRadar): Radar {
       antes: linksDe(c.depende_de),
       depois: linksDe(indice.conteudos.filter((o) => o.depende_de.includes(c.id)).map((o) => o.id)),
       mudancas: mudancas.filter((m) => m.nos.includes(c.id)),
+      guias: indice.guias
+        .filter((g) => g.no === c.id)
+        .sort((a, b) => Number(b.id === c.id) - Number(a.id === c.id)),
     };
   });
   const porId = new Map(conteudos.map((c) => [c.id, c]));
@@ -235,6 +242,7 @@ export function montarRadar(indice: Indice, resumo: ResumoDoRadar): Radar {
       }),
     },
     mudancas,
+    guias: indice.guias,
     divergencias: indice.divergencias.map((d) => ({
       grupo: d.grupo,
       texto: d.texto,

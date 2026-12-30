@@ -50,6 +50,16 @@ export const ENTRADAS_CATALOGO: readonly EntradaCatalogo[] = [
     carregar: () => import("../../shared/ui/resumo/resumo.catalogo").then((m) => m.ResumoCatalogoComponent),
   },
   {
+    id: "area-rolavel",
+    nome: "ui-area-rolavel",
+    nivel: "molecula",
+    descricao: "Contêiner para tabela larga demais: rola por dentro, também pelo teclado.",
+    carregar: () =>
+      import("../../shared/ui/area-rolavel/area-rolavel.catalogo").then(
+        (m) => m.AreaRolavelCatalogoComponent,
+      ),
+  },
+  {
     id: "chips-filtro",
     nome: "ui-chips-filtro",
     nivel: "molecula",

@@ -60,6 +60,13 @@ ul {
   padding-inline-start: var(--esp-4);
 }
 
+.guias {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  list-style: none;
+}
+
 .latam,
 .pendencias {
   padding: var(--esp-4);

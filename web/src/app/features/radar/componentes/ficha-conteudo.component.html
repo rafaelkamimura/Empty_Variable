@@ -4,6 +4,17 @@
   <ui-badge>{{ categoria() }}</ui-badge>
 </div>
 <p class="resumo">{{ c.resumo }}</p>
+@if (c.guias.length > 0) {
+  <ul class="guias" aria-label="Guias" data-testid="ficha-guias">
+    @for (g of c.guias; track g.id) {
+      <li>
+        <a uiBotao [routerLink]="['/radar/guias', g.id]">{{
+          g.id === c.id ? "Abrir o guia completo" : g.curto
+        }}</a>
+      </li>
+    }
+  </ul>
+}
 
 <div class="colunas">
   <div class="coluna">

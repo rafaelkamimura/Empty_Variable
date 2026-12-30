@@ -1,8 +1,9 @@
 import { computed, inject, Injectable } from "@angular/core";
+import type { Guia } from "@betel/radar";
 import { type Carregavel, pronto } from "../../../shared/utils/carregavel";
 import { montarPesquisas, montarRadar, type PesquisaDoRadar } from "./conteudos";
 import { RadarApi } from "./radar.api";
-import { recurso } from "./recurso";
+import { type Recurso, recurso } from "./recurso";
 
 /**
  * Os dados do Radar, comuns a todas as abas (diretrizes §4.5): cada parte é pedida pela primeira
@@ -17,6 +18,7 @@ export class RadarStore {
     return montarRadar(indice, resumo);
   });
   private readonly perguntas = recurso(() => this.api.pesquisas());
+  private readonly guias = new Map<string, Recurso<Guia>>();
 
   readonly radar = this.indice.valor;
   /** De quando são os dados e quantos são; null enquanto não chegam. */
@@ -34,6 +36,15 @@ export class RadarStore {
 
   carregar(forcar = false): Promise<void> {
     return this.indice.carregar(forcar);
+  }
+
+  /** Um guia, guardado depois da primeira leitura. Quem chama pede com `carregar()`. */
+  guia(id: string): Recurso<Guia> {
+    const guardado = this.guias.get(id);
+    if (guardado) return guardado;
+    const novo = recurso(() => this.api.guia(id));
+    this.guias.set(id, novo);
+    return novo;
   }
 
   /** Carrega as pesquisas e, se ainda não veio, o índice. Ao tentar de novo, só pede o que faltou. */

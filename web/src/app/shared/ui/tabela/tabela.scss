@@ -13,6 +13,19 @@ table.ui-tabela {
   }
 }
 
+// Tabela que não vira cartão: rola dentro de ui-area-rolavel. O limite das células evita que um texto
+// longo estique uma coluna sozinha.
+table.ui-tabela-larga {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    max-width: 32ch;
+    overflow-wrap: break-word;
+  }
+}
+
 // Aparência padrão das células, só nas tabelas que pedem (`<table uiTabela padrao>`). As tabelas
 // antigas e o mat-table têm estilo próprio e não recebem nada daqui. A especificidade fica baixa
 // (:where) para a página ainda poder ajustar uma coluna.
