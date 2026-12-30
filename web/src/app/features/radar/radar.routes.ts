@@ -1,0 +1,31 @@
+// Rotas do Radar RO LATAM (D65, diretrizes §3.1). Só para membros logados.
+import type { Routes } from "@angular/router";
+import { autenticadoGuard } from "../../core/guardas";
+
+export const ROTAS_RADAR: Routes = [
+  { path: "radar", pathMatch: "full", redirectTo: "radar/roadmap" },
+  {
+    path: "radar/roadmap",
+    canActivate: [autenticadoGuard],
+    title: "Roadmap do LATAM · Empty Variable",
+    loadComponent: () => import("./paginas/roadmap.page").then((m) => m.RoadmapPage),
+  },
+  {
+    path: "radar/servidores",
+    canActivate: [autenticadoGuard],
+    title: "Radar: servidores · Empty Variable",
+    loadComponent: () => import("./paginas/servidores.page").then((m) => m.ServidoresPage),
+  },
+  {
+    path: "radar/divergencias",
+    canActivate: [autenticadoGuard],
+    title: "Radar: divergências · Empty Variable",
+    loadComponent: () => import("./paginas/divergencias.page").then((m) => m.DivergenciasPage),
+  },
+  {
+    path: "radar/conteudos/:id",
+    canActivate: [autenticadoGuard],
+    title: "Conteúdo do Radar · Empty Variable",
+    loadComponent: () => import("./paginas/conteudo.page").then((m) => m.ConteudoPage),
+  },
+];

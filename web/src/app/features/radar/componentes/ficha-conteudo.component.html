@@ -1,0 +1,104 @@
+@let c = conteudo();
+<div class="selos">
+  <app-selo-situacao [situacao]="c.situacao" />
+  <ui-badge>{{ categoria() }}</ui-badge>
+</div>
+<p class="resumo">{{ c.resumo }}</p>
+
+<div class="colunas">
+  <div class="coluna">
+    <section class="latam" aria-labelledby="ficha-latam" data-testid="ficha-latam">
+      <h2 id="ficha-latam">No LATAM</h2>
+      <p class="frase">{{ c.fraseLatam }}</p>
+      <p>{{ c.situacao_latam }}</p>
+      @if (c.nomes_latam?.length) {
+        <p class="nomes">
+          <strong>Nomes usados no LATAM:</strong>
+          {{ c.nomes_latam?.join("; ") }}
+        </p>
+      }
+    </section>
+
+    @if (c.pendencias.length > 0) {
+      <section class="pendencias" aria-labelledby="ficha-pendencias" data-testid="ficha-pendencias">
+        <h2 id="ficha-pendencias"><app-icone nome="ampulheta" [tamanho]="18" /> Falta confirmar</h2>
+        <ul>
+          @for (texto of c.pendencias; track $index) {
+            <li>{{ texto }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section aria-labelledby="ficha-requisitos">
+      <h2 id="ficha-requisitos">Requisitos</h2>
+      <p>{{ c.requisitos }}</p>
+    </section>
+
+    @if (c.destaques.length > 0) {
+      <section aria-labelledby="ficha-destaques">
+        <h2 id="ficha-destaques">Destaques</h2>
+        <ul>
+          @for (texto of c.destaques; track $index) {
+            <li>{{ texto }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (c.divergencias.length > 0) {
+      <section aria-labelledby="ficha-divergencias" data-testid="ficha-divergencias">
+        <h2 id="ficha-divergencias">O que muda entre servidores</h2>
+        <ul>
+          @for (texto of c.divergencias; track $index) {
+            <li>{{ texto }}</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+
+  <div class="coluna">
+    <section aria-labelledby="ficha-chegadas" data-testid="ficha-chegadas">
+      <h2 id="ficha-chegadas">Chegada em cada servidor</h2>
+      <app-chegadas [chegadas]="c.chegadas" />
+    </section>
+
+    @if (c.antes.length > 0) {
+      <section aria-labelledby="ficha-antes">
+        <h2 id="ficha-antes">Vem depois de</h2>
+        <app-links-conteudos [conteudos]="c.antes" rotulo="Conteúdos que vêm antes" />
+      </section>
+    }
+    @if (c.depois.length > 0) {
+      <section aria-labelledby="ficha-depois">
+        <h2 id="ficha-depois">Vem antes de</h2>
+        <app-links-conteudos [conteudos]="c.depois" rotulo="Conteúdos que dependem deste" />
+      </section>
+    }
+
+    <section aria-labelledby="ficha-fontes" data-testid="ficha-fontes">
+      <h2 id="ficha-fontes">Fontes</h2>
+      <app-fontes [fontes]="c.fontes" />
+    </section>
+
+    @if (mudancas().length > 0) {
+      <section aria-labelledby="ficha-mudancas" data-testid="ficha-mudancas">
+        <h2 id="ficha-mudancas">O que mudou</h2>
+        <ul class="historico">
+          @for (m of mudancas(); track $index) {
+            <li>
+              <span class="data">{{ m.quando }}</span>
+              <strong>{{ m.titulo }}</strong>
+              <span>{{ m.texto }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</div>
+
+@for (t of c.tabelas ?? []; track $index) {
+  <app-tabela-conteudo [tabela]="t" />
+}

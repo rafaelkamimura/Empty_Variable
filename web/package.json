@@ -21,6 +21,7 @@
     "@angular/platform-browser-dynamic": "^19.2.0",
     "@angular/router": "^19.2.0",
     "@betel/farm": "workspace:*",
+    "@betel/radar": "workspace:*",
     "@betel/scoring": "workspace:*",
     "@betel/simulador": "workspace:*",
     "@fontsource/inter": "^5.3.0",
