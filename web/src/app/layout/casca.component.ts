@@ -5,6 +5,7 @@ import { AuthService } from "../core/auth.service";
 import { SaldoService } from "../core/saldo.service";
 import { Tema } from "../core/tema";
 import { telaLiberada } from "../core/telas-liberadas";
+import { MENU_DEV } from "../dev/dev.routes";
 import { CeuComponent } from "./ceu.component";
 import { focarTitulo, focarTituloAoNavegar } from "./foco-navegacao";
 import { type ItemMenu, MenuLateralComponent } from "./menu-lateral.component";
@@ -19,6 +20,7 @@ const ITENS_MENU: readonly ItemMenu[] = [
   { rota: "/datamine", rotulo: "Patches do cliente", icone: "caixa" },
   { rota: "/replays", rotulo: "Replays", icone: "ampulheta" },
   { rota: "/lootfilter", rotulo: "Loot filter", icone: "filtro" },
+  ...MENU_DEV,
 ];
 
 /**

@@ -187,7 +187,7 @@ describe("mesa do modo Encantar", () => {
   const { variante } = abrir(montar(), "aneis-de-exemplo");
   const meta = metaPadrao(variante);
   const fazer = (mesa: Mesa, acao: AcaoDaMesa, ...valores: number[]) =>
-    agir(mesa, variante, meta, acao, sorte(...valores));
+    agir(mesa, variante, acao, { meta, precos: {} }, sorte(...valores));
   const comFogo = () => fazer(MESA_VAZIA, { tipo: "sortear", slot: 2, via: 0 }, 0.1);
 
   it("sorteia, cobra e anota", () => {
@@ -226,7 +226,7 @@ describe("mesa do modo Encantar", () => {
   });
 
   it("repetir até sair: conta os sorteios e os resets, e o resultado serve", () => {
-    const mesa = agir(comFogo(), variante, meta, { tipo: "repetir", slot: 1, via: 0 });
+    const mesa = agir(comFogo(), variante, { tipo: "repetir", slot: 1, via: 0 }, { meta, precos: {} });
     expect(mesa.encantos[1]).toEqual({ linha: "FOR", nivel: 1 });
     expect(mesa.encantos[2]).toBeDefined();
     expect(mesa.registros[0]?.texto).toMatch(
@@ -252,7 +252,7 @@ describe("mesa do modo Encantar", () => {
   it("escolha: coloca o encanto pedido, sem sorteio", () => {
     const arma = abrir(montar(), "arma-de-exemplo").variante;
     const acao: AcaoDaMesa = { tipo: "colocar", slot: 4, via: 0, linha: "comum" };
-    const mesa = agir(MESA_VAZIA, arma, metaPadrao(arma), acao, sorte());
+    const mesa = agir(MESA_VAZIA, arma, acao, { meta: metaPadrao(arma), precos: {} }, sorte());
     expect(mesa.encantos).toEqual({ 4: { linha: "comum", nivel: 1 } });
     expect(mesa.registros[0]?.texto).toBe("Slot 4: Comum Nv 1");
   });

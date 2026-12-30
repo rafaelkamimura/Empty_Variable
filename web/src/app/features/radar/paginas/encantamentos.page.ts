@@ -5,31 +5,27 @@ import {
   effect,
   inject,
   input,
-  signal,
   untracked,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { EstadoComponent, EstadoProntoDirective } from "../../../shared/ui/estado/estado.component";
-import { PainelLateralComponent } from "../../../shared/ui/painel-lateral/painel-lateral.component";
 import { CabecalhoSistemaComponent } from "../componentes/encantamentos/cabecalho-sistema.component";
 import type { DesejoDoSorteio } from "../componentes/encantamentos/entrada-sorteio.component";
 import { EscolhaSistemaComponent } from "../componentes/encantamentos/escolha-sistema.component";
-import { FichaItemComponent } from "../componentes/encantamentos/ficha-item.component";
 import { ModoCustoComponent } from "../componentes/encantamentos/modo-custo.component";
 import { ModoEncantarComponent } from "../componentes/encantamentos/modo-encantar.component";
-import {
-  modoDoEndereco,
-  ModosEncantamentosComponent,
-} from "../componentes/encantamentos/modos-encantamentos.component";
+import { ModosEncantamentosComponent } from "../componentes/encantamentos/modos-encantamentos.component";
 import { ObterPecaComponent } from "../componentes/encantamentos/obter-peca.component";
+import { PainelItemComponent } from "../componentes/encantamentos/painel-item.component";
 import { MolduraRadarComponent } from "../componentes/moldura-radar.component";
 import type { Extras } from "../data/conta";
+import { CraftsStore } from "../data/crafts.store";
 import { EncantamentosStore } from "../data/encantamentos.store";
-import { fichaDoItem } from "../data/ficha-item";
+import type { NovoPedido } from "../data/lista";
 import type { AcaoDaMesa } from "../data/mesa";
 import { mudarDesejo } from "../data/meta";
 import { aplicarMudanca, type MudancaDaMeta } from "../data/meta-edicao";
-import { fabricacoesDe, nomeDoItem, pecaDe, sistemaDe } from "../data/oficina";
+import { fabricacoesDe, type Oficina, pecaDe, sistemaDe } from "../data/oficina";
 import { RadarStore } from "../data/radar.store";
 
 /**
@@ -44,13 +40,12 @@ import { RadarStore } from "../data/radar.store";
     EscolhaSistemaComponent,
     EstadoComponent,
     EstadoProntoDirective,
-    FichaItemComponent,
     ModoCustoComponent,
     ModoEncantarComponent,
     ModosEncantamentosComponent,
     MolduraRadarComponent,
     ObterPecaComponent,
-    PainelLateralComponent,
+    PainelItemComponent,
   ],
   template: `
     <app-moldura-radar
@@ -84,10 +79,12 @@ import { RadarStore } from "../data/radar.store";
                     [metas]="a.metas"
                     [extras]="a.extras"
                     [contagem]="store.contagem()"
+                    [precos]="crafts.precos()"
                     (mudanca)="mudarMeta($event)"
                     (extrasMudaram)="mudarExtras($event)"
                     (fabricando)="store.contarFabricando($event)"
                     (receita)="store.alternarReceita($event, oficina)"
+                    (mandar)="mandar($event, oficina)"
                   />
                 } @else {
                   <app-modo-encantar
@@ -109,21 +106,14 @@ import { RadarStore } from "../data/radar.store";
                       [contagem]="store.contagem()"
                       (fabricando)="store.contarFabricando($event)"
                       (receita)="store.alternarReceita($event, oficina)"
+                      (mandar)="mandar($event, oficina)"
                     />
                   }
                 }
               </div>
             </div>
           }
-          <ui-painel-lateral
-            [titulo]="ficha()?.nome ?? 'Item'"
-            [aberto]="ficha() !== null"
-            (fechar)="fecharItem()"
-          >
-            @if (ficha(); as f) {
-              <app-ficha-item [oficina]="oficina" [ficha]="f" [anterior]="anterior()" />
-            }
-          </ui-painel-lateral>
+          <app-painel-item [oficina]="oficina" [item]="item()" (fechar)="fecharItem()" />
         </ng-template>
       </ui-estado>
     </app-moldura-radar>
@@ -155,7 +145,9 @@ export class EncantamentosPage {
 
   protected readonly radar = inject(RadarStore);
   protected readonly store = inject(EncantamentosStore);
-  protected readonly modoAtual = computed(() => modoDoEndereco(this.modo()));
+  protected readonly crafts = inject(CraftsStore);
+  /** Sem modo no endereço, ou com um que não existe, abre o Encantar. */
+  protected readonly modoAtual = computed(() => (this.modo() === "custo" ? "custo" : "encantar"));
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
 
@@ -184,33 +176,11 @@ export class EncantamentosPage {
       fabricavel: fabricacoesDe(e.variante, e.peca.item).length > 0,
     };
   });
-  protected readonly ficha = computed(() => {
-    const o = this.oficina();
-    const item = Number(this.item());
-    return o && item ? fichaDoItem(o, item) : null;
-  });
-
-  /** Os itens abertos em sequência no painel, para dar para voltar. */
-  private readonly trilha = signal<readonly number[]>([]);
-  protected readonly anterior = computed(() => {
-    const o = this.oficina();
-    const item = this.trilha().at(-2);
-    return o && item !== undefined ? { item, nome: nomeDoItem(o, item) } : null;
-  });
-
   constructor() {
     void this.store.carregar();
     effect(() => {
       const e = this.escolhido();
       if (e) untracked(() => this.store.lembrar(e.sistema.id, e.peca.item));
-    });
-    effect(() => {
-      const item = this.ficha()?.item;
-      this.trilha.update((t) => {
-        if (item === undefined) return [];
-        if (t.at(-1) === item) return t;
-        return t.at(-2) === item ? t.slice(0, -1) : [...t, item];
-      });
     });
   }
 
@@ -244,6 +214,11 @@ export class EncantamentosPage {
   protected mudarExtras(extras: Extras): void {
     const e = this.escolhido();
     if (e) this.store.mudarExtras(e.sistema, e.variante, extras);
+  }
+
+  protected mandar(pedido: NovoPedido, oficina: Oficina): void {
+    this.crafts.mandar(pedido, this.store.contagem(), oficina);
+    void this.router.navigate(["/radar/encantamentos/crafts"]);
   }
 
   private mudarEndereco(queryParams: Record<string, string | null>): void {

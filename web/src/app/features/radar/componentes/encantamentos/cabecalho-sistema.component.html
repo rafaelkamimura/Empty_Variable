@@ -38,10 +38,7 @@
     @for (a of s.avisos; track $index) {
       <li>{{ a }}</li>
     }
-    <li>
-      Os dados vêm do kRO e de outros servidores, salvo quando o texto cita o LATAM. A versão daqui pode
-      mudar.
-    </li>
+    <li><app-ressalva-dados /></li>
   </ul>
 </ui-aviso>
 @if (pecas().length > 1) {

@@ -1,0 +1,84 @@
+<div class="topo">
+  <h2>Subir o grau, de D a A</h2>
+  <a [routerLink]="['/radar/guias', tabela().guia[0]]" [fragment]="secao(tabela().guia[1])">Ler no guia</a>
+</div>
+<p>
+  Vale para armadura de nível 2, arma de nível 5 e coroas com grau. O sucesso zera o refino, então cada etapa
+  pede refinar de novo.
+</p>
+@let a = atual();
+<div class="campos">
+  <ui-campo rotulo="De">
+    <select uiCampo (change)="escolher('de', $event)" data-testid="grau-de">
+      @for (o of partidas(); track o.valor) {
+        <option [value]="o.valor" [selected]="o.valor === a.de">{{ o.rotulo }}</option>
+      }
+    </select>
+  </ui-campo>
+  <ui-campo rotulo="Até">
+    <select uiCampo (change)="escolher('para', $event)" data-testid="grau-para">
+      @for (o of chegadas(); track o.valor) {
+        <option [value]="o.valor" [selected]="o.valor === a.para">{{ o.rotulo }}</option>
+      }
+    </select>
+  </ui-campo>
+  <ui-campo rotulo="Refino na hora de tentar">
+    <select uiCampo (change)="escolher('refino', $event)" data-testid="grau-refino">
+      @for (o of tabela().refinos; track o[0]) {
+        <option [value]="o[0]" [selected]="o[0] === a.refino">{{ o[1] }}</option>
+      }
+    </select>
+  </ui-campo>
+  <ui-campo rotulo="Opção no NPC">
+    <select uiCampo (change)="escolher('modo', $event)" data-testid="grau-modo">
+      @for (o of modos; track o.valor) {
+        <option [value]="o.valor" [selected]="o.valor === a.modo">{{ o.rotulo }}</option>
+      }
+    </select>
+  </ui-campo>
+  <ui-campo rotulo="Bênção de Éter">
+    <select uiCampo (change)="escolher('bencao', $event)" data-testid="grau-bencao">
+      @for (o of bencaos(); track o.valor) {
+        <option [value]="o.valor" [selected]="o.valor === a.bencao">{{ o.rotulo }}</option>
+      }
+    </select>
+  </ui-campo>
+</div>
+@let c = conta();
+@if (c.tipo === "impossivel") {
+  <ui-aviso tom="alerta" titulo="Não dá para tentar assim" data-testid="grau-impossivel"
+    >{{ c.motivo }} Escolha um refino maior.</ui-aviso
+  >
+} @else {
+  <app-numeros-destaque [numeros]="numeros()" data-testid="grau-numeros" />
+  <table uiTabela padrao aria-label="Etapas do grau" data-testid="grau-etapas">
+    <thead>
+      <tr>
+        <th scope="col">Etapa</th>
+        <th scope="col" class="numero">Chance</th>
+        @if (segura()) {
+          <th scope="col" class="numero">Tentativas</th>
+        }
+        <th scope="col">{{ segura() ? "Custo médio" : "Custo" }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (e of etapas(); track e.nome) {
+        <tr>
+          <td>{{ e.nome }}</td>
+          <td class="numero">{{ e.chance }}</td>
+          @if (segura()) {
+            <td class="numero">{{ e.vezes }}</td>
+          }
+          <td><app-materiais [oficina]="oficina()" [custo]="e.custo" /></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <h3>Fabricando as gemas e a bênção</h3>
+  <app-materiais [oficina]="oficina()" [custo]="c.fabricando" coluna data-testid="grau-fabricando" />
+  <div class="mandar">
+    <button uiBotao variante="principal" (click)="enviar()">Mandar para Crafts e materiais</button>
+    <p>O refino entre uma etapa e outra fica fora da conta.</p>
+  </div>
+}

@@ -1,6 +1,6 @@
 // Tudo o que se sabe de um item dos encantamentos. Funções puras, sem Angular.
 import { type CustoTotal, custoDe, type Origem, type SecaoDeGuia } from "@betel/radar";
-import { efeitosDaLinha, nomeDoItem, type Oficina, usadoNoGrau } from "./oficina";
+import { efeitosDaLinha, nomeDoItem, notasDaReceita, type Oficina, usadoNoGrau } from "./oficina";
 
 export interface FichaDoItem {
   readonly item: number;
@@ -52,10 +52,7 @@ export function fichaDoItem(oficina: Oficina, item: number): FichaDoItem | null 
           custo: custoDe({ c: receita.m, z: receita.z }),
           onde: receita.onde,
           guia: receita.guia,
-          notas: [
-            ...(receita.servidor ? [`Fonte: ${receita.servidor}.`] : []),
-            ...[receita.nota, receita.manual].filter((n) => n !== undefined),
-          ],
+          notas: notasDaReceita(receita),
         }
       : null,
     origens: oficina.origens[item] ?? [],

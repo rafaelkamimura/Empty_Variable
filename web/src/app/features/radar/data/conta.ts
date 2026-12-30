@@ -21,7 +21,7 @@ import {
 } from "./meta";
 import { nivelFinal } from "./meta-edicao";
 import { numero, porcentagem } from "./numeros";
-import { fabricacoesDe, nomeNoNivel, rotuloDoNivel } from "./oficina";
+import { fabricacoesDe, rotuloDoNivel } from "./oficina";
 
 /** O que entra na conta além dos encantos. */
 export interface Extras {
@@ -37,6 +37,8 @@ export interface PedidoDaConta {
   readonly variante: Variante;
   readonly metas: MetaDoSlot[];
   readonly base: CustoBase[];
+  /** Quanto a pessoa paga em cada material: decide o caminho mais barato. */
+  readonly precos: Record<string, number>;
 }
 
 export type Conta =
@@ -62,18 +64,19 @@ export function montarPedido(
   peca: number,
   metas: readonly MetaDoRadar[],
   extras: Extras,
+  precos: Readonly<Record<string, number>> = {},
 ): PedidoDaConta {
   const base: CustoBase[] = extras.peca
     ? fabricacoesDe(variante, peca).filter((f) => f.alternativa !== true)
     : [];
   const { refino } = variante;
   if (extras.refino && refino) base.push({ ...refino, vezes: refino.ate - refino.de });
-  return { variante, metas: metasDoMotor(variante, metas), base };
+  return { variante, metas: metasDoMotor(variante, metas), base, precos: { ...precos } };
 }
 
-export function fazerConta({ variante, metas, base }: PedidoDaConta): Conta {
+export function fazerConta({ variante, metas, base, precos }: PedidoDaConta): Conta {
   if (metas.length === 0 && base.length === 0) return { tipo: "vazia" };
-  const custo = custoMeta(variante, metas, { base });
+  const custo = custoMeta(variante, metas, { base, precos });
   return custo.erro === undefined ? { tipo: "pronta", custo } : { tipo: "impossivel", motivo: custo.erro };
 }
 
@@ -169,7 +172,7 @@ const TEMPO_MAXIMO_MS = 2_000;
  * demais para simular aqui. Devolve a função que cancela.
  */
 export function simular(
-  { variante, metas, base }: PedidoDaConta,
+  { variante, metas, base, precos }: PedidoDaConta,
   aoTerminar: (rodadas: CustoTotal[] | null) => void,
 ): () => void {
   const prontas: CustoTotal[] = [];
@@ -177,7 +180,12 @@ export function simular(
   let espera = setTimeout(lote, 30);
   function lote(): void {
     const inicio = performance.now();
-    const novas = rodadas(variante, metas, { base, n: RODADAS_POR_LOTE, passos: PASSOS_POR_LOTE });
+    const novas = rodadas(variante, metas, {
+      base,
+      precos,
+      n: RODADAS_POR_LOTE,
+      passos: PASSOS_POR_LOTE,
+    });
     gasto += performance.now() - inicio;
     if (!novas) return aoTerminar(null);
     prontas.push(...novas);
@@ -185,23 +193,6 @@ export function simular(
     espera = setTimeout(lote);
   }
   return () => clearTimeout(espera);
-}
-
-/** "slot 4: qualquer um; slot 2: Fogo Nv 3 ou Gelo Nv 3", para identificar a conta numa lista. */
-export function resumoDaMeta(variante: Variante, metas: readonly MetaDoRadar[]): string {
-  return metas
-    .filter((m) => m.fora !== true)
-    .map((m) => {
-      if (aceitaQualquer(m)) return `slot ${m.n}: qualquer um`;
-      const slot = exigirSlot(variante, m.n);
-      const nivel = nivelFinal(slot, m);
-      const nomes = m.linhas.map((l) => {
-        const linha = exigirLinha(slot, l);
-        return nomeNoNivel(linha, Math.min(nivel, linha.niveis.length));
-      });
-      return `slot ${m.n}: ${nomes.join(" ou ")}`;
-    })
-    .join("; ");
 }
 
 /** Se a conta teve de escolher entre dois caminhos de subida. */

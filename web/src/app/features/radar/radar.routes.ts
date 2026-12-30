@@ -17,6 +17,18 @@ export const ROTAS_RADAR: Routes = [
     loadComponent: () => import("./paginas/encantamentos.page").then((m) => m.EncantamentosPage),
   },
   {
+    path: "radar/encantamentos/crafts",
+    canActivate: [autenticadoGuard],
+    title: "Radar: crafts e materiais · Empty Variable",
+    loadComponent: () => import("./paginas/crafts.page").then((m) => m.CraftsPage),
+  },
+  {
+    path: "radar/encantamentos/grau",
+    canActivate: [autenticadoGuard],
+    title: "Radar: aumento de grau · Empty Variable",
+    loadComponent: () => import("./paginas/grau.page").then((m) => m.GrauPage),
+  },
+  {
     path: "radar/guias",
     canActivate: [autenticadoGuard],
     title: "Radar: guias · Empty Variable",

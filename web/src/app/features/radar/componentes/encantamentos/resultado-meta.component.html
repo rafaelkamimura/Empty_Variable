@@ -57,7 +57,11 @@
   <p>A conta reseta sempre que o sorteio não serve, refaz todos os slots e só sobe níveis no fim.</p>
 }
 @if (doisCaminhos()) {
-  <p>Onde há dois caminhos de subida, a conta usa o que gasta menos zeny, a menos que você escolha.</p>
+  <p>
+    Onde há dois caminhos de subida, a conta usa o mais barato pelos seus preços, ou o que gasta menos zeny se
+    não houver preço, a menos que você escolha. Os preços ficam em
+    <a routerLink="/radar/encantamentos/crafts">Crafts e materiais</a>.
+  </p>
 }
 <details>
   <summary>Etapas da conta</summary>

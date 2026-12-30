@@ -7,13 +7,22 @@ import { BadgeComponent } from "../../../../shared/ui/badge/badge.component";
 import { idDaSecao } from "../../data/guias";
 import { type Oficina, type PecaDaOficina, pecasDe } from "../../data/oficina";
 import { EfeitosComponent } from "./efeitos.component";
+import { RessalvaDadosComponent } from "../ressalva-dados.component";
 import { IconeItemComponent } from "./icone-item.component";
 
 /** O sistema aberto: quando chega, as ressalvas, as peças e o que a peça escolhida faz. */
 @Component({
   selector: "app-cabecalho-sistema",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AvisoComponent, BadgeComponent, EfeitosComponent, IconeComponent, IconeItemComponent],
+  imports: [
+    AvisoComponent,
+    BadgeComponent,
+    EfeitosComponent,
+    IconeComponent,
+    IconeItemComponent,
+    RessalvaDadosComponent,
+    RouterLink,
+  ],
   templateUrl: "./cabecalho-sistema.component.html",
   styleUrl: "./cabecalho-sistema.component.scss",
 })

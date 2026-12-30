@@ -1,0 +1,55 @@
+:host {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-g);
+  background: var(--cartao);
+}
+
+.topo,
+.mandar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+
+.topo a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: var(--fs-s);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--esp-3);
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--fs-l);
+  color: var(--texto-forte);
+}
+
+h3 {
+  font-size: var(--fs-m);
+  color: var(--texto-forte);
+}
+
+p {
+  max-width: 80ch;
+  color: var(--texto-suave);
+}
+
+.mandar p {
+  font-size: var(--fs-s);
+}
