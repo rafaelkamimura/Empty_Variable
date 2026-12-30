@@ -293,12 +293,14 @@ describe("escolhas guardadas no navegador", () => {
       sistema: "aneis-de-exemplo",
       pecas: { a: 1, b: "x" },
       metas,
+      extras: { "a/b": { peca: true, refino: false }, "c/d": { peca: 1 } },
       contagem: { fabricando: true, manuais: [BENCAO, "x"] },
     });
     expect(lerEscolhas(texto)).toEqual({
       sistema: "aneis-de-exemplo",
       pecas: { a: 1 },
       metas: { "a/b": metaPadrao(variante) },
+      extras: { "a/b": { peca: true, refino: false } },
       contagem: { fabricando: true, manuais: [BENCAO] },
     });
   });

@@ -55,7 +55,7 @@ async function abrir(endereco: string) {
     campo.dispatchEvent(new Event("change", { bubbles: true }));
     await depois();
   };
-  return { el, area, clicar, escolher, router: TestBed.inject(Router) };
+  return { el, area, clicar, escolher, depois, router: TestBed.inject(Router) };
 }
 
 describe("Página de encantamentos", () => {
@@ -152,5 +152,44 @@ describe("Página de encantamentos", () => {
     await clicar(voltar);
     expect(router.url).toContain("item=900002");
     expect(texto(painel())).not.toContain("Voltar a");
+  });
+
+  it("meta e custo: a média aparece já, e a variação depois de simular", async () => {
+    const { el, area, clicar, depois } = await abrir(
+      "/radar/encantamentos?sistema=aneis-de-exemplo&modo=custo",
+    );
+    expect(texto(area("encantos-modos").querySelector("[aria-current]"))).toBe("Meta e custo");
+    expect(texto(area("meta-numeros"))).toBe(
+      "10.500z cobrado pelos NPCs 5,0 voltas até sair tudo, com 4,0 resets",
+    );
+    const linhas = () =>
+      Array.from(area("meta-materiais").querySelectorAll("tbody tr")).map((tr) => textos(tr, "td"));
+    expect(linhas()[1]).toEqual(["Pó de Exemplo", "10", "calculando", "calculando"]);
+    await new Promise((r) => setTimeout(r, 400));
+    await depois();
+    expect(linhas()[1]?.[2]).toMatch(/^\d+$/);
+    // Aceitar também a SOR deixa o sorteio certo: some a variação e não há mais reset.
+    const slot1 = el.querySelector("app-slot-meta[aria-label='Slot 1']") as HTMLElement;
+    await clicar(Array.from(slot1.querySelectorAll("button")).find((b) => texto(b).startsWith("SOR")));
+    expect(texto(area("meta-numeros"))).toBe("500z cobrado pelos NPCs");
+    expect(linhas()).toEqual([
+      ["Zeny", "500z"],
+      ["Pó de Exemplo", "2"],
+      ["Pedra de Exemplo", "1"],
+    ]);
+  });
+
+  it("meta e custo: o que não dá para alcançar é explicado, e o modo segue ao trocar de sistema", async () => {
+    const { el, area, clicar, escolher, router } = await abrir(
+      "/radar/encantamentos?sistema=aneis-de-exemplo&modo=custo",
+    );
+    for (const caixa of Array.from(el.querySelectorAll<HTMLInputElement>("app-slot-meta input"))) {
+      await clicar(caixa);
+    }
+    expect(texto(el.querySelector(".conta"))).toContain("Inclua pelo menos um slot na conta.");
+    await escolher("encantos-escolher-sistema", "arma-de-exemplo");
+    expect(router.url).toBe("/radar/encantamentos?sistema=arma-de-exemplo&modo=custo");
+    await escolher("meta-alvo", "2");
+    expect(textos(area("meta-materiais"), "tbody td")).toEqual(["Pó de Exemplo", "3"]);
   });
 });

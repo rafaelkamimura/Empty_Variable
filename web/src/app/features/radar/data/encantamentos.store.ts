@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
 import type { Sistema, Variante } from "@betel/radar";
 import { type Carregavel, pronto } from "../../../shared/utils/carregavel";
+import { type Extras, SEM_EXTRAS } from "./conta";
 import { CHAVE_DAS_ESCOLHAS, type Escolhas, lerEscolhas } from "./escolhas";
 import { alternarManual, type Contagem } from "./fabricacao";
 import { type AcaoDaMesa, agir, type Mesa, MESA_VAZIA } from "./mesa";
@@ -70,6 +71,15 @@ export class EncantamentosStore {
   mudarMeta(sistema: Sistema, variante: Variante, meta: readonly MetaDoRadar[]): void {
     const e = this.escolhas();
     this.guardar({ ...e, metas: { ...e.metas, [chaveDe(sistema, variante)]: meta } });
+  }
+
+  extras(sistema: Sistema, variante: Variante): Extras {
+    return this.escolhas().extras[chaveDe(sistema, variante)] ?? SEM_EXTRAS;
+  }
+
+  mudarExtras(sistema: Sistema, variante: Variante, extras: Extras): void {
+    const e = this.escolhas();
+    this.guardar({ ...e, extras: { ...e.extras, [chaveDe(sistema, variante)]: extras } });
   }
 
   mesa(sistema: Sistema, variante: Variante): Mesa {
