@@ -26,12 +26,23 @@ jobs:
     runs-on: [self-hosted, linux, empty-variable]
     timeout-minutes: 30
     env:
-      # Clone permanente na VPS: é ele que guarda o .env e os backups. O script busca o código sozinho.
+      # Clone permanente na VPS: é ele que guarda o .env e os backups.
       PASTA: /dev-home/Empty_Variable
       DEPLOY_REF: ${{ github.event.release.tag_name || inputs.ref }}
     steps:
       - name: Deploy de ${{ github.event.release.tag_name || inputs.ref || 'main' }}
-        run: '"$PASTA/deploy/vps-deploy.sh" deploy'
+        # Usa o script do commit que vai ao ar, não o que está no clone, que é o do deploy anterior.
+        # Só roda um commit que já está na main; o próprio script confere isso de novo ao trocar o código.
+        run: |
+          cd "$PASTA"
+          git fetch --no-recurse-submodules --tags --prune origin
+          ref="${DEPLOY_REF:-origin/main}"
+          git merge-base --is-ancestor "$ref^{commit}" origin/main || {
+            echo "erro: $ref não está na origin/main" >&2
+            exit 1
+          }
+          script="$(git show "$ref:deploy/vps-deploy.sh")"
+          bash -c "$script" deploy/vps-deploy.sh deploy
 
       - name: Conferir
         run: |

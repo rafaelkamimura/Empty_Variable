@@ -86,6 +86,16 @@ docker compose up --build
 
 Com o ambiente no ar, o frontend fica em http://localhost:4200 e a API em http://localhost:4200/api/saude. O cont?iner da API aplica as migra??es pendentes e inicializa os cat?logos. Veja tamb?m o [guia do banco](database/README.md).
 
+## Dados do Radar
+
+Fora de produção, a API serve em `/api/radar` um exemplo com dados inventados (`packages/radar/exemplo`), e nada precisa ser configurado. Quem tem acesso ao repositório do Radar pode usar os dados reais: exporte de lá e aponte `RADAR_DIR` para a pasta antes de subir a API.
+
+```bash
+node <clone do Radar>/conteudo-futuro/grafo/exportar.mjs <pasta de saída>
+```
+
+A imagem de produção leva os dados do submodule `radar/`, ou nenhum. Veja a [seção 8.6 do guia de implantação](docs/implantacao.md).
+
 ## Login com Discord
 
 1. Crie uma aplicação em https://discord.com/developers/applications.

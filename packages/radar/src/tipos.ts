@@ -372,3 +372,19 @@ export interface Exportacao {
   busca: TrechoDeBusca[];
   simulador: Simulador;
 }
+
+// ---------- respostas da API ----------
+
+/** `GET /api/radar/manifesto`: de quando são os dados e quantos são. */
+export type ResumoDoRadar = Pick<Manifesto, "commit" | "gerado" | "pesquisa_outros" | "contagens">;
+
+export interface TrechoAchado extends Pick<TrechoDeBusca, "guia" | "secao" | "titulo"> {
+  /** Pedaço do texto da seção em volta do primeiro termo achado. */
+  trecho: string;
+}
+/** `GET /api/radar/busca?q=`. */
+export interface ResultadoDaBusca {
+  /** Quantas seções batem; `itens` traz só as primeiras. */
+  total: number;
+  itens: TrechoAchado[];
+}

@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { PASTA_DO_EXEMPLO } from "@betel/radar/node";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
@@ -38,6 +39,8 @@ export const CONFIG_TESTE: Configuracao = {
   divinePride: null,
   // D63: cada execução dos testes grava os relatórios numa pasta temporária própria.
   datamineDir: mkdtempSync(join(tmpdir(), "betel-datamine-")),
+  // D66: dados inventados do Radar.
+  radarDir: PASTA_DO_EXEMPLO,
 };
 
 /** Token de serviço usado nos testes das rotas /api/integracao. */

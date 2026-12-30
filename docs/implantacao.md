@@ -203,9 +203,9 @@ Na VPS, de dentro do clone (que guarda o `.env` e os backups):
 deploy/vps-deploy.sh deploy
 ```
 
-O script exige o clone sem alterações locais, busca a `origin/main` (ou `DEPLOY_REF`), faz um backup se a stack já estiver no ar, reconstrói as imagens e espera a API ficar saudável. `deploy/vps-deploy.sh status` mostra os contêineres e a saúde da API.
+O script exige o clone sem alterações locais, busca a `origin/main` (ou `DEPLOY_REF`), baixa os dados do Radar se o clone tiver acesso a eles (seção 8.6), faz um backup se a stack já estiver no ar, reconstrói as imagens e espera a API ficar saudável. `deploy/vps-deploy.sh status` mostra os contêineres e a saúde da API.
 
-Pelo GitHub, o workflow **Deploy na VPS** roda esse mesmo script quando uma release é publicada ou quando alguém o dispara pela aba Actions (com uma tag ou um commit da `main`, se quiser). Um merge na `main` não implanta sozinho.
+Pelo GitHub, o workflow **Deploy na VPS** roda esse mesmo script, na versão do commit que vai ao ar, quando uma release é publicada ou quando alguém o dispara pela aba Actions (com uma tag ou um commit da `main`, se quiser). Um merge na `main` não implanta sozinho.
 
 Os comandos de backup e restauração das seções 3 a 5 valem aqui trocando `-f docker-compose.prod.yml --env-file .env.producao` por `-f docker-compose.vps.yml`, e o serviço `backup` por `emptyvariable-backup`.
 
@@ -238,3 +238,41 @@ BETEL_URL=http://127.0.0.1:4200 BETEL_TOKEN=<INTEGRACAO_TOKEN> python publish.py
 
 O snippet (`deploy/nginx/emptyvariable.conf`) ganhou uma `location` para `/api/datamine/`, sem os cabeçalhos gerais: o relatório abre num iframe da tela `/datamine/:id` e a própria API manda a política dele (`frame-ancestors 'self'`, `sandbox`). Depois de atualizar o clone, rode `deploy/vps-nginx.sh <site>` de novo para reinstalar o snippet. O contrato do endpoint está em `docs/integracao-datamine.md`.
 
+### 8.6 Dados do Radar (D66)
+
+Os dados do Radar RO LATAM ficam num repositório privado, ligado a este como submodule em `radar/`. No deploy, a VPS baixa o commit apontado pelo submodule, e a montagem da imagem da API exporta os dados, confere o formato e os guarda dentro dela.
+
+Enquanto o clone não tiver o endereço de acesso, o deploy funciona igual e a API sobe sem o Radar: `/api/radar` responde 503 e o log diz "Sem os dados do Radar". Depois de configurado, não conseguir baixar os dados interrompe o deploy antes de trocar qualquer contêiner.
+
+Faça uma vez, na VPS, com o mesmo usuário que roda o runner:
+
+1. Crie uma chave só para isso, sem senha, porque o deploy roda sem ninguém para digitá-la:
+
+   ```bash
+   ssh-keygen -t ed25519 -N '' -C 'empty-variable: leitura do Radar' -f ~/.ssh/radar-latam
+   ```
+
+2. No GitHub, no repositório do Radar, abra **Settings → Deploy keys → Add deploy key**, cole o conteúdo de `~/.ssh/radar-latam.pub` e deixe **Allow write access** desmarcado.
+
+3. Acrescente ao `~/.ssh/config`:
+
+   ```
+   Host radar-github
+     HostName github.com
+     User git
+     IdentityFile ~/.ssh/radar-latam
+     IdentitiesOnly yes
+   ```
+
+4. Rode `ssh -T radar-github` uma vez. Antes de aceitar, compare a impressão digital mostrada com a que o GitHub publica na documentação dele. A resposta deve citar o repositório do Radar.
+
+5. No clone da VPS, grave o endereço e teste:
+
+   ```bash
+   git config submodule.radar.url radar-github:rafaelkamimura/LATAMGraph.git
+   git submodule update --init --depth 1 radar
+   ```
+
+O próximo deploy mostra "Radar em" com o commit, e o log da API mostra "Dados carregados". Para voltar a rodar sem o Radar, use `git submodule deinit -f radar` no clone.
+
+Voltar o sistema a um commit anterior volta também o Radar, porque o commit do submodule faz parte do código.

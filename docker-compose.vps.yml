@@ -8,7 +8,12 @@ services:
   # Nome longo de propósito: na rede do banco (de outra stack) o nome do serviço vira alias de DNS,
   # e um "api" ali se misturaria com o "api" de quem é dono da rede.
   emptyvariable-api:
-    build: { context: ., dockerfile: backend/Dockerfile }
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        # D66: commit do submodule do Radar, definido pelo deploy/vps-deploy.sh. Não vai no .env.
+        RADAR_COMMIT: ${RADAR_COMMIT:-}
     restart: unless-stopped
     environment:
       NODE_ENV: production
