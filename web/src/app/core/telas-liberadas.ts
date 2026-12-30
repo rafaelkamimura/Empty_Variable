@@ -12,6 +12,7 @@
  * "gestao/grupos/repetir" cria um grupo a partir de um grupo ou de uma run que já aconteceu.
  * Os eventos são as páginas que a gestão monta (campeonatos e afins): a lista e a página são de todos
  * os membros, e o editor, do gestor. "lootfilter" tem o download e o tutorial do filtro de loot.
+ * As de "radar" são o Radar RO LATAM (D65), aberto a todos os membros.
  */
 export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "",
@@ -40,6 +41,18 @@ export const TELAS_LIBERADAS: ReadonlySet<string> = new Set([
   "eventos/:slug",
   "gestao/eventos/novo",
   "gestao/eventos/:id",
+  "radar",
+  "radar/roadmap",
+  "radar/encantamentos",
+  "radar/encantamentos/crafts",
+  "radar/encantamentos/grau",
+  "radar/guias",
+  "radar/guias/:id",
+  "radar/mudancas",
+  "radar/pesquisas",
+  "radar/servidores",
+  "radar/divergencias",
+  "radar/conteudos/:id",
   "admin/estoque",
   "admin/usuarios",
   "admin/anuncios",

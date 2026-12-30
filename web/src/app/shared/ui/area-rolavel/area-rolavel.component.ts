@@ -45,7 +45,9 @@ import {
       font-size: var(--fs-xs);
       color: var(--texto-suave);
     }
+    /* Sem o position, o que é absoluto lá dentro (.sr-only) escaparia da área e a página rolaria. */
     .area {
+      position: relative;
       overflow-x: auto;
       border: 1px solid var(--borda);
       border-radius: var(--raio-m);

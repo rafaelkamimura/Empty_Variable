@@ -94,7 +94,7 @@ Fora de produção, a API serve em `/api/radar` um exemplo com dados inventados 
 node <clone do Radar>/conteudo-futuro/grafo/exportar.mjs <pasta de saída>
 ```
 
-A imagem de produção leva os dados do submodule `radar/`, ou nenhum. Veja a [seção 8.6 do guia de implantação](docs/implantacao.md).
+A imagem de produção leva os dados do submodule `radar/`, ou nenhum. Veja a [seção 8.6 do guia de implantação](docs/implantacao.md). O contrato, as rotas e como atualizar os dados estão em [docs/integracao-radar.md](docs/integracao-radar.md).
 
 ## Login com Discord
 

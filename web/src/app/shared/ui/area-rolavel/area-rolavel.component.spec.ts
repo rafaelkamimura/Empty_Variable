@@ -8,7 +8,9 @@ import { AreaRolavelComponent } from "./area-rolavel.component";
   template: `
     <div style="width: 300px">
       <ui-area-rolavel rotulo="Chances por slot">
-        <div [style.width.px]="largura()">conteúdo</div>
+        <div [style.width.px]="largura()">
+          conteúdo <span class="sr-only" style="margin-left: 700px">só para leitor de tela</span>
+        </div>
       </ui-area-rolavel>
     </div>
   `,
@@ -37,6 +39,13 @@ describe("AreaRolavelComponent", () => {
     expect(area()?.getAttribute("aria-label")).toBe("Chances por slot");
     expect(el.querySelector(".dica")?.textContent).toContain("Role para o lado");
     expect(area()?.clientWidth).toBeLessThanOrEqual(300);
+  });
+
+  it("texto só para leitor de tela, no fim do conteúdo largo, não faz a página rolar", async () => {
+    const { el, area } = await montar();
+    const escondido = el.querySelector<HTMLElement>(".sr-only");
+    expect(getComputedStyle(escondido as HTMLElement).position).toBe("absolute");
+    expect(escondido?.offsetParent).toBe(area());
   });
 
   it("quando tudo cabe, não vira uma parada a mais no Tab", async () => {
