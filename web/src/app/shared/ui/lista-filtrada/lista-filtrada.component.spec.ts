@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import type { FiltroLista } from "../data/filtro";
+import type { FiltroLista } from "../../utils/filtro-lista";
 import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 
 interface Linha {
@@ -9,15 +9,15 @@ interface Linha {
 }
 
 @Component({
-  selector: "app-anfitriao-lista",
+  selector: "ui-anfitriao-lista",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ListaFiltradaComponent, LinhaDaListaDirective],
   template: `
-    <app-lista-filtrada [itens]="itens()" [textoDe]="textoDe" [filtros]="filtros" rotuloBusca="Buscar linha">
-      <ng-template appLinhaDaLista [tipo]="itens()" let-l>
+    <ui-lista-filtrada [itens]="itens()" [textoDe]="textoDe" [filtros]="filtros" rotuloBusca="Buscar linha">
+      <ng-template uiLinhaDaLista [tipo]="itens()" let-l>
         <span class="nome">{{ l.nome }}</span>
       </ng-template>
-    </app-lista-filtrada>
+    </ui-lista-filtrada>
   `,
 })
 class AnfitriaoListaComponent {
@@ -47,8 +47,8 @@ describe("ListaFiltradaComponent", () => {
     fixture.autoDetectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const nomes = () => Array.from(el.querySelectorAll(".nome")).map((n) => n.textContent);
-    const contagem = () => el.querySelector("[data-testid=datamine-contagem]")?.textContent;
-    const mais = () => el.querySelector<HTMLButtonElement>("[data-testid=datamine-mostrar-mais]");
+    const contagem = () => el.querySelector("[data-testid=lista-contagem]")?.textContent;
+    const mais = () => el.querySelector<HTMLButtonElement>("[data-testid=lista-mostrar-mais]");
     return { fixture, el, nomes, contagem, mais };
   }
   const esperar = () => new Promise((r) => setTimeout(r));
@@ -80,7 +80,7 @@ describe("ListaFiltradaComponent", () => {
 
     const campo = el.querySelector<HTMLInputElement>("input[type=search]")!;
     expect(el.querySelector(`label[for="${campo.id}"]`)?.textContent).toBe("Buscar linha");
-    expect(el.querySelector("[data-testid=datamine-contagem]")?.getAttribute("role")).toBe("status");
+    expect(el.querySelector("[data-testid=lista-contagem]")?.getAttribute("role")).toBe("status");
 
     campo.value = "LINHA 1";
     campo.dispatchEvent(new Event("input"));
@@ -121,8 +121,8 @@ describe("ListaFiltradaComponent", () => {
   it("lista sem linhas e busca sem resultado têm frases diferentes", async () => {
     const vazia = montar([]);
     await esperar();
-    expect(vazia.el.querySelector("ui-vazio")?.textContent).toContain("Nada por aqui neste patch.");
-    expect(vazia.el.querySelector("[data-testid=datamine-linhas]")).toBeNull();
+    expect(vazia.el.querySelector("ui-vazio")?.textContent).toContain("Nada por aqui.");
+    expect(vazia.el.querySelector("[data-testid=lista-linhas]")).toBeNull();
 
     const cheia = montar(gerar(3));
     await esperar();

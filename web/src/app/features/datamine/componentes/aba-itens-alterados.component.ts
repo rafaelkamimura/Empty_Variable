@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
+import {
+  LinhaDaListaDirective,
+  ListaFiltradaComponent,
+} from "../../../shared/ui/lista-filtrada/lista-filtrada.component";
+import type { FiltroLista } from "../../../shared/utils/filtro-lista";
 import { ROTULO_CATEGORIA } from "../data/categorias";
-import type { FiltroLista } from "../data/filtro";
 import { descricaoMudou, descricaoNaoIdentificadaMudou, mudancasDeCampo } from "../data/itens";
 import { type ItemAlterado, type ItemPatch, rotuloDoCampo } from "../data/relatorio.modelos";
 import { DiffDescricaoComponent } from "./diff-descricao.component";
@@ -9,7 +13,6 @@ import { IdentificacaoComponent } from "./identificacao.component";
 import { CorpoDaLinhaDirective, LinhaExpansivelComponent } from "./linha-expansivel.component";
 import { ListaItensComponent } from "./lista-itens.component";
 import { LinkItemComponent } from "./link-item.component";
-import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 import { TextoRoComponent } from "./texto-ro.component";
 
 const POR_CATEGORIA: FiltroLista<ItemAlterado> = {
@@ -40,14 +43,14 @@ const POR_CATEGORIA: FiltroLista<ItemAlterado> = {
     TextoRoComponent,
   ],
   template: `
-    <app-lista-filtrada
+    <ui-lista-filtrada
       [itens]="alterados()"
       [textoDe]="textoDe"
       [filtros]="filtros"
       rotuloBusca="Buscar por nome (novo ou antigo), ID ou descrição"
       mensagemVazio="Este patch não alterou itens."
     >
-      <ng-template appLinhaDaLista [tipo]="alterados()" let-item>
+      <ng-template uiLinhaDaLista [tipo]="alterados()" let-item>
         <app-linha-expansivel>
           <app-link-item slot="codigo" [id]="item.depois.id" [nome]="item.depois.nome || item.antes.nome" />
           <app-identificacao [nome]="item.depois.nome || item.antes.nome || '(sem nome)'" />
@@ -90,7 +93,7 @@ const POR_CATEGORIA: FiltroLista<ItemAlterado> = {
           </ng-template>
         </app-linha-expansivel>
       </ng-template>
-    </app-lista-filtrada>
+    </ui-lista-filtrada>
     @if (removidos().length > 0) {
       <section
         class="removidos"

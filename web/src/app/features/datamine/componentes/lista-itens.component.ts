@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
+import {
+  LinhaDaListaDirective,
+  ListaFiltradaComponent,
+} from "../../../shared/ui/lista-filtrada/lista-filtrada.component";
+import type { FiltroLista } from "../../../shared/utils/filtro-lista";
 import { ROTULO_CATEGORIA, rotuloDaCategoria } from "../data/categorias";
-import type { FiltroLista } from "../data/filtro";
 import type { ItemPatch } from "../data/relatorio.modelos";
 import { DetalheItemComponent } from "./detalhe-item.component";
 import { IdentificacaoComponent } from "./identificacao.component";
 import { CorpoDaLinhaDirective, LinhaExpansivelComponent } from "./linha-expansivel.component";
 import { LinkItemComponent } from "./link-item.component";
-import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 
 const POR_CATEGORIA: FiltroLista<ItemPatch> = {
   chave: "categoria",
@@ -32,14 +35,14 @@ const POR_CATEGORIA: FiltroLista<ItemPatch> = {
     ListaFiltradaComponent,
   ],
   template: `
-    <app-lista-filtrada
+    <ui-lista-filtrada
       [itens]="itens()"
       [textoDe]="textoDe"
       [filtros]="filtros"
       rotuloBusca="Buscar por nome, ID ou descrição"
       [mensagemVazio]="mensagemVazio()"
     >
-      <ng-template appLinhaDaLista [tipo]="itens()" let-item>
+      <ng-template uiLinhaDaLista [tipo]="itens()" let-item>
         <app-linha-expansivel>
           <app-link-item slot="codigo" [id]="item.id" [nome]="item.nome" />
           <app-identificacao [nome]="item.nome || '(sem nome)'" />
@@ -58,7 +61,7 @@ const POR_CATEGORIA: FiltroLista<ItemPatch> = {
           </ng-template>
         </app-linha-expansivel>
       </ng-template>
-    </app-lista-filtrada>
+    </ui-lista-filtrada>
   `,
   styles: `
     :host {

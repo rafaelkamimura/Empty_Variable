@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
-import type { FiltroLista } from "../data/filtro";
+import {
+  LinhaDaListaDirective,
+  ListaFiltradaComponent,
+} from "../../../shared/ui/lista-filtrada/lista-filtrada.component";
+import type { FiltroLista } from "../../../shared/utils/filtro-lista";
 import type { MonstroPatch, SkillPatch } from "../data/relatorio.modelos";
 import { BlocoCodigoComponent } from "./bloco-codigo.component";
 import { DiffDescricaoComponent } from "./diff-descricao.component";
 import { IdentificacaoComponent } from "./identificacao.component";
 import { CorpoDaLinhaDirective, LinhaExpansivelComponent } from "./linha-expansivel.component";
 import { LinhaSimplesComponent } from "./linha-simples.component";
-import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 import { TextoRoComponent } from "./texto-ro.component";
 
 type Grupo = "monstro-novo" | "monstro-alterado" | "skill-nova" | "skill-alterada";
@@ -49,14 +52,14 @@ const POR_GRUPO: FiltroLista<Entrada> = {
     TextoRoComponent,
   ],
   template: `
-    <app-lista-filtrada
+    <ui-lista-filtrada
       [itens]="entradas()"
       [textoDe]="textoDe"
       [filtros]="filtros"
       rotuloBusca="Buscar por nome, ID, constante ou sprite"
       mensagemVazio="Este patch não trouxe monstros nem skills."
     >
-      <ng-template appLinhaDaLista [tipo]="entradas()" let-e>
+      <ng-template uiLinhaDaLista [tipo]="entradas()" let-e>
         @if (e.monstro; as m) {
           <app-linha-simples>
             <app-identificacao
@@ -102,7 +105,7 @@ const POR_GRUPO: FiltroLista<Entrada> = {
           </app-linha-expansivel>
         }
       </ng-template>
-    </app-lista-filtrada>
+    </ui-lista-filtrada>
   `,
   styles: `
     :host {

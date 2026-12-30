@@ -3,8 +3,8 @@
 // O arquivo vem de outra ferramenta e pode crescer ou faltar pedaço: `mapearRelatorio` lê cada
 // campo com defesa (lista ausente vira lista vazia, tipo errado vira o valor neutro) e entrega o
 // modelo completo da tela, já com a categoria de cada item e o texto de busca de cada linha.
+import { normalizarBusca } from "../../../shared/utils/filtro-lista";
 import { categoriaDoItem } from "./categorias";
-import { normalizarBusca } from "./filtro";
 import {
   type ArquivoGrf,
   type CaixaPatch,

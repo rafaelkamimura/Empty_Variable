@@ -60,6 +60,16 @@ export const ENTRADAS_CATALOGO: readonly EntradaCatalogo[] = [
       ),
   },
   {
+    id: "lista-filtrada",
+    nome: "ui-lista-filtrada",
+    nivel: "organismo",
+    descricao: 'Lista longa com busca, chips com contagem e "Mostrar mais".',
+    carregar: () =>
+      import("../../shared/ui/lista-filtrada/lista-filtrada.catalogo").then(
+        (m) => m.ListaFiltradaCatalogoComponent,
+      ),
+  },
+  {
     id: "cartao",
     nome: "ui-cartao",
     nivel: "organismo",
