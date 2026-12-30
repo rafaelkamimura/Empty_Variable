@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from "@angular/co
 import { IconeComponent } from "../../../shared/dominio/icone.component";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
 import { type ConteudoDoRadar, rotuloDaCategoria } from "../data/conteudos";
-import { formatarData } from "../data/formato";
 import { ChegadasComponent } from "./chegadas.component";
 import { FontesComponent } from "./fontes.component";
 import { LinksConteudosComponent } from "./links-conteudos.component";
@@ -32,7 +31,4 @@ export class FichaConteudoComponent {
   readonly conteudo = input.required<ConteudoDoRadar>();
 
   protected readonly categoria = computed(() => rotuloDaCategoria(this.conteudo().categoria));
-  protected readonly mudancas = computed(() =>
-    this.conteudo().mudancas.map((m) => ({ ...m, quando: formatarData(m.data) ?? m.data })),
-  );
 }

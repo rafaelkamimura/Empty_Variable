@@ -11,6 +11,18 @@ export const ROTAS_RADAR: Routes = [
     loadComponent: () => import("./paginas/roadmap.page").then((m) => m.RoadmapPage),
   },
   {
+    path: "radar/mudancas",
+    canActivate: [autenticadoGuard],
+    title: "Radar: mudanças · Empty Variable",
+    loadComponent: () => import("./paginas/mudancas.page").then((m) => m.MudancasPage),
+  },
+  {
+    path: "radar/pesquisas",
+    canActivate: [autenticadoGuard],
+    title: "Radar: pesquisas · Empty Variable",
+    loadComponent: () => import("./paginas/pesquisas.page").then((m) => m.PesquisasPage),
+  },
+  {
     path: "radar/servidores",
     canActivate: [autenticadoGuard],
     title: "Radar: servidores · Empty Variable",

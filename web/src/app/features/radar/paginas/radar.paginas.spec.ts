@@ -4,9 +4,11 @@ import type { Type } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
-import { indiceDeExemplo, manifestoDeExemplo } from "../data/radar.exemplo";
+import { indiceDeExemplo, manifestoDeExemplo, pesquisasDeExemplo } from "../data/radar.exemplo";
 import { ConteudoPage } from "./conteudo.page";
 import { DivergenciasPage } from "./divergencias.page";
+import { MudancasPage } from "./mudancas.page";
+import { PesquisasPage } from "./pesquisas.page";
 import { RoadmapPage } from "./roadmap.page";
 import { ServidoresPage } from "./servidores.page";
 
@@ -37,6 +39,7 @@ async function montarPronta(pagina: Type<unknown>, entradas: Record<string, unkn
   const tela = montar(pagina, entradas);
   tela.http.expectOne("/api/radar/indice").flush(indiceDeExemplo());
   tela.http.expectOne("/api/radar/manifesto").flush(manifestoDeExemplo());
+  for (const p of tela.http.match("/api/radar/pesquisas")) p.flush(pesquisasDeExemplo());
   await esperar();
   return tela.el;
 }
@@ -46,10 +49,18 @@ describe("Páginas do Radar", () => {
     const el = await montarPronta(DivergenciasPage);
     expect(enderecos(area(el, "radar-abas"))).toEqual([
       "/radar/roadmap",
+      "/radar/mudancas",
+      "/radar/pesquisas",
       "/radar/servidores",
       "/radar/divergencias",
     ]);
-    expect(texto(area(el, "radar-abas"))).toContain("Divergências 1");
+    expect(textos(area(el, "radar-abas"), "a")).toEqual([
+      "Roadmap",
+      "Mudanças 6",
+      "Pesquisas 4",
+      "Servidores",
+      "Divergências 1",
+    ]);
     expect(texto(area(el, "radar-conferencia"))).toContain("LATAM conferido em 20/12/2026");
     expect(texto(el)).toContain("Página de fã, sem vínculo com a Gravity ou a GnJoy.");
   });
@@ -130,6 +141,77 @@ describe("Páginas do Radar", () => {
     expect(textos(el, "app-tabela-conteudo thead th")).toEqual(["Item", "Quantidade", "Chance"]);
     expect(texto(el.querySelector("app-tabela-conteudo"))).toContain("Valores inventados.");
     expect(enderecos(el)).toContain("/radar/conteudos/episodio-de-exemplo");
+  });
+
+  it("mudanças: data, tipo, conteúdos citados e fontes, com busca e filtro", async () => {
+    const el = await montarPronta(MudancasPage);
+    const lista = area(el, "lista-linhas");
+    expect(lista.querySelectorAll("[data-testid=radar-mudanca]").length).toBe(6);
+    expect(texto(lista.children[1])).toContain("18/12/2026 Correção");
+    expect(enderecos(lista.children[1] as Element)).toEqual([
+      "/radar/conteudos/aneis-de-exemplo",
+      "https://example.com/aviso-de-exemplo",
+    ]);
+
+    const chips = Array.from(area(el, "lista-chips-tipo").querySelectorAll("button"));
+    expect(chips.map(texto)).toEqual([
+      "Todas 6",
+      "Lançamento 1",
+      "Roadmap 1",
+      "Sistema 1",
+      "Cliente 1",
+      "Correção 1",
+      "Radar 1",
+    ]);
+    chips.find((c) => texto(c).startsWith("Lançamento"))?.click();
+    await esperar();
+    expect(textos(el, "[data-testid=radar-mudanca] h2")).toEqual(["Lançamento de exemplo"]);
+  });
+
+  it("pesquisas: a confiança, a verificação e o que ficou em aberto ficam à vista", async () => {
+    const el = await montarPronta(PesquisasPage);
+    const cartoes = Array.from(el.querySelectorAll("[data-testid=radar-pesquisa]"));
+    expect(cartoes.map((c) => texto(c.querySelector("app-selo-confianca")))).toEqual([
+      "Fonte oficial",
+      "Fontes cruzadas",
+      "Estimativa",
+      "Em aberto",
+    ]);
+    expect(texto(cartoes[2])).toContain("Como foi verificado: Comparação inventada");
+    expect(texto(cartoes[2]?.querySelector("[data-testid=pesquisa-aberto]"))).toContain(
+      "Não há data no roadmap de exemplo.",
+    );
+    expect(el.querySelector("details")).toBeNull();
+  });
+
+  it("pesquisas: a busca também acha o conteúdo citado e ignora acento", async () => {
+    const el = await montarPronta(PesquisasPage);
+    const busca = area(el, "lista-busca") as HTMLInputElement;
+    busca.value = "episodio de exemplo";
+    busca.dispatchEvent(new Event("input"));
+    await esperar();
+    expect(textos(el, "[data-testid=radar-pesquisa] h3")).toEqual([
+      "Quantos Pós de Exemplo cada tentativa gasta?",
+    ]);
+  });
+
+  it("ficha: traz as pesquisas que citam o conteúdo", async () => {
+    const el = await montarPronta(ConteudoPage, { id: "aneis-de-exemplo" });
+    expect(textos(area(el, "conteudo-pesquisas"), "h3")).toEqual(["Quando a Arma de Exemplo chega?"]);
+  });
+
+  it("ficha: continua de pé quando só as pesquisas falham", async () => {
+    const { http, el } = montar(ConteudoPage, { id: "aneis-de-exemplo" });
+    http.expectOne("/api/radar/indice").flush(indiceDeExemplo());
+    http.expectOne("/api/radar/manifesto").flush(manifestoDeExemplo());
+    http.expectOne("/api/radar/pesquisas").flush({ message: "Falhou." }, { status: 500, statusText: "x" });
+    await esperar();
+    expect(texto(area(el, "ficha-latam"))).toContain("Previsto para o 1º tri/2027");
+    expect(texto(el.querySelector("[role=alert]"))).toContain("Falhou.");
+    el.querySelector<HTMLButtonElement>("[role=alert] button")?.click();
+    http.expectOne("/api/radar/pesquisas").flush(pesquisasDeExemplo());
+    await esperar();
+    expect(area(el, "conteudo-pesquisas").children.length).toBe(1);
   });
 
   it("ficha: avisa quando o conteúdo não existe e leva para a lista", async () => {
