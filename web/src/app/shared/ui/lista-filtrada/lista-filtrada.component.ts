@@ -6,6 +6,7 @@ import {
   contentChild,
   Directive,
   input,
+  linkedSignal,
   signal,
   TemplateRef,
 } from "@angular/core";
@@ -156,6 +157,8 @@ export class ListaFiltradaComponent<T> {
   readonly textoDe = input.required<(item: T) => string>();
   /** Rótulo visível do campo de busca (ex.: "Buscar por nome, ID ou descrição"). */
   readonly rotuloBusca = input.required<string>();
+  /** A busca com que a lista abre (ex.: a que veio no endereço). A pessoa pode trocar. */
+  readonly buscaInicial = input("");
   /** Grupos de chips. Um grupo só aparece quando a lista tem mais de um valor nele. */
   readonly filtros = input<readonly FiltroLista<T>[]>([]);
   /** Frase do estado vazio, quando a lista não tem linha nenhuma. */
@@ -163,7 +166,7 @@ export class ListaFiltradaComponent<T> {
 
   protected readonly linha = contentChild(LinhaDaListaDirective, { read: TemplateRef<ContextoLinha<T>> });
 
-  protected readonly termo = signal("");
+  protected readonly termo = linkedSignal(() => this.buscaInicial());
   private readonly escolhas = signal<Readonly<Record<string, string>>>({});
   private readonly limite = signal(TAMANHO_DA_PAGINA);
 

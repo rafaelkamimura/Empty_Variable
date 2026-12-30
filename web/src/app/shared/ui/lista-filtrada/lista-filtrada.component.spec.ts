@@ -13,7 +13,13 @@ interface Linha {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ListaFiltradaComponent, LinhaDaListaDirective],
   template: `
-    <ui-lista-filtrada [itens]="itens()" [textoDe]="textoDe" [filtros]="filtros" rotuloBusca="Buscar linha">
+    <ui-lista-filtrada
+      [itens]="itens()"
+      [textoDe]="textoDe"
+      [filtros]="filtros"
+      [buscaInicial]="buscaInicial()"
+      rotuloBusca="Buscar linha"
+    >
       <ng-template uiLinhaDaLista [tipo]="itens()" let-l>
         <span class="nome">{{ l.nome }}</span>
       </ng-template>
@@ -22,6 +28,7 @@ interface Linha {
 })
 class AnfitriaoListaComponent {
   readonly itens = signal<Linha[]>([]);
+  readonly buscaInicial = signal("");
   readonly textoDe = (l: Linha): string => l.nome.toLowerCase();
   readonly filtros: FiltroLista<Linha>[] = [
     {
@@ -93,6 +100,20 @@ describe("ListaFiltradaComponent", () => {
     await esperar();
     expect(nomes()).toEqual(["linha 15", "linha 115", "linha 150"]);
     expect(contagem()).toBe("3 de 150 resultados.");
+  });
+
+  it("abre com a busca recebida, que a pessoa pode apagar", async () => {
+    const { fixture, el, nomes } = montar(gerar(20));
+    fixture.componentInstance.buscaInicial.set("Linha 20");
+    await esperar();
+    const campo = el.querySelector<HTMLInputElement>("input[type=search]")!;
+    expect(campo.value).toBe("Linha 20");
+    expect(nomes()).toEqual(["linha 20"]);
+
+    campo.value = "";
+    campo.dispatchEvent(new Event("input"));
+    await esperar();
+    expect(nomes().length).toBe(20);
   });
 
   it("os chips trazem a contagem e filtram junto com a busca", async () => {

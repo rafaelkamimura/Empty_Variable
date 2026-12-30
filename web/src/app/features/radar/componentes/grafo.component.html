@@ -1,0 +1,97 @@
+@let d = disposicao();
+<svg
+  #svg
+  [style.height.px]="altura()"
+  role="group"
+  aria-label="Grafo dos conteúdos, com o que vem antes de cada um"
+  data-testid="grafo"
+>
+  <defs>
+    @for (ponta of ["", "acesa"]; track ponta) {
+      <marker
+        [id]="'radar-seta' + ponta"
+        viewBox="0 0 10 10"
+        refX="25"
+        refY="5"
+        markerWidth="10"
+        markerHeight="10"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path [class]="'ponta ' + ponta" d="M0,0 L10,5 L0,10 z" />
+      </marker>
+    }
+  </defs>
+  <g [attr.transform]="transformacao()">
+    @for (f of d.faixas; track f.nome) {
+      <rect
+        class="faixa"
+        [class.par]="$even"
+        [attr.x]="f.x"
+        [attr.y]="f.y"
+        [attr.width]="f.largura"
+        [attr.height]="f.altura"
+      />
+      <text class="nome-da-faixa" [attr.x]="f.x + 14" [attr.y]="f.y + 24">{{ f.nome }}</text>
+      @if (f.detalhe) {
+        <text class="detalhe" [attr.x]="f.x + 14" [attr.y]="f.y + 43">{{ f.detalhe }}</text>
+      }
+    }
+    @for (m of d.marcas; track m.texto) {
+      <g [class.conferencia]="m.conferencia">
+        <line class="marca" [attr.x1]="m.x" [attr.x2]="m.x" y1="24" [attr.y2]="d.altura" />
+        <text class="detalhe" [attr.x]="m.x" y="16" [attr.text-anchor]="m.conferencia ? 'start' : 'middle'">
+          {{ m.texto }}
+        </text>
+      </g>
+    }
+    @for (a of arestas(); track a.de + a.para) {
+      <path
+        class="aresta"
+        [class.acesa]="a.acesa"
+        [class.apagada]="a.apagada"
+        [attr.d]="a.caminho"
+        [attr.marker-end]="a.acesa ? 'url(#radar-setaacesa)' : 'url(#radar-seta)'"
+      />
+    }
+    @for (n of nos(); track n.id) {
+      <a
+        [id]="'no-' + n.id"
+        [class]="'no ' + n.tom"
+        [class.apagado]="n.apagado"
+        [class.escolhido]="n.id === selecionado()"
+        [attr.transform]="n.lugar"
+        [routerLink]="abreAoLado() ? [] : ['/radar/conteudos', n.id]"
+        [queryParams]="abreAoLado() ? { no: n.id } : null"
+        [queryParamsHandling]="abreAoLado() ? 'merge' : ''"
+        [attr.aria-label]="n.rotulo"
+        [attr.aria-current]="n.id === selecionado() ? 'true' : null"
+        (mouseenter)="apontado.set(n.id)"
+        (mouseleave)="apontado.set(null)"
+        (focus)="focar(n.id, $event)"
+        (blur)="apontado.set(null)"
+      >
+        <rect class="alvo" x="-20" y="-20" [attr.width]="n.largura + 20" height="42" rx="8" />
+        <circle class="corpo" [attr.r]="raio" />
+        <g class="icone" transform="translate(-8,-8) scale(0.667)">
+          @for (f of n.formas; track $index) {
+            @if (f.circulo; as c) {
+              <circle [attr.cx]="c[0]" [attr.cy]="c[1]" [attr.r]="c[2]" />
+            } @else {
+              <path [attr.d]="f.traco" />
+            }
+          }
+        </g>
+        <text class="nome" x="20" [attr.y]="n.quando ? -3 : 5">{{ n.nome }}</text>
+        @if (n.quando) {
+          <text class="detalhe" x="20" y="14">{{ n.quando }}</text>
+        }
+      </a>
+    }
+  </g>
+</svg>
+<div class="controles" role="group" aria-label="Zoom do grafo">
+  <button uiBotao (click)="aproximar(1)" aria-label="Aproximar">+</button>
+  <button uiBotao (click)="aproximar(-1)" aria-label="Afastar">−</button>
+  <button uiBotao (click)="enquadrar()">Ver tudo</button>
+</div>

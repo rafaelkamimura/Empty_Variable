@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
-import { RouterLink, RouterLinkActive } from "@angular/router";
+import { type IsActiveMatchOptions, RouterLink, RouterLinkActive } from "@angular/router";
 import type { Contagens } from "@betel/radar";
 
 interface AbaDoRadar {
@@ -10,6 +10,7 @@ interface AbaDoRadar {
 }
 
 const ABAS: readonly AbaDoRadar[] = [
+  { rota: "/radar", rotulo: "Grafo", conta: "conteudos" },
   { rota: "/radar/roadmap", rotulo: "Roadmap" },
   { rota: "/radar/encantamentos", rotulo: "Encantamentos" },
   { rota: "/radar/guias", rotulo: "Guias", conta: "guias" },
@@ -32,7 +33,12 @@ const ABAS: readonly AbaDoRadar[] = [
       <ul>
         @for (aba of abas; track aba.rota) {
           <li>
-            <a [routerLink]="aba.rota" routerLinkActive="ativa" ariaCurrentWhenActive="page">
+            <a
+              [routerLink]="aba.rota"
+              routerLinkActive="ativa"
+              [routerLinkActiveOptions]="aba.rota === '/radar' ? soElaMesma : { exact: false }"
+              ariaCurrentWhenActive="page"
+            >
               {{ aba.rotulo }}
               @if (aba.conta && contagens(); as c) {
                 <span class="qtd">{{ c[aba.conta] }}</span>
@@ -89,4 +95,11 @@ export class AbasRadarComponent {
   readonly contagens = input<Contagens | null>(null);
 
   protected readonly abas = ABAS;
+  /** "/radar" é o começo do endereço de todas as outras: só fica ativa na tela dela. */
+  protected readonly soElaMesma: IsActiveMatchOptions = {
+    paths: "exact",
+    queryParams: "ignored",
+    matrixParams: "ignored",
+    fragment: "ignored",
+  };
 }

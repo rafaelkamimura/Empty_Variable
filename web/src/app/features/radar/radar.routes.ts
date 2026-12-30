@@ -3,7 +3,13 @@ import type { Routes } from "@angular/router";
 import { autenticadoGuard } from "../../core/guardas";
 
 export const ROTAS_RADAR: Routes = [
-  { path: "radar", pathMatch: "full", redirectTo: "radar/roadmap" },
+  {
+    path: "radar",
+    pathMatch: "full",
+    canActivate: [autenticadoGuard],
+    title: "Radar RO LATAM · Empty Variable",
+    loadComponent: () => import("./paginas/grafo.page").then((m) => m.GrafoPage),
+  },
   {
     path: "radar/roadmap",
     canActivate: [autenticadoGuard],

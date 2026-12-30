@@ -364,7 +364,7 @@ O catálogo abaixo é o ponto de partida. Cada linha indica o que substitui no c
 | `ui-cartao`               | Organismo | Superfície com cabeçalho, conteúdo e rodapé opcionais; variante `clicavel`        | cartões de loja, nebula e farm                       |
 | `ui-resumo`               | Molécula | Bloco de KPI: rótulo, número (tabular) e meta opcional                            | `.resumo`, `.resumo-rotulo`, `.resumo-numero`, `.resumo-meta` |
 | `ui-chips-filtro`         | Molécula | Grupo de filtros em chip com contagem e seleção única ou múltipla (`model()`)     | `.chips`, `.chip`                                    |
-| `ui-lista-filtrada`       | Organismo | Lista longa com busca, chips com contagem e "Mostrar mais" (60 linhas por vez no DOM); anuncia a contagem a cada filtro. A linha é o `<ng-template uiLinhaDaLista>` projetado | `app-lista-filtrada` do datamine |
+| `ui-lista-filtrada`       | Organismo | Lista longa com busca, chips com contagem e "Mostrar mais" (60 linhas por vez no DOM); anuncia a contagem a cada filtro. A linha é o `<ng-template uiLinhaDaLista>` projetado; `buscaInicial` abre a lista já filtrada, quando a busca vem do endereço | `app-lista-filtrada` do datamine |
 | `ui-estado`               | Organismo | Renderiza `Carregavel<T>`: skeleton, vazio (com ilustração `{∅_}`) e erro (com "Tentar novamente") | os `@if (erro) … @else if (!dados)` repetidos |
 | `ui-vazio`                | Molécula | Estado vazio: ilustração, frase e ação opcional                                   | parágrafos "Nenhum…" soltos                          |
 | `ui-skeleton`             | Átomo | Placeholder animado de linha, cartão ou tabela                                    | "Carregando…"                                        |

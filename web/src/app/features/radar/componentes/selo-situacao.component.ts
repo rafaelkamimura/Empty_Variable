@@ -1,17 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
-import { IconeComponent, type NomeIcone } from "../../../shared/dominio/icone.component";
-import { BadgeComponent, type TomBadge } from "../../../shared/ui/badge/badge.component";
+import { IconeComponent } from "../../../shared/dominio/icone.component";
+import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
 import { ROTULO_SITUACAO, type Situacao } from "../data/conteudos";
-
-const APARENCIA: Readonly<Record<Situacao, { readonly tom: TomBadge; readonly icone: NomeIcone }>> = {
-  latam: { tom: "sucesso", icone: "confere" },
-  parcial: { tom: "alerta", icone: "parcial" },
-  roadmap: { tom: "acento", icone: "calendario" },
-  varios: { tom: "info", icone: "globo" },
-  poucos: { tom: "neutro", icone: "globo" },
-  kro: { tom: "neutro", icone: "bandeira" },
-  anunciado: { tom: "neutro", icone: "megafone" },
-};
+import { APARENCIA_DA_SITUACAO } from "./aparencia-situacao";
 
 /** Onde o conteúdo está hoje, com ícone e texto (D65: nunca só pela cor). */
 @Component({
@@ -33,6 +24,6 @@ const APARENCIA: Readonly<Record<Situacao, { readonly tom: TomBadge; readonly ic
 export class SeloSituacaoComponent {
   readonly situacao = input.required<Situacao>();
 
-  protected readonly aparencia = computed(() => APARENCIA[this.situacao()]);
+  protected readonly aparencia = computed(() => APARENCIA_DA_SITUACAO[this.situacao()]);
   protected readonly rotulo = computed(() => ROTULO_SITUACAO[this.situacao()]);
 }

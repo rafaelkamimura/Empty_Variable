@@ -1,0 +1,154 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-g);
+  background: var(--cartao);
+}
+
+svg {
+  flex-grow: 1;
+  width: 100%;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+svg:active {
+  cursor: grabbing;
+}
+
+.controles {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+  padding: var(--esp-2);
+  border-block-start: 1px solid var(--borda);
+}
+
+.faixa {
+  fill: transparent;
+}
+
+.faixa.par {
+  fill: var(--superficie);
+}
+
+.nome-da-faixa {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--texto-suave);
+}
+
+.detalhe {
+  font-size: 13px;
+  fill: var(--texto-suave);
+}
+
+.marca {
+  stroke: var(--borda);
+}
+
+.conferencia .marca {
+  stroke: var(--acento);
+  stroke-dasharray: 5 5;
+}
+
+.conferencia .detalhe {
+  fill: var(--acento);
+}
+
+.aresta {
+  fill: none;
+  stroke: var(--borda-campo);
+  stroke-width: 1.5;
+}
+
+.ponta {
+  fill: var(--borda-campo);
+}
+
+.ponta.acesa {
+  fill: var(--acento);
+}
+
+.aresta.acesa {
+  stroke: var(--acento);
+  stroke-width: 2.5;
+}
+
+.aresta.apagada {
+  opacity: 0.12;
+}
+
+.no {
+  --tom: var(--texto-suave);
+
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+}
+
+.no.sucesso {
+  --tom: var(--sucesso);
+}
+
+.no.alerta {
+  --tom: var(--alerta);
+}
+
+.no.acento {
+  --tom: var(--acento);
+}
+
+.no.info {
+  --tom: var(--info);
+}
+
+.no.apagado {
+  opacity: 0.25;
+}
+
+.alvo {
+  fill: transparent;
+}
+
+.no:focus-visible .alvo {
+  stroke: var(--foco);
+  stroke-width: 2;
+}
+
+.corpo {
+  fill: var(--cartao);
+  stroke: var(--tom);
+  stroke-width: 2;
+}
+
+.icone {
+  fill: none;
+  stroke: var(--tom);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.escolhido .corpo {
+  fill: var(--acento-fundo);
+  stroke-width: 4;
+}
+
+// O contorno na cor do fundo separa o texto das setas que passam por trás.
+.no text {
+  paint-order: stroke;
+  stroke: var(--cartao);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.nome {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--texto-forte);
+}
