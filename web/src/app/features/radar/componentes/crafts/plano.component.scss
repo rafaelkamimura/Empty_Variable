@@ -1,0 +1,65 @@
+:host {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-g);
+  background: var(--cartao);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--fs-l);
+  color: var(--texto-forte);
+}
+
+p {
+  max-width: 80ch;
+  font-size: var(--fs-s);
+  color: var(--texto-suave);
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--texto);
+  text-decoration-color: var(--borda-forte);
+}
+
+td {
+  font-size: var(--fs-s);
+}
+
+.numero {
+  white-space: nowrap;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+// No cartão do celular, a caixa fica alinhada com os outros valores.
+@container conteudo (max-width: 760px) {
+  .marca {
+    justify-content: flex-start;
+  }
+}

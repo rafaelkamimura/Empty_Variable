@@ -6,12 +6,12 @@ import {
   fazerConta,
   linhasDoResultado,
   montarPedido,
-  resumoDaMeta,
   SEM_EXTRAS,
   simular,
 } from "./conta";
 import { exigirSlot, metaPadrao, type MetaDoRadar, QUALQUER } from "./meta";
 import { aplicarMudanca, linhasParaMarcar, type MudancaDaMeta, nivelFinal } from "./meta-edicao";
+import { resumoDaMeta } from "./pedidos";
 import { simuladorDeExemplo } from "./radar.exemplo";
 
 const PO = 900001;

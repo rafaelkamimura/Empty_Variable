@@ -191,6 +191,14 @@ export function fabricacoesDe(variante: Variante, item: number): Fabricacao[] {
   );
 }
 
+/** Observação da receita e de que servidor veio o dado, quando não é oficial. */
+export function notasDaReceita(receita: ReceitaDaOficina): string[] {
+  return [
+    ...(receita.servidor ? [`Fonte: ${receita.servidor}.`] : []),
+    ...[receita.nota, receita.manual].filter((n) => n !== undefined),
+  ];
+}
+
 /** Se o item entra no aumento de grau (gemas e bênção). */
 export function usadoNoGrau(oficina: Oficina, item: number): boolean {
   return oficina.grau.gema.includes(item) || oficina.grau.bencao.id === item;

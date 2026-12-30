@@ -1,0 +1,75 @@
+:host {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-g);
+  background: var(--cartao);
+}
+
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--fs-l);
+  color: var(--texto-forte);
+}
+
+details + details {
+  border-block-start: 1px solid var(--borda);
+}
+
+summary {
+  padding-block: var(--esp-3);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.total,
+.nota {
+  font-size: var(--fs-s);
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.onde {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--esp-3);
+}
+
+.onde a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--esp-3);
+  align-items: center;
+  padding-block: var(--esp-2);
+  border-block-start: 1px solid var(--borda);
+}
+
+.receita {
+  display: grid;
+  min-width: 0;
+}
+
+.acao {
+  display: grid;
+  gap: var(--esp-1);
+  justify-items: center;
+}

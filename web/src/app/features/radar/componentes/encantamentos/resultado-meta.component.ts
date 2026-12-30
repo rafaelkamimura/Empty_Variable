@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import type { CustoDaMeta, CustoTotal } from "@betel/radar";
+import { type CustoDaMeta, type CustoTotal, valor } from "@betel/radar";
 import { TabelaDirective } from "../../../../shared/ui/tabela/tabela.directive";
 import { etapasDa, linhasDoResultado, temDoisCaminhos } from "../../data/conta";
-import { type Contagem, contadorDeMateriais } from "../../data/fabricacao";
-import { numero, zenyCurto, zenyExato } from "../../data/numeros";
+import { type Contagem, contadorDeMateriais, itensDoCusto } from "../../data/fabricacao";
+import { contar, numero, zenyCurto, zenyExato } from "../../data/numeros";
 import { nomeDoItem, type Oficina } from "../../data/oficina";
 import { CustoComponent } from "./custo.component";
 import { IconeItemComponent } from "./icone-item.component";
@@ -25,7 +25,7 @@ export type Variacao = readonly CustoTotal[] | "demais" | null;
       gap: var(--esp-4);
       min-width: 0;
     }
-    a {
+    td a {
       display: inline-flex;
       align-items: center;
       gap: var(--esp-2);
@@ -52,6 +52,8 @@ export class ResultadoMetaComponent {
   readonly custo = input.required<CustoDaMeta>();
   readonly variacao = input.required<Variacao>();
   readonly contagem = input.required<Contagem>();
+  /** Quanto a pessoa paga em cada material. */
+  readonly precos = input.required<Readonly<Record<string, number>>>();
   /** Se o sistema tem reset. */
   readonly comReset = input.required<boolean>();
   readonly fabricando = output<boolean>();
@@ -79,6 +81,12 @@ export class ResultadoMetaComponent {
         valor: numero(ciclos, casas(ciclos)),
         rotulo: `voltas até sair tudo${comResets}`,
       });
+    }
+    const comPrecos = valor(this.total(), { ...this.precos() });
+    const semPreco = itensDoCusto(this.total()).filter((i) => !this.precos()[i.item]).length;
+    if (semPreco < itensDoCusto(this.total()).length) {
+      const faltam = semPreco > 0 ? ` (${contar(semPreco, "material", "materiais")} sem preço)` : "";
+      destaque.push({ valor: zenyCurto(comPrecos), rotulo: `com os seus preços${faltam}` });
     }
     return destaque;
   });

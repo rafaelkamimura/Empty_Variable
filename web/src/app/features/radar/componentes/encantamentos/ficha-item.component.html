@@ -60,7 +60,7 @@
         @for (u of f.sistemas; track u.id) {
           <li>
             <a
-              [routerLink]="[]"
+              routerLink="/radar/encantamentos"
               [queryParams]="{ sistema: u.id, peca: null, item: null }"
               queryParamsHandling="merge"
               >{{ u.nome }}</a
@@ -69,11 +69,7 @@
         }
         @if (f.grau) {
           <li>
-            <a
-              [routerLink]="['/radar/guias', oficina().grau.guia[0]]"
-              [fragment]="secao(oficina().grau.guia[1])"
-              >Aumento de grau</a
-            >
+            <a routerLink="/radar/encantamentos/grau">Aumento de grau</a>
           </li>
         }
       </ul>

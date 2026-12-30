@@ -1,19 +1,22 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
-export type ModoDosEncantamentos = "encantar" | "custo";
-
-const MODOS: readonly { readonly id: ModoDosEncantamentos; readonly nome: string }[] = [
-  { id: "encantar", nome: "Encantar" },
-  { id: "custo", nome: "Meta e custo" },
-];
-
-/** O modo do endereço (`?modo=`). Sem ele, ou com um que não existe, abre o Encantar. */
-export function modoDoEndereco(modo: string | undefined): ModoDosEncantamentos {
-  return MODOS.find((m) => m.id === modo)?.id ?? "encantar";
+interface ModoDaTela {
+  readonly nome: string;
+  readonly rota: string;
+  /** Encantar e Meta e custo dividem a página, com o mesmo sistema e a mesma peça. */
+  readonly modo?: string | null;
 }
+const MODOS = {
+  encantar: { nome: "Encantar", rota: "/radar/encantamentos", modo: null },
+  custo: { nome: "Meta e custo", rota: "/radar/encantamentos", modo: "custo" },
+  crafts: { nome: "Crafts e materiais", rota: "/radar/encantamentos/crafts" },
+  grau: { nome: "Grau", rota: "/radar/encantamentos/grau" },
+} satisfies Record<string, ModoDaTela>;
 
-/** Os modos da página. São links: cada um tem endereço próprio, com o mesmo sistema e a mesma peça. */
+export type ModoDosEncantamentos = keyof typeof MODOS;
+
+/** Os modos dos encantamentos. São links: cada um tem endereço próprio. */
 @Component({
   selector: "app-modos-encantamentos",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +27,9 @@ export function modoDoEndereco(modo: string | undefined): ModoDosEncantamentos {
         @for (m of modos; track m.id) {
           <li>
             <a
-              [routerLink]="[]"
-              [queryParams]="{ modo: m.id === 'encantar' ? null : m.id, item: null }"
-              queryParamsHandling="merge"
+              [routerLink]="m.rota"
+              [queryParams]="m.parametros"
+              [queryParamsHandling]="m.parametros ? 'merge' : ''"
               [attr.aria-current]="m.id === atual() ? 'page' : null"
               >{{ m.nome }}</a
             >
@@ -69,5 +72,9 @@ export function modoDoEndereco(modo: string | undefined): ModoDosEncantamentos {
 export class ModosEncantamentosComponent {
   readonly atual = input.required<ModoDosEncantamentos>();
 
-  protected readonly modos = MODOS;
+  protected readonly modos = Object.entries<ModoDaTela>(MODOS).map(([id, m]) => ({
+    ...m,
+    id,
+    parametros: m.modo === undefined ? null : { modo: m.modo, item: null },
+  }));
 }

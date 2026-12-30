@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from "@angular/core";
-import type { Variante } from "@betel/radar";
+import type { CustoTotal, Variante } from "@betel/radar";
 import { AvisoComponent } from "../../../../shared/ui/aviso/aviso.component";
+import { BotaoComponent } from "../../../../shared/ui/botao/botao.component";
 import { encruzilhadasDe, type Extras, fazerConta, montarPedido, simular } from "../../data/conta";
 import type { Contagem } from "../../data/fabricacao";
+import type { NovoPedido } from "../../data/lista";
 import { exigirSlot, type MetaDoRadar } from "../../data/meta";
 import type { MudancaDaMeta } from "../../data/meta-edicao";
 import { fabricacoesDe, type Oficina, type PecaDaOficina } from "../../data/oficina";
+import { pedidoDaMeta } from "../../data/pedidos";
 import { ResultadoMetaComponent, type Variacao } from "./resultado-meta.component";
 import { SlotMetaComponent } from "./slot-meta.component";
 
@@ -13,7 +16,7 @@ import { SlotMetaComponent } from "./slot-meta.component";
 @Component({
   selector: "app-modo-custo",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvisoComponent, ResultadoMetaComponent, SlotMetaComponent],
+  imports: [AvisoComponent, BotaoComponent, ResultadoMetaComponent, SlotMetaComponent],
   template: `
     <div class="slots" data-testid="meta-slots">
       @for (s of slots(); track s.meta.n) {
@@ -69,9 +72,15 @@ import { SlotMetaComponent } from "./slot-meta.component";
             [variacao]="variacao()"
             [contagem]="contagem()"
             [comReset]="variante().reset !== null"
+            [precos]="precos()"
             (fabricando)="fabricando.emit($event)"
             (receita)="receita.emit($event)"
           />
+          <div>
+            <button uiBotao variante="principal" (click)="enviar(c.custo.total)">
+              Mandar para Crafts e materiais
+            </button>
+          </div>
         }
       }
     </section>
@@ -127,13 +136,16 @@ export class ModoCustoComponent {
   readonly metas = input.required<readonly MetaDoRadar[]>();
   readonly extras = input.required<Extras>();
   readonly contagem = input.required<Contagem>();
+  /** Quanto a pessoa paga em cada material. */
+  readonly precos = input.required<Readonly<Record<string, number>>>();
   readonly mudanca = output<MudancaDaMeta>();
   readonly extrasMudaram = output<Extras>();
   readonly fabricando = output<boolean>();
   readonly receita = output<number>();
+  readonly mandar = output<NovoPedido>();
 
   private readonly pedido = computed(() =>
-    montarPedido(this.variante(), this.peca().item, this.metas(), this.extras()),
+    montarPedido(this.variante(), this.peca().item, this.metas(), this.extras(), this.precos()),
   );
   protected readonly conta = computed(() => fazerConta(this.pedido()));
   protected readonly variacao = signal<Variacao>(null);
@@ -166,6 +178,10 @@ export class ModoCustoComponent {
       if (conta.tipo !== "pronta" || !conta.custo.sorte) return;
       onCleanup(simular(pedido, (rodadas) => this.variacao.set(rodadas ?? "demais")));
     });
+  }
+
+  protected enviar(custo: CustoTotal): void {
+    this.mandar.emit(pedidoDaMeta(this.variante(), this.peca(), this.metas(), this.extras(), custo));
   }
 
   protected marcado(evento: Event): boolean {

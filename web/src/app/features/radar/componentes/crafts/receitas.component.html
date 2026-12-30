@@ -1,0 +1,56 @@
+<h2>Receitas</h2>
+<ui-campo rotulo="Buscar por produto ou ingrediente">
+  <input
+    uiCampo
+    type="search"
+    autocomplete="off"
+    spellcheck="false"
+    maxlength="60"
+    [value]="busca()"
+    (input)="digitar($event)"
+    data-testid="crafts-busca"
+  />
+</ui-campo>
+<div data-testid="crafts-receitas">
+  @for (g of grupos(); track g.grupo) {
+    <details [open]="g.aberto" (toggle)="alternar(g.grupo, $event)">
+      <summary>
+        {{ g.grupo }} <span class="total">{{ g.total }}</span>
+      </summary>
+      @if (g.aberto) {
+        <p class="nota onde">
+          <span>{{ g.onde }}</span>
+          <a [routerLink]="['/radar/guias', g.guia[0]]" [fragment]="secao(g.guia[1])">Ler no guia</a>
+        </p>
+        <ul>
+          @for (r of g.itens; track r.p) {
+            <li>
+              <div class="receita">
+                <app-materiais [oficina]="oficina()" [custo]="r.produto" />
+                <span class="nota">usa</span>
+                <app-materiais [oficina]="oficina()" [custo]="r.custo" />
+                @for (n of r.notas; track $index) {
+                  <p class="nota">{{ n }}</p>
+                }
+              </div>
+              <div class="acao">
+                <button
+                  uiBotao
+                  [attr.aria-label]="'Adicionar ' + r.nome + ' à lista'"
+                  (click)="acao.emit({ tipo: 'acrescentar', item: r.p })"
+                >
+                  Adicionar
+                </button>
+                @if (quantos(r.p); as q) {
+                  <span class="nota" role="status">{{ q }}</span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </details>
+  } @empty {
+    <p class="nota">Nenhuma receita com esse texto.</p>
+  }
+</div>

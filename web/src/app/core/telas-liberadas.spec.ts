@@ -7,6 +7,8 @@ import { routes } from "../app.routes";
 import { AuthService } from "./auth.service";
 import type { UsuarioMe } from "./usuario";
 import { SaldoService } from "./saldo.service";
+import { MENU_DEV } from "../dev/dev.routes";
+import { MENU_DEV as MENU_PUBLICADO } from "../dev/dev.routes.producao";
 import { telaLiberada } from "./telas-liberadas";
 
 describe("Telas liberadas", () => {
@@ -134,5 +136,11 @@ describe("Menu do perfil", () => {
     const corpo = montar("MEMBRO");
     expect(corpo.querySelector('a[href="/gestao/instancias"]')).toBeNull();
     expect(corpo.querySelector('a[href="/admin/usuarios"]')).toBeNull();
+  });
+
+  it("o Radar fica no menu só em desenvolvimento, até ser liberado", () => {
+    expect(MENU_DEV.map((m) => m.rota)).toEqual(["/radar"]);
+    expect(MENU_PUBLICADO).toEqual([]);
+    expect(telaLiberada("/radar")).toBeFalse();
   });
 });

@@ -4,6 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter, Router, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
+import { CHAVE_DOS_CRAFTS } from "../data/crafts";
 import { CHAVE_DAS_ESCOLHAS } from "../data/escolhas";
 import { indiceDeExemplo, manifestoDeExemplo, simuladorDeExemplo } from "../data/radar.exemplo";
 import { EncantamentosPage } from "./encantamentos.page";
@@ -59,7 +60,10 @@ async function abrir(endereco: string) {
 }
 
 describe("Página de encantamentos", () => {
-  beforeEach(() => localStorage.removeItem(CHAVE_DAS_ESCOLHAS));
+  beforeEach(() => {
+    localStorage.removeItem(CHAVE_DAS_ESCOLHAS);
+    localStorage.removeItem(CHAVE_DOS_CRAFTS);
+  });
   afterEach(() => localStorage.removeItem(CHAVE_DAS_ESCOLHAS));
 
   it("abre no primeiro sistema, com as ressalvas à vista", async () => {

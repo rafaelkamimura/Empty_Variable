@@ -4,6 +4,8 @@ import { type Carregavel, pronto } from "../../../shared/utils/carregavel";
 import { type Extras, SEM_EXTRAS } from "./conta";
 import { CHAVE_DAS_ESCOLHAS, type Escolhas, lerEscolhas } from "./escolhas";
 import { alternarManual, type Contagem } from "./fabricacao";
+import { guardarNoNavegador, lerDoNavegador } from "./guardado";
+import { CraftsStore } from "./crafts.store";
 import { type AcaoDaMesa, agir, type Mesa, MESA_VAZIA } from "./mesa";
 import { type MetaDoRadar, metaValida } from "./meta";
 import { montarOficina, type Oficina } from "./oficina";
@@ -22,9 +24,10 @@ const chaveDe = (sistema: Sistema, variante: Variante): string => `${sistema.id}
 export class EncantamentosStore {
   private readonly api = inject(RadarApi);
   private readonly radar = inject(RadarStore);
+  private readonly crafts = inject(CraftsStore);
 
   private readonly simulador = recurso(() => this.api.simulador());
-  private readonly escolhas = signal<Escolhas>(lerEscolhas(this.ler()));
+  private readonly escolhas = signal<Escolhas>(lerEscolhas(lerDoNavegador(CHAVE_DAS_ESCOLHAS)));
   private readonly mesas = signal<Readonly<Record<string, Mesa>>>({});
 
   /** Os sistemas e as receitas, já com a época de cada um: depende também do índice. */
@@ -87,24 +90,15 @@ export class EncantamentosStore {
   }
 
   agir(sistema: Sistema, variante: Variante, acao: AcaoDaMesa): void {
-    const nova = agir(this.mesa(sistema, variante), variante, this.meta(sistema, variante), acao);
+    const nova = agir(this.mesa(sistema, variante), variante, acao, {
+      meta: this.meta(sistema, variante),
+      precos: this.crafts.precos(),
+    });
     this.mesas.update((m) => ({ ...m, [chaveDe(sistema, variante)]: nova }));
   }
 
   private guardar(escolhas: Escolhas): void {
     this.escolhas.set(escolhas);
-    try {
-      localStorage.setItem(CHAVE_DAS_ESCOLHAS, JSON.stringify(escolhas));
-    } catch {
-      // Sem espaço ou bloqueado: as escolhas valem só até fechar a página.
-    }
-  }
-
-  private ler(): string | null {
-    try {
-      return localStorage.getItem(CHAVE_DAS_ESCOLHAS);
-    } catch {
-      return null;
-    }
+    guardarNoNavegador(CHAVE_DAS_ESCOLHAS, escolhas);
   }
 }

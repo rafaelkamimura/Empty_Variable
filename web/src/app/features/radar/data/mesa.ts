@@ -93,11 +93,17 @@ function descrever(slot: Slot, e: EncantoColocado): { nome: string; item: number
   return { nome: nomeNoNivel(linha, e.nivel), item: nivelDe(linha, e.nivel)[0] };
 }
 
+/** O que a pessoa quer e quanto paga: decidem quando parar e por qual caminho subir. */
+export interface Preferencias {
+  readonly meta: readonly MetaDoRadar[];
+  readonly precos: Readonly<Record<string, number>>;
+}
+
 export function agir(
   mesa: Mesa,
   variante: Variante,
-  meta: readonly MetaDoRadar[],
   acao: AcaoDaMesa,
+  preferencias: Preferencias,
   rnd: Sorteador = Math.random,
 ): Mesa {
   if (acao.tipo === "zerar") return MESA_VAZIA;
@@ -116,13 +122,13 @@ export function agir(
       sortear(r, exigirSlot(variante, acao.slot), acao.via, rnd);
       break;
     case "repetir":
-      repetirAteSair(r, variante, meta, acao.slot, acao.via, rnd);
+      repetirAteSair(r, variante, preferencias.meta, acao.slot, acao.via, rnd);
       break;
     case "subir":
       subirUmaVez(r, exigirSlot(variante, acao.slot), acao.subida, rnd);
       break;
     case "subir-ate":
-      subirAte(r, exigirSlot(variante, acao.slot), acao.nivel, meta, rnd);
+      subirAte(r, exigirSlot(variante, acao.slot), acao.nivel, preferencias, rnd);
       break;
     case "resetar":
       resetar(r, variante, rnd);
@@ -178,11 +184,17 @@ function subirUmaVez(r: Rascunho, slot: Slot, indice: number, rnd: Sorteador): v
   r.ultimo = { slot: slot.n, bom };
 }
 
-function subirAte(r: Rascunho, slot: Slot, alvo: number, meta: readonly MetaDoRadar[], rnd: Sorteador): void {
+function subirAte(
+  r: Rascunho,
+  slot: Slot,
+  alvo: number,
+  { meta, precos }: Preferencias,
+  rnd: Sorteador,
+): void {
   const inicio = r.encantos[slot.n];
   if (!inicio) return;
   const escolhas = { ...meta.find((m) => m.n === slot.n)?.rota };
-  const plano = subida(slot, inicio.linha, inicio.nivel, alvo, { escolhas });
+  const plano = subida(slot, inicio.linha, inicio.nivel, alvo, { escolhas, precos: { ...precos } });
   if (!plano) return;
   const passos = new Map(plano.passos.map((p) => [`${p.linha}@${p.de}`, p.acao]));
   const antes = r.tentativas;

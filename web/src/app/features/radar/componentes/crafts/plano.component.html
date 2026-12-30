@@ -1,0 +1,78 @@
+<div class="topo">
+  <h2>O que juntar</h2>
+  <button uiBotao tamanho="p" (click)="copiar.emit()">Copiar a lista</button>
+</div>
+<app-numeros-destaque [numeros]="numeros()" data-testid="crafts-numeros" />
+@if (plano().modo; as modo) {
+  <ui-chips-filtro
+    rotulo="Como contar os materiais"
+    [opcoes]="modos"
+    [selecionado]="modo"
+    (selecionadoChange)="contarComo($event)"
+  />
+}
+<table uiTabela padrao aria-label="Materiais para juntar" data-testid="crafts-materiais">
+  <thead>
+    <tr>
+      <th scope="col">Material</th>
+      <th scope="col" class="numero">Falta</th>
+      <th scope="col">Tenho</th>
+      <th scope="col">Preço de um</th>
+      <th scope="col">Fabricar</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (l of linhas(); track l.item) {
+      <tr>
+        <td>
+          <a
+            [routerLink]="[]"
+            [queryParams]="{ item: l.item }"
+            queryParamsHandling="merge"
+            aria-haspopup="dialog"
+          >
+            <app-icone-item [icones]="oficina().icones" [item]="l.item" />
+            {{ l.nome }}
+          </a>
+        </td>
+        <td class="numero">{{ l.quanto }}</td>
+        <td>
+          <app-campo-quantia
+            [rotulo]="'Quanto tenho de ' + l.nome"
+            rotuloOculto
+            [valor]="l.tenho"
+            (mudar)="acao.emit({ tipo: 'tenho', item: l.item, quantidade: $event })"
+          />
+        </td>
+        <td>
+          @if (l.fabricar === 0) {
+            <app-campo-quantia
+              [rotulo]="'Preço de ' + l.nome + ', em zeny'"
+              rotuloOculto
+              [valor]="l.preco"
+              (mudar)="acao.emit({ tipo: 'preco', item: l.item, preco: $event })"
+            />
+          }
+        </td>
+        <td>
+          @if (l.trocavel) {
+            <label class="marca">
+              <input
+                type="checkbox"
+                [checked]="l.fabricar > 0"
+                [attr.aria-label]="'Fabricar ' + l.nome"
+                (change)="acao.emit({ tipo: 'trocar', item: l.item })"
+              />
+            </label>
+          } @else if (l.fabricar > 0) {
+            na lista
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+<p>
+  Metas com sorteio entram pela média. Marcar “Fabricar” troca o item pelos ingredientes dele. O que você já
+  tem é gasto primeiro, e os preços também valem para escolher o caminho mais barato em Meta e custo.
+</p>

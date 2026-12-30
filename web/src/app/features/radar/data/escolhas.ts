@@ -1,6 +1,7 @@
 // O que a pessoa escolheu nos encantamentos, guardado no navegador. Funções puras, sem Angular.
 import type { Extras } from "./conta";
 import type { Contagem } from "./fabricacao";
+import { ehListaDe, ehNumero, ehObjeto, ehTexto, filtrar, lerObjeto } from "./guardado";
 import type { MetaDoRadar } from "./meta";
 
 export interface Escolhas {
@@ -25,17 +26,6 @@ export const ESCOLHAS_INICIAIS: Escolhas = {
   contagem: { fabricando: false, manuais: [] },
 };
 
-const ehObjeto = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
-const ehNumero = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-const ehTexto = (v: unknown): v is string => typeof v === "string";
-
-/** Só as entradas do objeto que têm a forma esperada. */
-function filtrar<T>(v: unknown, serve: (x: unknown) => x is T): Record<string, T> {
-  if (!ehObjeto(v)) return {};
-  return Object.fromEntries(Object.entries(v).filter((e): e is [string, T] => serve(e[1])));
-}
-
 const ehMeta = (v: unknown): v is MetaDoRadar =>
   ehObjeto(v) &&
   [v["n"], v["via"], v["min"], v["alvo"]].every(ehNumero) &&
@@ -45,23 +35,17 @@ const ehMeta = (v: unknown): v is MetaDoRadar =>
   Object.values(v["rota"]).every(ehNumero);
 const ehExtras = (v: unknown): v is Extras =>
   ehObjeto(v) && typeof v["peca"] === "boolean" && typeof v["refino"] === "boolean";
-const ehListaDeMetas = (v: unknown): v is MetaDoRadar[] => Array.isArray(v) && v.every(ehMeta);
 
 /** Lê o que está guardado. O que não tem a forma esperada volta ao inicial, sem derrubar a tela. */
 export function lerEscolhas(texto: string | null): Escolhas {
-  let guardado: unknown;
-  try {
-    guardado = JSON.parse(texto ?? "");
-  } catch {
-    return ESCOLHAS_INICIAIS;
-  }
-  if (!ehObjeto(guardado)) return ESCOLHAS_INICIAIS;
+  const guardado = lerObjeto(texto);
+  if (!guardado) return ESCOLHAS_INICIAIS;
   const contagem = ehObjeto(guardado["contagem"]) ? guardado["contagem"] : {};
   const manuais = contagem["manuais"];
   return {
     sistema: ehTexto(guardado["sistema"]) ? guardado["sistema"] : null,
     pecas: filtrar(guardado["pecas"], ehNumero),
-    metas: filtrar(guardado["metas"], ehListaDeMetas),
+    metas: filtrar(guardado["metas"], ehListaDe(ehMeta)),
     extras: filtrar(guardado["extras"], ehExtras),
     contagem: {
       fabricando: contagem["fabricando"] === true,

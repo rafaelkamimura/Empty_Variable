@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { type CustoTotal, custoDe, soma, type Variante } from "@betel/radar";
+import { BotaoComponent } from "../../../../shared/ui/botao/botao.component";
 import type { Contagem } from "../../data/fabricacao";
+import type { NovoPedido } from "../../data/lista";
 import { fabricacoesDe, nomeDoItem, type Oficina, type PecaDaOficina } from "../../data/oficina";
+import { pedidoDaPeca } from "../../data/pedidos";
 import { CustoComponent } from "./custo.component";
 import { IconeItemComponent } from "./icone-item.component";
 import { MateriaisComponent } from "./materiais.component";
@@ -11,7 +14,7 @@ import { MateriaisComponent } from "./materiais.component";
 @Component({
   selector: "app-obter-peca",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CustoComponent, IconeItemComponent, MateriaisComponent],
+  imports: [RouterLink, BotaoComponent, CustoComponent, IconeItemComponent, MateriaisComponent],
   template: `
     <h3>{{ reforma() ? "Como reformar a peça" : "Como conseguir a peça" }}</h3>
     <ul>
@@ -51,6 +54,7 @@ import { MateriaisComponent } from "./materiais.component";
       (fabricando)="fabricando.emit($event)"
       (receita)="receita.emit($event)"
     />
+    <div><button uiBotao (click)="enviar()">Mandar para Crafts e materiais</button></div>
   `,
   styles: `
     :host {
@@ -116,6 +120,7 @@ export class ObterPecaComponent {
   readonly contagem = input.required<Contagem>();
   readonly fabricando = output<boolean>();
   readonly receita = output<number>();
+  readonly mandar = output<NovoPedido>();
 
   private readonly fabricacoes = computed(() => fabricacoesDe(this.variante(), this.peca().item));
   protected readonly reforma = computed(() => this.fabricacoes().some((f) => f.de !== undefined));
@@ -135,4 +140,8 @@ export class ObterPecaComponent {
       .filter((f) => !f.alternativa)
       .reduce((t, f) => soma(t, custoDe(f)), { z: 0 } as CustoTotal),
   );
+
+  protected enviar(): void {
+    this.mandar.emit(pedidoDaPeca(this.oficina(), this.variante(), this.peca()));
+  }
 }

@@ -26,3 +26,9 @@ export function porcentagem(p: number): string {
 export function contar(n: number, um: string, varios: string): string {
   return `${numero(n)} ${n === 1 ? um : varios}`;
 }
+
+/** A quantia inteira que a pessoa escreveu, com ou sem pontos: "1.500.000" ou "1500000". Sem número, zero. */
+export function quantiaEscrita(texto: string): number {
+  const inteiro = texto.replace(/,\d{1,2}$/, "").replace(/\D/g, "");
+  return inteiro === "" ? 0 : Number(inteiro);
+}
