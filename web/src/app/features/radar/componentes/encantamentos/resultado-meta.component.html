@@ -1,0 +1,82 @@
+<app-numeros-destaque [numeros]="numeros()" data-testid="meta-numeros" />
+<app-custo
+  [oficina]="oficina()"
+  [custo]="custo().total"
+  [contagem]="contagem()"
+  (fabricando)="fabricando.emit($event)"
+  (receita)="receita.emit($event)"
+>
+  <table uiTabela padrao aria-label="Materiais da meta" data-testid="meta-materiais">
+    <thead>
+      <tr>
+        <th scope="col">Material</th>
+        <th scope="col" class="numero">{{ custo().sorte ? "Média" : "Quantidade" }}</th>
+        @if (custo().sorte) {
+          <th scope="col" class="numero">Metade até</th>
+          <th scope="col" class="numero">9 em 10 até</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (l of linhas(); track l.item) {
+        <tr>
+          <td>
+            @if (l.item === null) {
+              <strong>{{ l.nome }}</strong>
+            } @else {
+              <a
+                [routerLink]="[]"
+                [queryParams]="{ item: l.item }"
+                queryParamsHandling="merge"
+                aria-haspopup="dialog"
+              >
+                <app-icone-item [icones]="oficina().icones" [item]="l.item" />
+                {{ l.nome }}
+              </a>
+            }
+          </td>
+          <td class="numero">{{ l.media }}</td>
+          @if (custo().sorte) {
+            <td class="numero">{{ l.metade }}</td>
+            <td class="numero">{{ l.quase }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</app-custo>
+@if (demais()) {
+  <p>Essa meta pede tentativas demais para simular a variação aqui. Fica só a média exata.</p>
+} @else if (custo().sorte) {
+  <p>
+    De cada 10 pessoas com essa meta, 5 gastam no máximo o que está em “Metade até”, e 9, o que está em “9 em
+    10 até”.
+  </p>
+}
+@if (refaz()) {
+  <p>A conta reseta sempre que o sorteio não serve, refaz todos os slots e só sobe níveis no fim.</p>
+}
+@if (doisCaminhos()) {
+  <p>Onde há dois caminhos de subida, a conta usa o que gasta menos zeny, a menos que você escolha.</p>
+}
+<details>
+  <summary>Etapas da conta</summary>
+  <table uiTabela padrao aria-label="Etapas da conta" data-testid="meta-etapas">
+    <thead>
+      <tr>
+        <th scope="col">Etapa</th>
+        <th scope="col" class="numero">{{ custo().sorte ? "Vezes, em média" : "Vezes" }}</th>
+        <th scope="col" class="numero">Zeny</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (e of etapas(); track $index) {
+        <tr>
+          <td>{{ e.nome }}</td>
+          <td class="numero">{{ e.vezes }}</td>
+          <td class="numero">{{ e.zeny }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</details>

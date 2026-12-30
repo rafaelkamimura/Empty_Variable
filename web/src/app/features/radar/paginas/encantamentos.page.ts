@@ -15,13 +15,20 @@ import { CabecalhoSistemaComponent } from "../componentes/encantamentos/cabecalh
 import type { DesejoDoSorteio } from "../componentes/encantamentos/entrada-sorteio.component";
 import { EscolhaSistemaComponent } from "../componentes/encantamentos/escolha-sistema.component";
 import { FichaItemComponent } from "../componentes/encantamentos/ficha-item.component";
+import { ModoCustoComponent } from "../componentes/encantamentos/modo-custo.component";
 import { ModoEncantarComponent } from "../componentes/encantamentos/modo-encantar.component";
+import {
+  modoDoEndereco,
+  ModosEncantamentosComponent,
+} from "../componentes/encantamentos/modos-encantamentos.component";
 import { ObterPecaComponent } from "../componentes/encantamentos/obter-peca.component";
 import { MolduraRadarComponent } from "../componentes/moldura-radar.component";
+import type { Extras } from "../data/conta";
 import { EncantamentosStore } from "../data/encantamentos.store";
 import { fichaDoItem } from "../data/ficha-item";
 import type { AcaoDaMesa } from "../data/mesa";
 import { mudarDesejo } from "../data/meta";
+import { aplicarMudanca, type MudancaDaMeta } from "../data/meta-edicao";
 import { fabricacoesDe, nomeDoItem, pecaDe, sistemaDe } from "../data/oficina";
 import { RadarStore } from "../data/radar.store";
 
@@ -38,7 +45,9 @@ import { RadarStore } from "../data/radar.store";
     EstadoComponent,
     EstadoProntoDirective,
     FichaItemComponent,
+    ModoCustoComponent,
     ModoEncantarComponent,
+    ModosEncantamentosComponent,
     MolduraRadarComponent,
     ObterPecaComponent,
     PainelLateralComponent,
@@ -49,6 +58,7 @@ import { RadarStore } from "../data/radar.store";
       subtitulo="Encante com as chances do jogo, veja o custo e o que cada peça faz."
       [resumo]="radar.resumo()"
     >
+      <app-modos-encantamentos [atual]="modoAtual()" />
       <ui-estado
         [valor]="store.oficina()"
         formatoCarregando="cartoes"
@@ -66,26 +76,41 @@ import { RadarStore } from "../data/radar.store";
               />
               <div class="pilha">
                 <app-cabecalho-sistema [oficina]="oficina" [sistema]="a.sistema" [peca]="a.peca" />
-                <app-modo-encantar
-                  [oficina]="oficina"
-                  [variante]="a.variante"
-                  [mesa]="a.mesa"
-                  [metas]="a.metas"
-                  [contagem]="store.contagem()"
-                  (acao)="agir($event)"
-                  (desejo)="querer($event)"
-                  (fabricando)="store.contarFabricando($event)"
-                  (receita)="store.alternarReceita($event, oficina)"
-                />
-                @if (a.fabricavel) {
-                  <app-obter-peca
+                @if (modoAtual() === "custo") {
+                  <app-modo-custo
                     [oficina]="oficina"
                     [variante]="a.variante"
                     [peca]="a.peca"
+                    [metas]="a.metas"
+                    [extras]="a.extras"
                     [contagem]="store.contagem()"
+                    (mudanca)="mudarMeta($event)"
+                    (extrasMudaram)="mudarExtras($event)"
                     (fabricando)="store.contarFabricando($event)"
                     (receita)="store.alternarReceita($event, oficina)"
                   />
+                } @else {
+                  <app-modo-encantar
+                    [oficina]="oficina"
+                    [variante]="a.variante"
+                    [mesa]="a.mesa"
+                    [metas]="a.metas"
+                    [contagem]="store.contagem()"
+                    (acao)="agir($event)"
+                    (desejo)="querer($event)"
+                    (fabricando)="store.contarFabricando($event)"
+                    (receita)="store.alternarReceita($event, oficina)"
+                  />
+                  @if (a.fabricavel) {
+                    <app-obter-peca
+                      [oficina]="oficina"
+                      [variante]="a.variante"
+                      [peca]="a.peca"
+                      [contagem]="store.contagem()"
+                      (fabricando)="store.contarFabricando($event)"
+                      (receita)="store.alternarReceita($event, oficina)"
+                    />
+                  }
                 }
               </div>
             </div>
@@ -125,9 +150,12 @@ export class EncantamentosPage {
   readonly peca = input<string>();
   /** Id do item com a ficha aberta, do endereço. */
   readonly item = input<string>();
+  /** O modo, do endereço. */
+  readonly modo = input<string>();
 
   protected readonly radar = inject(RadarStore);
   protected readonly store = inject(EncantamentosStore);
+  protected readonly modoAtual = computed(() => modoDoEndereco(this.modo()));
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
 
@@ -152,6 +180,7 @@ export class EncantamentosPage {
       ...e,
       mesa: this.store.mesa(e.sistema, e.variante),
       metas: this.store.meta(e.sistema, e.variante),
+      extras: this.store.extras(e.sistema, e.variante),
       fabricavel: fabricacoesDe(e.variante, e.peca.item).length > 0,
     };
   });
@@ -203,6 +232,18 @@ export class EncantamentosPage {
     if (!e) return;
     const metas = mudarDesejo(e.variante, this.store.meta(e.sistema, e.variante), desejo);
     this.store.mudarMeta(e.sistema, e.variante, metas);
+  }
+
+  protected mudarMeta(m: MudancaDaMeta): void {
+    const e = this.escolhido();
+    if (!e) return;
+    const metas = this.store.meta(e.sistema, e.variante);
+    this.store.mudarMeta(e.sistema, e.variante, aplicarMudanca(e.variante, metas, m));
+  }
+
+  protected mudarExtras(extras: Extras): void {
+    const e = this.escolhido();
+    if (e) this.store.mudarExtras(e.sistema, e.variante, extras);
   }
 
   private mudarEndereco(queryParams: Record<string, string | null>): void {

@@ -1,0 +1,115 @@
+<header>
+  <h3>Slot {{ slot().n }}</h3>
+  <label class="incluir">
+    <input type="checkbox" [checked]="!meta().fora" (change)="incluir($event)" />
+    Incluir na conta
+  </label>
+</header>
+@if (!meta().fora) {
+  @if (entradas().length > 1) {
+    <ui-chips-filtro
+      rotulo="Como colocar o encanto"
+      [opcoes]="entradas()"
+      [selecionado]="'' + meta().via"
+      (selecionadoChange)="mudanca.emit({ tipo: 'entrada', slot: slot().n, via: +$event })"
+    />
+  }
+  <p class="como">{{ sorteio() ? "Marque tudo o que serve para você." : "Escolha o encanto." }}</p>
+  @if (linhas().length >= minimoParaFiltrar) {
+    <ui-campo rotulo="Filtrar por nome, classe ou efeito">
+      <input uiCampo type="search" autocomplete="off" (input)="filtrar($event)" />
+    </ui-campo>
+  }
+  <div class="opcoes" data-testid="meta-opcoes">
+    @if (sorteio()) {
+      <button
+        type="button"
+        class="todos"
+        [attr.aria-pressed]="aceitaTudo()"
+        (click)="mudanca.emit({ tipo: 'marcar', slot: slot().n, linha: qualquer })"
+      >
+        <app-icone class="marca" nome="confere" [tamanho]="16" [traco]="2.5" />
+        <strong>Qualquer um</strong>
+      </button>
+    }
+    @for (g of grupos(); track $index) {
+      @if (g.nome) {
+        <h4>{{ g.nome }}</h4>
+      }
+      @for (o of g.opcoes; track o.id) {
+        <button
+          type="button"
+          [attr.aria-pressed]="o.marcada"
+          (click)="mudanca.emit({ tipo: 'marcar', slot: slot().n, linha: o.id })"
+        >
+          <app-icone class="marca" nome="confere" [tamanho]="16" [traco]="2.5" />
+          <app-icone-item [icones]="oficina().icones" [item]="o.item" />
+          <span>
+            <strong>{{ o.nome }}</strong>
+            <span class="efeito">{{ o.efeito }}</span>
+          </span>
+        </button>
+      }
+    } @empty {
+      <p class="como">Nenhuma opção com esse filtro.</p>
+    }
+  </div>
+  @if (minimos().length + alvos().length > 0) {
+    <div class="niveis">
+      @if (minimos().length > 0) {
+        <ui-campo [rotulo]="alvos().length > 0 ? 'Aceitar no sorteio' : 'Nível mínimo'">
+          <select
+            uiCampo
+            data-testid="meta-minimo"
+            (change)="mudanca.emit({ tipo: 'niveis', slot: slot().n, min: numeroDe($event) })"
+          >
+            @for (n of minimos(); track n.nivel) {
+              <option [value]="n.nivel" [selected]="n.escolhido">{{ n.rotulo }}</option>
+            }
+          </select>
+        </ui-campo>
+      }
+      @if (alvos().length > 0) {
+        <ui-campo rotulo="Subir até">
+          <select
+            uiCampo
+            data-testid="meta-alvo"
+            (change)="mudanca.emit({ tipo: 'niveis', slot: slot().n, alvo: numeroDe($event) })"
+          >
+            @for (n of alvos(); track n.nivel) {
+              <option [value]="n.nivel" [selected]="n.escolhido">{{ n.rotulo }}</option>
+            }
+          </select>
+        </ui-campo>
+      }
+    </div>
+  }
+  @if (caminhos().length > 0) {
+    <details [open]="fixou()" data-testid="meta-caminhos">
+      <summary>Caminho de cada subida</summary>
+      @for (c of caminhos(); track c.de) {
+        <div class="caminho">
+          <span>{{ c.rotulo }}</span>
+          <ui-chips-filtro
+            [rotulo]="'Caminho a partir de ' + c.rotulo"
+            [opcoes]="c.opcoes"
+            [selecionado]="c.escolhida"
+            (selecionadoChange)="
+              mudanca.emit({ tipo: 'caminho', slot: slot().n, caminho: { de: c.de, opcao: +$event } })
+            "
+          />
+        </div>
+      }
+      @if (fixou()) {
+        <button
+          uiBotao
+          variante="fantasma"
+          tamanho="p"
+          (click)="mudanca.emit({ tipo: 'caminho', slot: slot().n, caminho: null })"
+        >
+          Usar sempre o mais barato
+        </button>
+      }
+    </details>
+  }
+}

@@ -1,4 +1,5 @@
 // O que a pessoa escolheu nos encantamentos, guardado no navegador. Funções puras, sem Angular.
+import type { Extras } from "./conta";
 import type { Contagem } from "./fabricacao";
 import type { MetaDoRadar } from "./meta";
 
@@ -9,6 +10,8 @@ export interface Escolhas {
   readonly pecas: Readonly<Record<string, number>>;
   /** Metas por "sistema/variante". */
   readonly metas: Readonly<Record<string, readonly MetaDoRadar[]>>;
+  /** O que mais entra na conta, por "sistema/variante". */
+  readonly extras: Readonly<Record<string, Extras>>;
   readonly contagem: Contagem;
 }
 
@@ -18,6 +21,7 @@ export const ESCOLHAS_INICIAIS: Escolhas = {
   sistema: null,
   pecas: {},
   metas: {},
+  extras: {},
   contagem: { fabricando: false, manuais: [] },
 };
 
@@ -39,6 +43,8 @@ const ehMeta = (v: unknown): v is MetaDoRadar =>
   v["linhas"].every(ehTexto) &&
   ehObjeto(v["rota"]) &&
   Object.values(v["rota"]).every(ehNumero);
+const ehExtras = (v: unknown): v is Extras =>
+  ehObjeto(v) && typeof v["peca"] === "boolean" && typeof v["refino"] === "boolean";
 const ehListaDeMetas = (v: unknown): v is MetaDoRadar[] => Array.isArray(v) && v.every(ehMeta);
 
 /** Lê o que está guardado. O que não tem a forma esperada volta ao inicial, sem derrubar a tela. */
@@ -56,6 +62,7 @@ export function lerEscolhas(texto: string | null): Escolhas {
     sistema: ehTexto(guardado["sistema"]) ? guardado["sistema"] : null,
     pecas: filtrar(guardado["pecas"], ehNumero),
     metas: filtrar(guardado["metas"], ehListaDeMetas),
+    extras: filtrar(guardado["extras"], ehExtras),
     contagem: {
       fabricando: contagem["fabricando"] === true,
       manuais: Array.isArray(manuais) ? manuais.filter(ehNumero) : [],

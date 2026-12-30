@@ -209,6 +209,12 @@ export function rotuloDoNivel(linha: Linha, n: number): string {
   return nivelDe(linha, n)[2] ?? (linha.niveis.length > 1 ? `Nv ${n}` : "");
 }
 
+/** O nível num seletor: "Nv 3" ou, nos atributos, só o bônus ("+3"). */
+export function nivelNoSeletor(linha: Linha, n: number): string {
+  if (ATRIBUTOS.has(linha.id)) return nivelDe(linha, n)[1].replace(/^[A-Z]+ /, "");
+  return rotuloDoNivel(linha, n) || `Nv ${n}`;
+}
+
 /** "Fogo Nv 3". Nos atributos, o próprio bônus: "FOR +3". */
 export function nomeNoNivel(linha: Linha, n: number): string {
   if (ATRIBUTOS.has(linha.id)) return nivelDe(linha, n)[1];

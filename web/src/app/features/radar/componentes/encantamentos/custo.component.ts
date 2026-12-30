@@ -16,7 +16,8 @@ const MODOS: readonly OpcaoChip[] = [
 
 /**
  * Um custo somado, com a escolha entre comprar os materiais prontos e fabricar os que têm receita.
- * A escolha vale para todas as contas da página.
+ * A escolha vale para todas as contas da página. O conteúdo projetado, quando há, fica no lugar da
+ * lista de materiais.
  */
 @Component({
   selector: "app-custo",
@@ -31,7 +32,9 @@ const MODOS: readonly OpcaoChip[] = [
         (selecionadoChange)="fabricando.emit($event === 'fabricar')"
       />
     }
-    <app-materiais [oficina]="oficina()" [custo]="total()" coluna data-testid="encantos-custo" />
+    <ng-content>
+      <app-materiais [oficina]="oficina()" [custo]="total()" coluna data-testid="encantos-custo" />
+    </ng-content>
     @if (fabricavel() && contagem().fabricando) {
       <details>
         <summary>Passo a passo da fabricação</summary>
