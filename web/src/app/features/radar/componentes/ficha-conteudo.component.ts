@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
+import { RouterLink } from "@angular/router";
 import { IconeComponent } from "../../../shared/dominio/icone.component";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
+import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
 import { type ConteudoDoRadar, rotuloDaCategoria } from "../data/conteudos";
 import { ChegadasComponent } from "./chegadas.component";
 import { FontesComponent } from "./fontes.component";
@@ -16,7 +18,9 @@ import { TabelaConteudoComponent } from "./tabela-conteudo.component";
   selector: "app-ficha-conteudo",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     BadgeComponent,
+    BotaoComponent,
     IconeComponent,
     ChegadasComponent,
     FontesComponent,

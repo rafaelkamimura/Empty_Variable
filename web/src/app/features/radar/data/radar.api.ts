@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
-import type { Indice, Pesquisa, ResumoDoRadar } from "@betel/radar";
+import type { Guia, Indice, Pesquisa, ResultadoDaBusca, ResumoDoRadar } from "@betel/radar";
 import { firstValueFrom } from "rxjs";
 
 /**
@@ -24,5 +24,15 @@ export class RadarApi {
   /** As perguntas investigadas, com resposta, confiança, verificação e fontes. */
   pesquisas(): Promise<Pesquisa[]> {
     return firstValueFrom(this.http.get<Pesquisa[]>("/api/radar/pesquisas"));
+  }
+
+  /** Um guia inteiro, em blocos. */
+  guia(id: string): Promise<Guia> {
+    return firstValueFrom(this.http.get<Guia>(`/api/radar/guias/${encodeURIComponent(id)}`));
+  }
+
+  /** Seções dos guias com todas as palavras da busca (de 2 a 100 letras). */
+  buscar(q: string): Promise<ResultadoDaBusca> {
+    return firstValueFrom(this.http.get<ResultadoDaBusca>("/api/radar/busca", { params: { q } }));
   }
 }

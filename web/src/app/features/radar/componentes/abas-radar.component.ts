@@ -11,6 +11,7 @@ interface AbaDoRadar {
 
 const ABAS: readonly AbaDoRadar[] = [
   { rota: "/radar/roadmap", rotulo: "Roadmap" },
+  { rota: "/radar/guias", rotulo: "Guias", conta: "guias" },
   { rota: "/radar/mudancas", rotulo: "Mudanças", conta: "mudancas" },
   { rota: "/radar/pesquisas", rotulo: "Pesquisas", conta: "pesquisas" },
   { rota: "/radar/servidores", rotulo: "Servidores" },

@@ -4,9 +4,16 @@ import type { Type } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
-import { indiceDeExemplo, manifestoDeExemplo, pesquisasDeExemplo } from "../data/radar.exemplo";
+import {
+  guiasDeExemplo,
+  indiceDeExemplo,
+  manifestoDeExemplo,
+  pesquisasDeExemplo,
+} from "../data/radar.exemplo";
 import { ConteudoPage } from "./conteudo.page";
 import { DivergenciasPage } from "./divergencias.page";
+import { GuiaPage } from "./guia.page";
+import { GuiasPage } from "./guias.page";
 import { MudancasPage } from "./mudancas.page";
 import { PesquisasPage } from "./pesquisas.page";
 import { RoadmapPage } from "./roadmap.page";
@@ -41,6 +48,10 @@ async function montarPronta(pagina: Type<unknown>, entradas: Record<string, unkn
   tela.http.expectOne("/api/radar/manifesto").flush(manifestoDeExemplo());
   for (const p of tela.http.match("/api/radar/pesquisas")) p.flush(pesquisasDeExemplo());
   await esperar();
+  for (const g of guiasDeExemplo()) {
+    for (const p of tela.http.match(`/api/radar/guias/${g.id}`)) p.flush(g);
+  }
+  await esperar();
   return tela.el;
 }
 
@@ -49,6 +60,7 @@ describe("Páginas do Radar", () => {
     const el = await montarPronta(DivergenciasPage);
     expect(enderecos(area(el, "radar-abas"))).toEqual([
       "/radar/roadmap",
+      "/radar/guias",
       "/radar/mudancas",
       "/radar/pesquisas",
       "/radar/servidores",
@@ -56,6 +68,7 @@ describe("Páginas do Radar", () => {
     ]);
     expect(textos(area(el, "radar-abas"), "a")).toEqual([
       "Roadmap",
+      "Guias 2",
       "Mudanças 6",
       "Pesquisas 4",
       "Servidores",
@@ -218,5 +231,118 @@ describe("Páginas do Radar", () => {
     const el = await montarPronta(ConteudoPage, { id: "sumiu" });
     expect(texto(el)).toContain("O Radar não tem esse conteúdo.");
     expect(enderecos(el)).toContain("/radar/servidores");
+  });
+
+  it("ficha: abre o guia completo", async () => {
+    const el = await montarPronta(ConteudoPage, { id: "aneis-de-exemplo" });
+    expect(textos(area(el, "ficha-guias"), "a")).toEqual(["Abrir o guia completo"]);
+    expect(enderecos(area(el, "ficha-guias"))).toEqual(["/radar/guias/aneis-de-exemplo"]);
+  });
+
+  it("guias: separa pela época de chegada, com o que já está no LATAM no fim", async () => {
+    const el = await montarPronta(GuiasPage);
+    const grupos = Array.from(el.querySelectorAll("[data-testid=guias-grupo]"));
+    expect(grupos.flatMap(enderecos).sort()).toEqual([
+      "/radar/guias/aneis-de-exemplo",
+      "/radar/guias/arma-de-exemplo",
+    ]);
+    expect(textos(el, "[data-testid=guias-grupo] a")).toContain("Guia completo : Anéis de Exemplo");
+  });
+
+  it("guias: busca na API, destaca as palavras e leva à seção do guia", async () => {
+    const { http, el } = montar(GuiasPage, { q: "pos exemplo" });
+    http.expectOne("/api/radar/indice").flush(indiceDeExemplo());
+    http.expectOne("/api/radar/manifesto").flush(manifestoDeExemplo());
+    http.expectOne("/api/radar/busca?q=pos%20exemplo").flush({
+      total: 90,
+      itens: [
+        { guia: "aneis-de-exemplo", secao: "chances", titulo: "Chances", trecho: "Leve 2 Pós de Exemplo." },
+        { guia: "arma-de-exemplo", secao: "", titulo: "Arma de Exemplo", trecho: "Pó de Exemplo" },
+      ],
+    });
+    await esperar();
+    expect(texto(area(el, "guias-contagem"))).toBe("90 trechos, mostrando os 2 primeiros.");
+    expect(enderecos(area(el, "guias-achados"))).toEqual([
+      "/radar/guias/aneis-de-exemplo#secao-chances",
+      "/radar/guias/arma-de-exemplo",
+    ]);
+    expect(textos(area(el, "guias-achados"), "mark")).toEqual(["Pós", "Exemplo", "Exemplo"]);
+    expect(texto(area(el, "guias-achados"))).toContain("Anéis de Exemplo");
+  });
+
+  it("guias: diz quando nada foi achado e mostra o erro da busca", async () => {
+    const vazia = montar(GuiasPage, { q: "zzz" });
+    vazia.http.expectOne("/api/radar/indice").flush(indiceDeExemplo());
+    vazia.http.expectOne("/api/radar/manifesto").flush(manifestoDeExemplo());
+    vazia.http.expectOne("/api/radar/busca?q=zzz").flush({ total: 0, itens: [] });
+    await esperar();
+    expect(texto(area(vazia.el, "guias-contagem"))).toBe("Nenhum trecho encontrado.");
+    TestBed.resetTestingModule();
+
+    const comFalha = montar(GuiasPage, { q: "grau" });
+    comFalha.http.expectOne("/api/radar/indice").flush(indiceDeExemplo());
+    comFalha.http.expectOne("/api/radar/manifesto").flush(manifestoDeExemplo());
+    comFalha.http
+      .expectOne("/api/radar/busca?q=grau")
+      .flush({ message: "Muitas buscas seguidas." }, { status: 429, statusText: "x" });
+    await esperar();
+    expect(texto(comFalha.el.querySelector("[role=alert]"))).toContain("Muitas buscas seguidas.");
+  });
+
+  it("guia: mostra os blocos com a formatação, os links e a fonte", async () => {
+    const el = await montarPronta(GuiaPage, { id: "aneis-de-exemplo" });
+    expect(texto(el.querySelector("h1"))).toBe("Anéis de Exemplo: guia completo");
+    const corpo = el.querySelector("article")!;
+    expect(textos(corpo, "h2, h3")).toEqual(["Como conseguir", "Chances"]);
+    expect(corpo.querySelector("h3")?.id).toBe("secao-chances");
+    expect(corpo.querySelector("p")?.textContent).toBe(
+      "Texto de abertura com negrito e link dentro (abre em outra aba) e Arma de Exemplo.",
+    );
+    expect(enderecos(corpo)).toEqual([
+      "https://example.com/link-dentro",
+      "/radar/guias/arma-de-exemplo",
+      "https://example.com/p-gina-de-exemplo",
+    ]);
+    expect(corpo.querySelector("a[target=_blank]")?.getAttribute("rel")).toContain("noopener");
+    expect(textos(corpo, "ol > li > app-lista-guia li")).toEqual(["Leve 2 Pós de Exemplo."]);
+    expect(textos(corpo, "blockquote p")).toEqual(["Aviso de exemplo.", "Segundo parágrafo do aviso."]);
+    expect(corpo.querySelector("table")?.getAttribute("aria-label")).toBe("Chances");
+    expect(textos(corpo, "th.numero, td.numero")).toEqual(["Chance", "60%", "40%"]);
+    expect(texto(corpo.querySelector("p.fonte"))).toContain("Fontes:");
+    expect(enderecos(area(el, "guia-relacionados"))).toEqual(["/radar/conteudos/aneis-de-exemplo"]);
+    expect(textos(area(el, "guia-secoes"), "a")).toEqual(["Como conseguir", "Chances"]);
+  });
+
+  it("guia: a tabela de muitas colunas rola na própria área, em vez de virar cartão", async () => {
+    const { http, el } = montar(GuiaPage, { id: "aneis-de-exemplo" });
+    http.expectOne("/api/radar/indice").flush(indiceDeExemplo());
+    http.expectOne("/api/radar/manifesto").flush(manifestoDeExemplo());
+    await esperar();
+    const colunas = Array.from({ length: 7 }, (_, i) => `Coluna ${i + 1}`);
+    http.expectOne("/api/radar/guias/aneis-de-exemplo").flush({
+      ...guiasDeExemplo()[0]!,
+      blocos: [
+        {
+          tipo: "tabela",
+          cabecalho: colunas.map((c) => [c]),
+          linhas: [colunas.map((c) => ({ filhos: [c] }))],
+        },
+      ],
+    });
+    await esperar();
+    const tabela = el.querySelector("ui-area-rolavel table");
+    expect(tabela?.classList).toContain("ui-tabela-larga");
+    expect(tabela?.classList).not.toContain("ui-tabela");
+    expect(tabela?.getAttribute("aria-label")).toBe("Anéis de Exemplo: guia completo");
+  });
+
+  it("guia: diz quando o endereço não existe, sem pedir o guia à API", async () => {
+    const { http, el } = montar(GuiaPage, { id: "nao-existe" });
+    http.expectOne("/api/radar/indice").flush(indiceDeExemplo());
+    http.expectOne("/api/radar/manifesto").flush(manifestoDeExemplo());
+    await esperar();
+    http.expectNone("/api/radar/guias/nao-existe");
+    expect(texto(el)).toContain("O Radar não tem esse guia.");
+    expect(enderecos(el)).toContain("/radar/guias");
   });
 });
