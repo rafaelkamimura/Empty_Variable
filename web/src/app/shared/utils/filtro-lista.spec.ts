@@ -5,7 +5,7 @@ import {
   normalizarBusca,
   opcoesDoFiltro,
   TODOS,
-} from "./filtro";
+} from "./filtro-lista";
 
 interface Linha {
   nome: string;
@@ -38,7 +38,7 @@ const criterio = (termo: string, tipo = TODOS) => ({
   escolhas: { tipo },
 });
 
-describe("filtro", () => {
+describe("filtro-lista", () => {
   it("normalizarBusca tira acento, caixa e espaço das pontas", () => {
     expect(normalizarBusca("  Poção de MAÇÃ ")).toBe("pocao de maca");
   });

@@ -9,10 +9,6 @@ import {
   signal,
   TemplateRef,
 } from "@angular/core";
-import { BotaoComponent } from "../../../shared/ui/botao/botao.component";
-import { CampoComponent, CampoControleDirective } from "../../../shared/ui/campo/campo.component";
-import { ChipsFiltroComponent, type OpcaoChip } from "../../../shared/ui/chips-filtro/chips-filtro.component";
-import { VazioComponent } from "../../../shared/ui/vazio/vazio.component";
 import {
   type FiltroLista,
   filtrarLista,
@@ -20,7 +16,11 @@ import {
   opcoesDoFiltro,
   TAMANHO_DA_PAGINA,
   TODOS,
-} from "../data/filtro";
+} from "../../utils/filtro-lista";
+import { BotaoComponent } from "../botao/botao.component";
+import { CampoComponent, CampoControleDirective } from "../campo/campo.component";
+import { ChipsFiltroComponent, type OpcaoChip } from "../chips-filtro/chips-filtro.component";
+import { VazioComponent } from "../vazio/vazio.component";
 
 /** Contexto do template da linha: `let-item` recebe a linha. */
 export interface ContextoLinha<T> {
@@ -28,12 +28,12 @@ export interface ContextoLinha<T> {
 }
 
 /**
- * Marca o template de cada linha da `app-lista-filtrada` e tipa o `let-`:
- * `<ng-template appLinhaDaLista [tipo]="itens()" let-item>…</ng-template>`.
+ * Marca o template de cada linha da `ui-lista-filtrada` e tipa o `let-`:
+ * `<ng-template uiLinhaDaLista [tipo]="itens()" let-item>…</ng-template>`.
  */
-@Directive({ selector: "ng-template[appLinhaDaLista]" })
+@Directive({ selector: "ng-template[uiLinhaDaLista]" })
 export class LinhaDaListaDirective<T> {
-  /** Só para inferir o tipo da linha: passe a mesma lista da `app-lista-filtrada`. */
+  /** Só para inferir o tipo da linha: passe a mesma lista da `ui-lista-filtrada`. */
   readonly tipo = input<readonly T[]>();
 
   static ngTemplateContextGuard<T>(_d: LinhaDaListaDirective<T>, _ctx: unknown): _ctx is ContextoLinha<T> {
@@ -49,12 +49,18 @@ interface GrupoDeChips {
 }
 
 /**
- * Lista do relatório com busca, chips com contagem e "Mostrar mais". Só as primeiras linhas vão
- * para o DOM (60 por vez), e a contagem do que foi encontrado é anunciada a cada filtro (§7).
- * A linha é o `<ng-template appLinhaDaLista>` projetado.
+ * Lista longa com busca, chips com contagem e "Mostrar mais". Só as primeiras linhas vão para o
+ * DOM (60 por vez), e a contagem do que foi encontrado é anunciada a cada filtro (diretrizes §7).
+ * A linha é o `<ng-template uiLinhaDaLista>` projetado. As regras da busca e dos chips são funções
+ * puras, em `shared/utils/filtro-lista.ts`.
+ *
+ * Os `data-testid` são fixos (`lista-busca`, `lista-contagem`…): com mais de uma lista na tela, o
+ * teste procura dentro da área de cada uma.
+ *
+ * @nivel organismo
  */
 @Component({
-  selector: "app-lista-filtrada",
+  selector: "ui-lista-filtrada",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
@@ -74,7 +80,7 @@ interface GrupoDeChips {
           spellcheck="false"
           [value]="termo()"
           (input)="buscar($event)"
-          data-testid="datamine-busca"
+          data-testid="lista-busca"
         />
       </ui-campo>
       @for (g of grupos(); track g.chave) {
@@ -83,11 +89,11 @@ interface GrupoDeChips {
           [opcoes]="g.opcoes"
           [selecionado]="g.selecionado"
           (selecionadoChange)="escolher(g.chave, $event)"
-          [attr.data-testid]="'datamine-chips-' + g.chave"
+          [attr.data-testid]="'lista-chips-' + g.chave"
         />
       }
     </div>
-    <p class="contagem" role="status" data-testid="datamine-contagem">{{ frase() }}</p>
+    <p class="contagem" role="status" data-testid="lista-contagem">{{ frase() }}</p>
     @if (encontrados().length === 0) {
       <ui-vazio
         [mensagem]="
@@ -95,7 +101,7 @@ interface GrupoDeChips {
         "
       />
     } @else {
-      <ul class="linhas" data-testid="datamine-linhas">
+      <ul class="linhas" data-testid="lista-linhas">
         @for (item of visiveis(); track item) {
           <li class="linha">
             <ng-container *ngTemplateOutlet="linha() ?? null; context: { $implicit: item }" />
@@ -103,7 +109,7 @@ interface GrupoDeChips {
         }
       </ul>
       @if (restantes() > 0) {
-        <button uiBotao class="mais" (click)="mostrarMais()" data-testid="datamine-mostrar-mais">
+        <button uiBotao class="mais" (click)="mostrarMais()" data-testid="lista-mostrar-mais">
           Mostrar mais {{ proximas() }} ({{ restantes() }} restantes)
         </button>
       }
@@ -153,7 +159,7 @@ export class ListaFiltradaComponent<T> {
   /** Grupos de chips. Um grupo só aparece quando a lista tem mais de um valor nele. */
   readonly filtros = input<readonly FiltroLista<T>[]>([]);
   /** Frase do estado vazio, quando a lista não tem linha nenhuma. */
-  readonly mensagemVazio = input("Nada por aqui neste patch.");
+  readonly mensagemVazio = input("Nada por aqui.");
 
   protected readonly linha = contentChild(LinhaDaListaDirective, { read: TemplateRef<ContextoLinha<T>> });
 

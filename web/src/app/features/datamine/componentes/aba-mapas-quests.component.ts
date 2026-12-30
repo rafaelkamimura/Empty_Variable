@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
-import type { FiltroLista } from "../data/filtro";
+import {
+  LinhaDaListaDirective,
+  ListaFiltradaComponent,
+} from "../../../shared/ui/lista-filtrada/lista-filtrada.component";
+import type { FiltroLista } from "../../../shared/utils/filtro-lista";
 import type { MapaPatch, QuestPatch } from "../data/relatorio.modelos";
 import { DiffDescricaoComponent } from "./diff-descricao.component";
 import { IdentificacaoComponent } from "./identificacao.component";
 import { CorpoDaLinhaDirective, LinhaExpansivelComponent } from "./linha-expansivel.component";
 import { LinhaSimplesComponent } from "./linha-simples.component";
-import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 import { TextoRoComponent } from "./texto-ro.component";
 
 type Grupo = "mapa-novo" | "mapa-alterado" | "quest-nova" | "quest-alterada";
@@ -47,14 +50,14 @@ const POR_GRUPO: FiltroLista<Entrada> = {
     TextoRoComponent,
   ],
   template: `
-    <app-lista-filtrada
+    <ui-lista-filtrada
       [itens]="entradas()"
       [textoDe]="textoDe"
       [filtros]="filtros"
       rotuloBusca="Buscar por mapa, quest, ID ou texto"
       mensagemVazio="Este patch não trouxe mapas nem quests."
     >
-      <ng-template appLinhaDaLista [tipo]="entradas()" let-e>
+      <ng-template uiLinhaDaLista [tipo]="entradas()" let-e>
         @if (e.mapa; as m) {
           <app-linha-simples>
             <app-identificacao [codigo]="m.mapa" [nome]="m.nome || '(sem nome)'" [detalhe]="m.placa" />
@@ -98,7 +101,7 @@ const POR_GRUPO: FiltroLista<Entrada> = {
           </app-linha-expansivel>
         }
       </ng-template>
-    </app-lista-filtrada>
+    </ui-lista-filtrada>
   `,
   styles: `
     :host {

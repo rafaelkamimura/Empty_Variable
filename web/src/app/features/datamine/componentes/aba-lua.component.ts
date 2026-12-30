@@ -2,11 +2,14 @@ import { DecimalPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";
 import { BadgeComponent, type TomBadge } from "../../../shared/ui/badge/badge.component";
-import type { FiltroLista } from "../data/filtro";
+import {
+  LinhaDaListaDirective,
+  ListaFiltradaComponent,
+} from "../../../shared/ui/lista-filtrada/lista-filtrada.component";
+import type { FiltroLista } from "../../../shared/utils/filtro-lista";
 import type { SituacaoTabela, TabelaLua } from "../data/relatorio.modelos";
 import { IdentificacaoComponent } from "./identificacao.component";
 import { CorpoDaLinhaDirective, LinhaExpansivelComponent } from "./linha-expansivel.component";
-import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 import { MudancasLuaComponent } from "./mudancas-lua.component";
 
 const ROTULO_SITUACAO: Record<SituacaoTabela, string> = { novo: "Novo", alterado: "Alterado", erro: "Erro" };
@@ -44,14 +47,14 @@ const POR_SITUACAO: FiltroLista<TabelaLua> = {
       Comparação do conteúdo de cada tabela Lua alterada (fora as de itens, quests e mapas, que têm abas
       próprias). O caminho é a tabela e a chave dentro dela.
     </p>
-    <app-lista-filtrada
+    <ui-lista-filtrada
       [itens]="tabelas()"
       [textoDe]="textoDe"
       [filtros]="filtros"
       rotuloBusca="Buscar por arquivo ou tabela"
       mensagemVazio="Este patch não alterou tabelas Lua."
     >
-      <ng-template appLinhaDaLista [tipo]="tabelas()" let-t>
+      <ng-template uiLinhaDaLista [tipo]="tabelas()" let-t>
         <app-linha-expansivel>
           <ui-badge [tom]="tom[t.situacao]">{{ rotuloSituacao[t.situacao] }}</ui-badge>
           <app-identificacao caminho [nome]="t.arquivo" [detalhe]="t.globais.join(', ')" />
@@ -75,7 +78,7 @@ const POR_SITUACAO: FiltroLista<TabelaLua> = {
           </ng-template>
         </app-linha-expansivel>
       </ng-template>
-    </app-lista-filtrada>
+    </ui-lista-filtrada>
   `,
   styles: `
     :host {

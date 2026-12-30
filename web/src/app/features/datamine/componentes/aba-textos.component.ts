@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { AvisoComponent } from "../../../shared/ui/aviso/aviso.component";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
+import {
+  LinhaDaListaDirective,
+  ListaFiltradaComponent,
+} from "../../../shared/ui/lista-filtrada/lista-filtrada.component";
 import type { TextoPatch } from "../data/relatorio.modelos";
 import { IdentificacaoComponent } from "./identificacao.component";
 import { CorpoDaLinhaDirective, LinhaExpansivelComponent } from "./linha-expansivel.component";
-import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 
 type TipoDeLinha = "adicionada" | "removida" | "trecho" | "contexto";
 
@@ -34,13 +37,13 @@ function tipoDaLinha(linha: string): TipoDeLinha {
     ListaFiltradaComponent,
   ],
   template: `
-    <app-lista-filtrada
+    <ui-lista-filtrada
       [itens]="textos()"
       [textoDe]="textoDe"
       rotuloBusca="Buscar por arquivo"
       mensagemVazio="Este patch não alterou arquivos de texto."
     >
-      <ng-template appLinhaDaLista [tipo]="textos()" let-t>
+      <ng-template uiLinhaDaLista [tipo]="textos()" let-t>
         <app-linha-expansivel>
           <ui-badge [tom]="t.situacao === 'novo' ? 'sucesso' : 'alerta'">{{
             t.situacao === "novo" ? "Novo" : "Alterado"
@@ -62,7 +65,7 @@ function tipoDaLinha(linha: string): TipoDeLinha {
           </ng-template>
         </app-linha-expansivel>
       </ng-template>
-    </app-lista-filtrada>
+    </ui-lista-filtrada>
   `,
   styles: `
     :host {

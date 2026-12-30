@@ -73,7 +73,7 @@ async function abrirAba(el: HTMLElement, chave: string): Promise<HTMLElement> {
 }
 
 const linhas = (aba: Element): HTMLElement[] =>
-  Array.from(aba.querySelectorAll<HTMLElement>("[data-testid=datamine-linhas] > li"));
+  Array.from(aba.querySelectorAll<HTMLElement>("[data-testid=lista-linhas] > li"));
 
 async function abrirLinha(linha: Element): Promise<void> {
   linha.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click();
@@ -81,7 +81,7 @@ async function abrirLinha(linha: Element): Promise<void> {
 }
 
 async function buscar(aba: Element, termo: string): Promise<void> {
-  const campo = aba.querySelector<HTMLInputElement>("[data-testid=datamine-busca]")!;
+  const campo = aba.querySelector<HTMLInputElement>("[data-testid=lista-busca]")!;
   campo.value = termo;
   campo.dispatchEvent(new Event("input"));
   await esperar();
@@ -154,11 +154,11 @@ describe("PatchPage", () => {
     const { el } = await montarPronta();
     const aba = el.querySelector<HTMLElement>("[data-testid=datamine-conteudo-itens-novos]")!;
     expect(linhas(aba).length).toBe(9);
-    expect(aba.querySelector("[data-testid=datamine-contagem]")?.textContent).toBe("9 resultados.");
+    expect(aba.querySelector("[data-testid=lista-contagem]")?.textContent).toBe("9 resultados.");
 
     await buscar(aba, "TIARA");
     expect(linhas(aba).length).toBe(1);
-    expect(aba.querySelector("[data-testid=datamine-contagem]")?.textContent).toBe("1 de 9 resultados.");
+    expect(aba.querySelector("[data-testid=lista-contagem]")?.textContent).toBe("1 de 9 resultados.");
     expect(linhas(aba)[0]!.textContent).toContain("[Visual] Tiara da Nevasca");
     expect(textos(linhas(aba)[0]!, "ui-badge")).toEqual(["Visual", "Traje", "Efeito 1186"]);
     const link = linhas(aba)[0]!.querySelector<HTMLAnchorElement>("app-link-item a")!;
@@ -324,7 +324,7 @@ describe("PatchPage", () => {
     await buscar(itens, "adaga");
     await abrirAba(el, "caixas");
     const deVolta = await abrirAba(el, "itens-novos");
-    expect(deVolta.querySelector<HTMLInputElement>("[data-testid=datamine-busca]")?.value).toBe("adaga");
+    expect(deVolta.querySelector<HTMLInputElement>("[data-testid=lista-busca]")?.value).toBe("adaga");
     expect(linhas(deVolta).length).toBe(1);
   });
 
@@ -377,6 +377,6 @@ describe("PatchPage", () => {
     const { el } = await montarPronta({ grf: { added: [["data\\a.txt", 1, "text"]] } });
     const aba = el.querySelector<HTMLElement>("[data-testid=datamine-conteudo-itens-novos]")!;
     expect(aba.querySelector("ui-vazio")?.textContent).toContain("Este patch não trouxe itens novos.");
-    expect(aba.querySelector("[data-testid=datamine-contagem]")?.textContent).toBe("Nada nesta lista.");
+    expect(aba.querySelector("[data-testid=lista-contagem]")?.textContent).toBe("Nada nesta lista.");
   });
 });

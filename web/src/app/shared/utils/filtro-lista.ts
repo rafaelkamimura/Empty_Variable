@@ -1,4 +1,4 @@
-// Busca, filtros por chip e paginação das listas do relatório. Funções puras, sem Angular.
+// Busca, filtros por chip e paginação da `ui-lista-filtrada`. Funções puras, sem Angular.
 
 /** Minúsculas e sem acento, para a busca não depender de "poção" x "pocao". */
 export function normalizarBusca(texto: string): string {

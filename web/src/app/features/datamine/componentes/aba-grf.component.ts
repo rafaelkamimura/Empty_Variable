@@ -1,8 +1,12 @@
 import { DecimalPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { BadgeComponent, type TomBadge } from "../../../shared/ui/badge/badge.component";
+import {
+  LinhaDaListaDirective,
+  ListaFiltradaComponent,
+} from "../../../shared/ui/lista-filtrada/lista-filtrada.component";
 import { TabelaDirective } from "../../../shared/ui/tabela/tabela.directive";
-import type { FiltroLista } from "../data/filtro";
+import type { FiltroLista } from "../../../shared/utils/filtro-lista";
 import {
   type ArquivoGrf,
   formatarBytes,
@@ -12,7 +16,6 @@ import {
 } from "../data/relatorio.modelos";
 import { IdentificacaoComponent } from "./identificacao.component";
 import { LinhaSimplesComponent } from "./linha-simples.component";
-import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 
 const ROTULO_SITUACAO: Record<SituacaoArquivo, string> = {
   novo: "Novo",
@@ -82,21 +85,21 @@ const chaveDoTipo = (a: ArquivoGrf): string => a.tipo || SEM_TIPO;
     }
     <section aria-labelledby="titulo-grf-arquivos">
       <h2 id="titulo-grf-arquivos">Arquivos</h2>
-      <app-lista-filtrada
+      <ui-lista-filtrada
         [itens]="arquivos()"
         [textoDe]="textoDe"
         [filtros]="filtros()"
         rotuloBusca="Buscar por caminho ou tipo de arquivo"
         mensagemVazio="Este patch não mexeu em arquivos do GRF."
       >
-        <ng-template appLinhaDaLista [tipo]="arquivos()" let-a>
+        <ng-template uiLinhaDaLista [tipo]="arquivos()" let-a>
           <app-linha-simples>
             <ui-badge [tom]="tom[a.situacao]">{{ rotuloSituacao[a.situacao] }}</ui-badge>
             <app-identificacao caminho [nome]="a.caminho" />
             <span class="meta">{{ tamanhoDe(a) }} · {{ rotuloDoTipo(a.tipo) }}</span>
           </app-linha-simples>
         </ng-template>
-      </app-lista-filtrada>
+      </ui-lista-filtrada>
     </section>
   `,
   styles: `

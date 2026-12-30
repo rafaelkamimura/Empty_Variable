@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BadgeComponent } from "../../../shared/ui/badge/badge.component";
-import type { FiltroLista } from "../data/filtro";
+import {
+  LinhaDaListaDirective,
+  ListaFiltradaComponent,
+} from "../../../shared/ui/lista-filtrada/lista-filtrada.component";
+import type { FiltroLista } from "../../../shared/utils/filtro-lista";
 import type { CaixaPatch } from "../data/relatorio.modelos";
 import { IdentificacaoComponent } from "./identificacao.component";
 import { CorpoDaLinhaDirective, LinhaExpansivelComponent } from "./linha-expansivel.component";
 import { LinkItemComponent } from "./link-item.component";
-import { LinhaDaListaDirective, ListaFiltradaComponent } from "./lista-filtrada.component";
 import { TabelaCaixaComponent } from "./tabela-caixa.component";
 import { TextoRoComponent } from "./texto-ro.component";
 
@@ -40,14 +43,14 @@ const POR_SITUACAO: FiltroLista<CaixaPatch> = {
       Tabelas de probabilidade de caixas, ovos e pacotes: o que o link "Concede 1 item aleatório" mostra no
       cliente.
     </p>
-    <app-lista-filtrada
+    <ui-lista-filtrada
       [itens]="caixas()"
       [textoDe]="textoDe"
       [filtros]="filtros"
       rotuloBusca="Buscar por caixa ou por item do conteúdo"
       mensagemVazio="Este patch não trouxe nem alterou tabelas de caixas."
     >
-      <ng-template appLinhaDaLista [tipo]="caixas()" let-caixa>
+      <ng-template uiLinhaDaLista [tipo]="caixas()" let-caixa>
         <app-linha-expansivel>
           <app-link-item slot="codigo" [id]="caixa.id" [nome]="caixa.nome" />
           <app-identificacao [nome]="caixa.nome || '(sem nome no iteminfo)'" />
@@ -65,7 +68,7 @@ const POR_SITUACAO: FiltroLista<CaixaPatch> = {
           </ng-template>
         </app-linha-expansivel>
       </ng-template>
-    </app-lista-filtrada>
+    </ui-lista-filtrada>
   `,
   styles: `
     :host {
