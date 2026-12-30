@@ -90,6 +90,21 @@ export const ICONES = {
   lua: [{ d: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" }],
   automatico: [{ c: [12, 12, 9] }, { d: "M12 3v18a9 9 0 0 0 0-18z" }],
   confere: [{ d: "M5 12.5 10 17.5 19 7" }],
+  // Situação dos conteúdos do Radar (D65)
+  parcial: [
+    { c: [12, 12, 9] },
+    { d: "M12 3v18" },
+    { d: "M12 8h7.5" },
+    { d: "M12 12h9" },
+    { d: "M12 16h7.5" },
+  ],
+  globo: [
+    { c: [12, 12, 9] },
+    { d: "M3 12h18" },
+    { d: "M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z" },
+  ],
+  bandeira: [{ d: "M5 21V4" }, { d: "M5 4.5h13l-3 4.5 3 4.5H5" }],
+  megafone: [{ d: "M4 10v4h4l8 5V5l-8 5z" }, { d: "M19 9.5a4 4 0 0 1 0 5" }, { d: "M8 14v5h3v-3.2" }],
 } as const satisfies Record<string, readonly Forma[]>;
 
 export type NomeIcone = keyof typeof ICONES;

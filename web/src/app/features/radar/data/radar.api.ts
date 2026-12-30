@@ -1,0 +1,23 @@
+import { HttpClient } from "@angular/common/http";
+import { inject, Injectable } from "@angular/core";
+import type { Indice, ResumoDoRadar } from "@betel/radar";
+import { firstValueFrom } from "rxjs";
+
+/**
+ * Chamadas HTTP do Radar (D65, diretrizes §4.5). Devolve o que a API mandou, sem transformar. Os
+ * dados já foram conferidos contra o contrato (`@betel/radar`) quando a API subiu.
+ */
+@Injectable({ providedIn: "root" })
+export class RadarApi {
+  private readonly http = inject(HttpClient);
+
+  /** De quando são os dados e quantos são. */
+  resumo(): Promise<ResumoDoRadar> {
+    return firstValueFrom(this.http.get<ResumoDoRadar>("/api/radar/manifesto"));
+  }
+
+  /** Servidores, conteúdos, roadmap, mudanças, divergências e as listas de guias e de sistemas. */
+  indice(): Promise<Indice> {
+    return firstValueFrom(this.http.get<Indice>("/api/radar/indice"));
+  }
+}

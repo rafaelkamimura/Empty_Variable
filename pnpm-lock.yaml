@@ -206,6 +206,9 @@ importers:
       '@betel/farm':
         specifier: workspace:*
         version: link:../packages/farm
+      '@betel/radar':
+        specifier: workspace:*
+        version: link:../packages/radar
       '@betel/scoring':
         specifier: workspace:*
         version: link:../packages/scoring
